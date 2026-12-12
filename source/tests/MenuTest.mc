@@ -206,6 +206,14 @@ class MenuTest {
                 SettingsMenu.step("steer");
                 Check.equal(view.findItemById("thrust"), 2, "Thrust back in its place");
                 Check.equal(view.findItemById("kickTiming"), 3, "Kick fires back in its place");
+                // Touch, next on a touch screen, keeps both: its buttons keep their layout (6.6).
+                if (Edition.hasTouchScreen()) {
+                    Test.assertEqual(text(itemOf(view, 0).getSubLabel()), "Touch");
+                    Test.assertEqual(text(itemOf(view, 1).getLabel()), "Buttons");
+                    SettingsMenu.step("steer");
+                    Check.equal(view.findItemById("thrust"), 2, "Thrust in its place with buttons");
+                }
+                Test.assertEqual(text(itemOf(view, 0).getSubLabel()), "Buttons");
             }
 
             // A change from the phone: Auto mode and the shield off again.
@@ -600,6 +608,46 @@ class MenuTest {
         return true;
     }
 
+    // Control mode offers Touch only on a touch screen and tilt and tap only with the accelerometer
+    // (6.6, 3.1); in Touch mode no row hides that buttons mode shows, the buttons keeping their layout,
+    // and the tilt rows are in no submenu. Lite shows the row locked at Buttons, and three values.
+    (:test)
+    static function theTouchModesRows(logger as Test.Logger) as Boolean {
+        var row = SettingRows.indexOf("steer");
+        Check.equal(SettingRows.valuesOf(row).size(), 3, "three control modes");
+        Test.assertEqual(SettingsMenu.subLabel(row, SettingsMenu.valueOf(row, false), false), "Buttons · Premium");
+        var choices = SettingsMenu.choicesOf(row, true);
+        Test.assertEqual(choices.indexOf(1) >= 0, Edition.hasAccelerometer());
+        Test.assertEqual(choices.indexOf(2) >= 0, Edition.hasTouchScreen());
+        // On a watch without what a mode needs, the row reads the mode the game plays, Buttons.
+        Check.equal(SettingsMenu.playedMode(2, true, false), 0, "Touch without a touch screen");
+        Check.equal(SettingsMenu.playedMode(1, false, true), 0, "tilt without the accelerometer");
+        Check.equal(SettingsMenu.playedMode(2, false, true), 2, "Touch with a touch screen");
+        Check.equal(SettingsMenu.playedMode(1, true, false), 1, "tilt with the accelerometer");
+        Check.equal(SettingsMenu.playedMode(0, false, false), 0, "buttons");
+        if (!Edition.isPremium() || !Edition.hasTouchScreen()) {
+            return true;
+        }
+        var steer = SettingsMenu.valueOfKey("steer", true);
+        try {
+            Properties.setValue("steer", 0);
+            var buttons = SettingsMenu.mainItems(true).toString();
+            Properties.setValue("steer", 2);
+            Check.equal(SettingsMenu.valueOfKey("steer", true), 2, "Touch");
+            Test.assert(!SettingsMenu.tiltMode(true));
+            Test.assertEqual(SettingsMenu.mainItems(true).toString(), buttons);
+            Test.assertEqual(SettingsMenu.modeItems(true).toString(),
+                [SettingRows.indexOf("layout"), SettingsMenu.CUSTOMISE].toString());
+            Test.assertEqual(text(SettingsMenu.labelOf(SettingsMenu.MODE, true)), "Buttons");
+            // Select steps from Touch back to Buttons.
+            SettingsMenu.step("steer");
+            Check.equal(SettingsMenu.valueOfKey("steer", true), 0, "after Touch");
+        } finally {
+            Properties.setValue("steer", steer);
+        }
+        return true;
+    }
+
     // Control mode puts the submenu of the mode it is set to in the same place, and Button layout
     // names the layout Customise opens (16.3). Premium's settings only.
     (:test)
@@ -629,6 +677,14 @@ class MenuTest {
                 SettingsMenu.valueOfKey("noseUp", true) == 1 ? "Fire" : "Brake");
             SettingsMenu.step("steer");
             Test.assertEqual(text(itemOf(view, 1).getLabel()), "Buttons");
+            if (Edition.hasTouchScreen()) {
+                // Touch: the buttons' submenu, the layout and its customising.
+                Test.assertEqual(text(itemOf(view, 0).getSubLabel()), "Touch");
+                Test.assertEqual(SettingsMenu.modeItems(true).toString(),
+                    [SettingRows.indexOf("layout"), SettingsMenu.CUSTOMISE].toString());
+                SettingsMenu.step("steer");
+                Test.assertEqual(text(itemOf(view, 0).getSubLabel()), "Buttons");
+            }
             var buttons = new SettingsMenuView("Buttons", SettingsMenu.modeItems(true));
             SettingsMenu.open = buttons;
             SettingsMenu.step("layout");

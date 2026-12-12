@@ -12,8 +12,9 @@ import Toybox.WatchUi;
 // best score is live in every edition. Every row is a plain MenuItem, the one kind the watches draw
 // as it should be (the playbook's settings reference).
 //
-//   Control mode
-//   Buttons ▸ (in buttons mode) or Tilt and tap ▸ (in tilt and tap mode), in the same place
+//   Control mode: Buttons, Tilt and tap or Touch
+//   Buttons ▸ (in buttons and Touch mode, whose buttons keep their layout) or Tilt and tap ▸ (in tilt
+//     and tap mode), in the same place
 //     Buttons: Button layout, Customise layout <current> ▸ (UP, START, DOWN, BACK, Reset to defaults);
 //       a button's choice, picked, swaps with the button that had it, so each action is on one button
 //     Tilt and tap: Nose up, Level button, Fire button; each button's choice, picked, swaps with the
@@ -66,11 +67,22 @@ module SettingsMenu {
         }
     }
 
-    // A setting's value now: the stored one, or in Lite the one it shows.
+    // A setting's value now: the stored one, or in Lite the one it shows. A control mode the watch
+    // cannot play reads Buttons, as the game plays it (16.3).
     function valueOf(row as Number, premium as Boolean) as Number {
-        return premium
-            ? PropertyUtils.getChoice(SettingRows.KEYS[row], SettingRows.DEFAULTS[row], SettingRows.valuesOf(row).size())
-            : liteValueOf(row);
+        if (!premium) {
+            return liteValueOf(row);
+        }
+        var value = PropertyUtils.getChoice(SettingRows.KEYS[row], SettingRows.DEFAULTS[row], SettingRows.valuesOf(row).size());
+        return SettingRows.KEYS[row].equals("steer")
+            ? playedMode(value, Edition.hasAccelerometer(), Edition.hasTouchScreen())
+            : value;
+    }
+
+    // The control mode the game plays for a stored one: tilt and tap needs the accelerometer and
+    // Touch a touch screen; without, the game plays buttons, 0 (3.1, 6.6).
+    function playedMode(value as Number, accelerometer as Boolean, touchScreen as Boolean) as Number {
+        return (value == 1 && !accelerometer) || (value == 2 && !touchScreen) ? 0 : value;
     }
 
     // What Lite shows, Premium's default but in one row (16.3, #56, #70): Auto mode on, Premium's
@@ -89,7 +101,7 @@ module SettingsMenu {
 
     // Whether the control mode is tilt and tap; never on a watch without the accelerometer.
     function tiltMode(premium as Boolean) as Boolean {
-        return offered("steer") && valueOfKey("steer", premium) == 1;
+        return Edition.hasAccelerometer() && valueOfKey("steer", premium) == 1;
     }
 
     // The text under a row's name, for a value of the setting.
@@ -210,8 +222,9 @@ module SettingsMenu {
         return items;
     }
 
-    // The control mode's submenu: in buttons mode the layout and its customising, in tilt and tap
-    // mode what nose up does and the level and fire buttons.
+    // The control mode's submenu: in buttons mode the layout and its customising, and in Touch mode
+    // too, whose buttons keep the layout (6.2); in tilt and tap mode what nose up does and the level
+    // and fire buttons.
     function modeItems(premium as Boolean) as Array<Number> {
         if (tiltMode(premium)) {
             return [SettingRows.indexOf("noseUp"), SettingRows.indexOf("tiltLevel"), SettingRows.indexOf("tiltFire")]
@@ -231,9 +244,13 @@ module SettingsMenu {
         return items;
     }
 
-    // Whether the watch has what a setting needs.
+    // Whether the watch has what a setting needs: the control mode a second mode, by the
+    // accelerometer or the touch screen, and the shake the accelerometer.
     function offered(key as String) as Boolean {
-        return !(key.equals("steer") || key.equals("shake")) || Edition.hasAccelerometer();
+        if (key.equals("steer")) {
+            return Edition.hasAccelerometer() || Edition.hasTouchScreen();
+        }
+        return !key.equals("shake") || Edition.hasAccelerometer();
     }
 
     // Whether a setting's row shows: the watch has what it needs, and it can act as the settings
@@ -261,12 +278,17 @@ module SettingsMenu {
         return true;
     }
 
-    // The values select steps through, or a picker lists: all of a setting's. The level and fire
-    // buttons offer every button too, and a choice the other has swaps the two (#69).
+    // The values select steps through, or a picker lists: all of a setting's, but the control modes
+    // the watch cannot play, tilt and tap without the accelerometer and Touch without a touch screen.
+    // The level and fire buttons offer every button too, and a choice the other has swaps the two
+    // (#69).
     function choicesOf(row as Number, premium as Boolean) as Array<Number> {
+        var steer = SettingRows.KEYS[row].equals("steer");
         var choices = [] as Array<Number>;
         for (var v = 0; v < SettingRows.valuesOf(row).size(); v++) {
-            choices.add(v);
+            if (!steer || playedMode(v, Edition.hasAccelerometer(), Edition.hasTouchScreen()) == v) {
+                choices.add(v);
+            }
         }
         return choices;
     }

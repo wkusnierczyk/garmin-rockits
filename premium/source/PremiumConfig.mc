@@ -130,8 +130,11 @@ class PremiumConfig extends Config {
 
     function initialize() {
         Config.initialize();
-        // Never without the accelerometer: tilt mode has no button that turns (11.2).
-        tilt = Edition.hasAccelerometer() && read("steer", 2) == 1;
+        // Never without the accelerometer: tilt mode has no button that turns (11.2). Touch never
+        // without a touch screen; either falls back to buttons.
+        var steer = read("steer", 3);
+        tilt = Edition.hasAccelerometer() && steer == 1;
+        touch = Edition.hasTouchScreen() && steer == 2;
         layout = read("layout", Layouts.PREFIXES.size());
         // A reset set on the phone is applied here, and set back to keep (16.3).
         for (var l = 0; l < Layouts.PREFIXES.size(); l++) {

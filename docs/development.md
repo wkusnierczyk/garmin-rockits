@@ -218,3 +218,21 @@ These are the hardware probes of `design/DESIGN.md`, 18.3. Photograph the page f
    they were? Then in tilt and tap mode, *Fire button*: do the buttons read *Nothing*, *Level
    button*, *This one*, *Nothing*, and does START on START swap the two buttons' rows? Last, with the
    *Edition* row at Lite: does select on UP open nothing?
+8. *Touch mode* (`design/DESIGN.md`, 6.6, #75), with the *Edition* row at Premium and touch on on
+   the watch (LIGHT + BACK): *Settings*, *Control mode* to *Touch*; is the submenu below it
+   *Buttons*, with the layout? Start a game:
+   1. Drag a finger slowly sideways across the screen and back: does the ship turn with the finger,
+      about half a turn for the screen's width, and stop when the finger stops? Is the gain right,
+      too slow or too fast?
+   2. Swipe up a few times, then down as many: does each swipe up kick, with the flame and a buzz,
+      at the lift, and each swipe down slow the ship until it stops, never backwards? Does a swipe
+      up or down that wanders sideways turn nothing?
+   3. A quick sideways swipe: does it only turn, never kick or brake? A swipe to the right: does it
+      only turn, never pause or leave the game?
+   4. Tap: does each tap fire one shot? With *Fire* at *Continuous*, does a tap switch continuous
+      fire on and the next off?
+   5. The buttons: does each do what the layout says, and a long UP open the menu? Turn touch off
+      (LIGHT + BACK): does the game still play by the buttons?
+   6. BACK during a drag and just after one: does it do what the layout gives it (a kick in
+      layout A), never leave the game? On the game-over screen, does BACK still close the app?
+   7. Play to game over while swiping to the right: does the app stay open?

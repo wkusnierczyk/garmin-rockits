@@ -13,6 +13,8 @@ module Physics {
     // The ship's nose, where a bullet starts, from its centre.
     const NOSE = 0.072;
     const KICK = 0.18;
+    // Touch mode's swipe down takes off the speed a kick gives (6.6).
+    const BRAKE = 0.18;
     const VMAX = 0.6;
     // The square of 0.004, below which drag stops the ship.
     const STOPPED = 0.000016;

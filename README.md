@@ -41,7 +41,7 @@ button that fires in any layout, switches continuous fire on, a shot at once and
 0.22 s; the next press switches it off. On UP it comes on when a short press is let go, so that a
 long UP still opens the menu without firing. Pausing, losing the ship, a new game, a shake or a
 change of settings switch it off too; a new wave does not. A tap of the screen in tilt and tap mode
-stays a single shot.
+stays a single shot; in Touch mode it is the fire button's press, as *Fire* says.
 
 The watch's own hot keys come before the game, and a game cannot turn them off. If holding DOWN or
 START, or pressing two buttons together, does something else on your watch (Do Not Disturb, the
@@ -49,7 +49,8 @@ controls menu, the lock, the touch screen), turn that hot key off in the watch's
 play: layout A's autofire needs a long DOWN that does nothing else, and those of layouts C and D a
 long START; or, in Premium, set *Fire* to *Continuous*, which needs no hold. If DOWN and START
 together lock your watch, turning with DOWN while firing with START in layouts C and D locks it too.
-The touch screen is off during a game, except with Premium's tilt steering, which fires by a tap.
+The touch screen is off during a game, except in Premium's *Tilt and tap* mode, which fires by a tap,
+and its *Touch* mode, which steers by the screen.
 
 Premium has a second control mode, *Tilt and tap*: tilt the watch to turn, tip it away from you to
 thrust and towards you to brake, and tap the screen to fire. *Nose up* can make tipping it towards
@@ -63,6 +64,17 @@ the one set to the other's button keeps it, and the other takes the button it ha
 reads the settings. The other two do nothing, though a long UP still opens the menu. On the watch,
 *Settings*, *Control mode* picks the mode, and the submenu under it (*Buttons* or *Tilt and tap*) has
 that mode's settings.
+
+Premium's third control mode, *Touch*, steers by the touch screen. Drag a finger sideways to turn the
+ship, like turning a dial: it turns as the finger moves, half a turn for a drag across the screen, and
+stops when the finger stops. Swipe up to kick, as the thrust button does, and swipe down to brake: each
+swipe down takes off the speed of one kick, down to a stop. A swipe counts when the finger lifts, and
+only if it went mostly up or down: one that went mostly sideways only turned the ship. Tap to fire;
+with *Fire* at *Continuous*, a tap starts firing and the next stops it. A swipe to the right does
+nothing in a game; the watch reads it as BACK, but the game keeps it. The buttons keep the layout,
+so the game plays by them too, with touch switched off or alongside it, and a long UP opens the menu;
+the submenu under *Control mode* is *Buttons*, with the layout. Touch is not offered on a watch
+without a touch screen, the Forerunner 255 and the Instinct 3 AMOLED among those listed.
 
 Hold UP in a game to pause it: *Resume*, *Restart*, *Settings*, *About* and *Quit*. Hold UP on the
 title or game-over screen for the menu there too: *Settings*, *About* and *Quit*, without starting a

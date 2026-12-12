@@ -33,7 +33,7 @@ class Autopilot extends NoAutopilot {
 
     function step(g as Game, dt as Float, turn as Number) as Void {
         var cfg = g.cfg;
-        if (turn != 0 || (cfg.tilt && g.motion.turnRate(g.headings.count) != 0.0)) {
+        if (turn != 0 || g.touchTurning || (cfg.tilt && g.motion.turnRate(g.headings.count) != 0.0)) {
             return;
         }
         if (cfg.autoRotate) {
