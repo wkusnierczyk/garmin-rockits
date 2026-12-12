@@ -20,8 +20,10 @@ class Render {
     private var _c as Float = 0.0;
     private var _s as Float = 0.0;
     private var _pen as Number = 1;
-    // Half the flame's width, in the hull's radius: its share, never thinner than the pen.
-    private var _flameHalf as Float = 0.2;
+    // Where the flame starts, in the hull's radius: FLAME_FROM, or further where a small screen
+    // would leave less than 2 px between it and the edge of the back's stroke; the stroke's
+    // anti-aliasing and the fill's rounding take about one, which leaves a dark row.
+    private var _flameFrom as Float = ShipShape.FLAME_FROM;
     // The flame's corners on the screen, made once.
     private var _corners as Array<Array<Float> > = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]] as Array<Array<Float> >;
     private var _thin as Number = 1;
@@ -72,8 +74,8 @@ class Render {
         _s = _c - 1.0;
         _pen = _palette.pen > 0 ? _palette.pen : atLeastOne(_w / 190.0);
         _thin = atLeastOne(_pen * 0.65);
-        var half = _pen / (2.0 * Physics.SHIP_R * _s);
-        _flameHalf = half > ShipShape.FLAME_WIDTH / 2 ? half : ShipShape.FLAME_WIDTH / 2;
+        var from = ShipShape.BACK + (_pen / 2.0 + 2.0) / (Physics.SHIP_R * _s);
+        _flameFrom = from > ShipShape.FLAME_FROM ? from : ShipShape.FLAME_FROM;
         _spark = atLeastOne(_pen * 1.2);
         var r = Physics.BULLET_R * _s;
         _bullet = r > 1.5 ? r : 1.5;
@@ -198,7 +200,7 @@ class Render {
             // Flickering in length, from 0.8 to 1.0 of the hull's radius; driven by tilt, times the thrust's share.
             var flicker = 0.2 * ((g.t * 1000).toNumber() % 7) / 6;
             var length = (0.8 + flicker) * (g.flameT > 0.0 ? 1.0 : 0.75 + 0.45 * g.thrust);
-            fill(dc, ShipShape.flame(length, _flameHalf), x, y, sin, cos);
+            fill(dc, ShipShape.flame(_flameFrom, length), x, y, sin, cos);
         }
         dc.setPenWidth(_pen);
         dc.setColor(_palette.ship, Graphics.COLOR_TRANSPARENT);

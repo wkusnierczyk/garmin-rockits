@@ -1532,11 +1532,12 @@ function render() {
     const ang = heading(), sz = SHIP_R * s;
     if (G.flameT > 0 || G.thrust > 0) {
       const c2 = Math.cos(ang), s2 = Math.sin(ang);
-      // A thick line along the axis, a filled bar from 0.95 behind the centre, 0.4 wide (never
-      // thinner than the pen), flickering in length from 0.8 to 1.0, times the thrust under tilt (§15.2).
+      // A thick line along the axis, a filled bar 0.4 wide, from 0.95 behind the centre or further,
+      // so that 2 px clear the back's stroke at 0.67, flickering in length from 0.8 to
+      // 1.0, times the thrust under tilt (§15.2).
       const L = rnd(0.8, 1.0) * (G.flameT > 0 ? 1 : 0.75 + 0.45 * G.thrust);
-      const F = Math.max(0.2, lw / (2 * sz));
-      const pts = [[-F, 0.95], [F, 0.95], [F, 0.95 + L], [-F, 0.95 + L]];
+      const F = 0.2, A = Math.max(0.95, 0.67 + (lw / 2 + 2) / sz);
+      const pts = [[-F, A], [F, A], [F, A + L], [-F, A + L]];
       ctx.beginPath();
       pts.forEach(([x, y], i) => {
         const px = X(G.sx) + (x * c2 - y * s2) * sz, py = Y(G.sy) + (x * s2 + y * c2) * sz;
