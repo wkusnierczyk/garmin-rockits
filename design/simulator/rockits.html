@@ -1196,6 +1196,8 @@ function applyBrake() {
   if (sp === 0) return 'brake: already still';
   const ns = Math.max(0, sp - TOUCH.BRAKE);
   G.vx *= ns / sp; G.vy *= ns / sp;
+  // what is left of a kick the menu may undo shrinks by the same share, as drag wears it (6.5)
+  if (G.pendingKick) { G.pendingKick.dvx *= ns / sp; G.pendingKick.dvy *= ns / sp; }
   return ns === 0 ? 'brake: stopped' : 'brake';
 }
 // A swipe to the right, which the firmware gives only as onBack, with no BACK press before it (6.1):

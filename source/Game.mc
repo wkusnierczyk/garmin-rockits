@@ -298,7 +298,9 @@ class Game {
     }
 
     // Touch mode's swipe down (6.6): the speed a kick gives taken off, toward zero and stopping there,
-    // the direction kept, as tilt's nose up brakes (11.1).
+    // the direction kept, as tilt's nose up brakes (11.1). What is left of a kick the menu may undo
+    // shrinks by the same share, as drag wears it (6.5), so that undoing it never brings back speed
+    // the brake took off.
     function brake() as Void {
         var speed = Math.sqrt(vx * vx + vy * vy).toFloat();
         if (speed <= 0.0) {
@@ -308,6 +310,8 @@ class Game {
         var k = slower > 0.0 ? slower / speed : 0.0;
         vx *= k;
         vy *= k;
+        kickX *= k;
+        kickY *= k;
     }
 
     function undoKick() as Void {

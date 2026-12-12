@@ -158,6 +158,34 @@ class TouchModeTest {
         return true;
     }
 
+    // With the kick on UP and Kick fires on press, undo on menu (6.5): UP held kicks, a swipe down
+    // brakes, and the menu the long press opens takes back only what is left of the kick, so the ship
+    // does not drift backwards (Codex on #81).
+    (:test)
+    static function theMenuUndoesOnlyWhatTheBrakeLeft(logger as Test.Logger) as Boolean {
+        var cfg = new Config();
+        cfg.touch = true;
+        cfg.setLayout(Config.LAYOUT_B);
+        cfg.kickOnPress = true;
+        var g = Check.emptyGame(cfg);
+        var input = inputOf(g);
+        input.pressed(WatchUi.KEY_UP, 0);
+        Check.near(g.vy, -Physics.KICK, Check.CLOSE, "kicked on the press");
+        input.swipe(WatchUi.SWIPE_DOWN);
+        Check.near(g.vy, 0.0, 0.0, "braked to a stop");
+        Test.assert(input.menu());
+        Check.near(g.vx, 0.0, 0.0, "still, across");
+        Check.near(g.vy, 0.0, 0.0, "still, not backwards");
+        // Moving before the kick: two kicks' speed, a brake takes a third off, the menu takes back the
+        // kick's share of what is left, leaving the speed from before scaled the same.
+        g.vy = -Physics.KICK;
+        input.pressed(WatchUi.KEY_UP, 1000);
+        input.swipe(WatchUi.SWIPE_DOWN);
+        input.menu();
+        Check.near(g.vy, -Physics.KICK / 2, Check.CLOSE, "the speed from before, braked by its share");
+        return true;
+    }
+
     // A tap fires, once a tap; with Fire at Continuous a tap switches continuous fire on, with a
     // shot, and the next off.
     (:test)
