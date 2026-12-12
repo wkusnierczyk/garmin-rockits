@@ -67,11 +67,22 @@ module SettingsMenu {
         }
     }
 
-    // A setting's value now: the stored one, or in Lite the one it shows.
+    // A setting's value now: the stored one, or in Lite the one it shows. A control mode the watch
+    // cannot play reads Buttons, as the game plays it (16.3).
     function valueOf(row as Number, premium as Boolean) as Number {
-        return premium
-            ? PropertyUtils.getChoice(SettingRows.KEYS[row], SettingRows.DEFAULTS[row], SettingRows.valuesOf(row).size())
-            : liteValueOf(row);
+        if (!premium) {
+            return liteValueOf(row);
+        }
+        var value = PropertyUtils.getChoice(SettingRows.KEYS[row], SettingRows.DEFAULTS[row], SettingRows.valuesOf(row).size());
+        return SettingRows.KEYS[row].equals("steer")
+            ? playedMode(value, Edition.hasAccelerometer(), Edition.hasTouchScreen())
+            : value;
+    }
+
+    // The control mode the game plays for a stored one: tilt and tap needs the accelerometer and
+    // Touch a touch screen; without, the game plays buttons, 0 (3.1, 6.6).
+    function playedMode(value as Number, accelerometer as Boolean, touchScreen as Boolean) as Number {
+        return (value == 1 && !accelerometer) || (value == 2 && !touchScreen) ? 0 : value;
     }
 
     // What Lite shows, Premium's default but in one row (16.3, #56, #70): Auto mode on, Premium's
@@ -91,11 +102,6 @@ module SettingsMenu {
     // Whether the control mode is tilt and tap; never on a watch without the accelerometer.
     function tiltMode(premium as Boolean) as Boolean {
         return Edition.hasAccelerometer() && valueOfKey("steer", premium) == 1;
-    }
-
-    // Whether the control mode is Touch; never on a watch without a touch screen (6.6).
-    function touchMode(premium as Boolean) as Boolean {
-        return Edition.hasTouchScreen() && valueOfKey("steer", premium) == 2;
     }
 
     // The text under a row's name, for a value of the setting.
@@ -280,7 +286,7 @@ module SettingsMenu {
         var steer = SettingRows.KEYS[row].equals("steer");
         var choices = [] as Array<Number>;
         for (var v = 0; v < SettingRows.valuesOf(row).size(); v++) {
-            if (!steer || (v != 1 || Edition.hasAccelerometer()) && (v != 2 || Edition.hasTouchScreen())) {
+            if (!steer || playedMode(v, Edition.hasAccelerometer(), Edition.hasTouchScreen()) == v) {
                 choices.add(v);
             }
         }

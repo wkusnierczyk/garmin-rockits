@@ -387,6 +387,8 @@ class Input {
         _kicked = false;
         _upTurned = 0;
         _drag = DRAG_NONE;
+        // A press of BACK whose onBack never came here must not make the next swipe's the key's.
+        _backKey = false;
         for (var b = 0; b < _down.size(); b++) {
             _down[b] = false;
         }

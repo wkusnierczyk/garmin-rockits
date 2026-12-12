@@ -251,4 +251,22 @@ class TouchModeTest {
         return true;
     }
 
+    // A press of BACK whose onBack never came, then the game's screen gone (release): the next swipe
+    // to the right is still a swipe, kept as the end of a drag begun in play.
+    (:test)
+    static function aBackPressWithoutItsBackIsForgotten(logger as Test.Logger) as Boolean {
+        var g = touchGame(32);
+        var input = inputOf(g);
+        g.state = Game.OVER;
+        input.pressed(WatchUi.KEY_ESC, 0);
+        input.release();
+        g.newGame();
+        input.drag(WatchUi.DRAG_TYPE_START, 100, 200);
+        input.drag(WatchUi.DRAG_TYPE_CONTINUE, 300, 200);
+        g.state = Game.OVER;
+        input.drag(WatchUi.DRAG_TYPE_STOP, 300, 200);
+        Test.assertMessage(input.back(), "the swipe of a drag begun in play, not the key");
+        return true;
+    }
+
 }

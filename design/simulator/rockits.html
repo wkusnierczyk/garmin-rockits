@@ -751,6 +751,11 @@ function deliver(type, key) {
 }
 
 // ---------- game state ----------
+// Touch mode's gesture (6.6), from the drag's start to the swipe the firmware makes of it at the lift: none, open (not
+// yet far enough from where the finger landed to tell), turn (mostly sideways: it turns as it moves,
+// and its swipe does nothing) or slide (mostly up or down: it turns nothing, and its swipe up kicks and
+// down brakes). inPlay: it began in play, so its swipe to the right stays the game's (6.1).
+const D = { phase: 'none', fromX: 0, fromY: 0, lastX: 0, acc: 0, inPlay: false };
 const G = {
   state: 'title', prevState: 'play', score: 0, lives: 3, wave: 0,
   h: 0, sx: 0, sy: 0, vx: 0, vy: 0,
@@ -773,7 +778,7 @@ function N() { return +S.headings; }
 function heading() { return 2 * Math.PI * G.h / N(); }
 // Continuous fire (6.4, #60) is a fire button the game holds, so it goes with the held buttons: on a
 // pause, a lost ship, a new game, a shake and a change of settings.
-function clearHeld() { G.held.ROT_L = G.held.ROT_R = G.held.FIRE = false; G.holdsL = G.holdsR = false; G.btnDown = {}; G.upPressAt = null; G.pendingKick = null; G.upTurn = 0; G.fireOn = false; G.upFireAt = null; G.touchTurning = false; }
+function clearHeld() { G.held.ROT_L = G.held.ROT_R = G.held.FIRE = false; G.holdsL = G.holdsR = false; G.btnDown = {}; G.upPressAt = null; G.pendingKick = null; G.upTurn = 0; G.fireOn = false; G.upFireAt = null; G.touchTurning = false; D.phase = 'none'; D.acc = 0; }
 // The held state from every button that is down (6.2, 6.3): a turn is held while any of its buttons
 // is, and keeps turning while one of them is DOWN or BACK; fire autofires from any button but UP,
 // unless fire is continuous, where a hold adds nothing (6.4).
@@ -1140,11 +1145,6 @@ function buzz(kind) {
 }
 
 // ---------- Touch mode (6.6) ----------
-// The gesture from the drag's start to the swipe the firmware makes of it at the lift: none, open (not
-// yet far enough from where the finger landed to tell), turn (mostly sideways: it turns as it moves,
-// and its swipe does nothing) or slide (mostly up or down: it turns nothing, and its swipe up kicks and
-// down brakes). inPlay: it began in play, so its swipe to the right stays the game's (6.1).
-const D = { phase: 'none', fromX: 0, fromY: 0, lastX: 0, acc: 0, inPlay: false };
 function touching() { return touchMode() && (G.state === 'play' || G.state === 'dying'); }
 // A drag's start, move or stop, at (x, y) in the screen's pixels. The note to log, or null.
 function dragEvent(kind, x, y) {
@@ -1851,7 +1851,6 @@ const fingerUp = e => {
   touchLog('onDrag', 'STOP', dragEvent('stop', p.x, p.y));
   if (e.type !== 'pointerup') return;
   const dx = p.x - f.x, dy = p.y - f.y;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < TOUCH.LOCK * W) return; // too short for a swipe
   if (Math.abs(dy) > Math.abs(dx)) touchLog('onSwipe', dy < 0 ? 'UP' : 'DOWN', swipeEvent(dy < 0 ? 'UP' : 'DOWN'));
   else if (dx < 0) touchLog('onSwipe', 'LEFT', swipeEvent('LEFT'));
   else touchLog('onBack', 'swipe →', backSwipe());

@@ -619,6 +619,12 @@ class MenuTest {
         var choices = SettingsMenu.choicesOf(row, true);
         Test.assertEqual(choices.indexOf(1) >= 0, Edition.hasAccelerometer());
         Test.assertEqual(choices.indexOf(2) >= 0, Edition.hasTouchScreen());
+        // On a watch without what a mode needs, the row reads the mode the game plays, Buttons.
+        Check.equal(SettingsMenu.playedMode(2, true, false), 0, "Touch without a touch screen");
+        Check.equal(SettingsMenu.playedMode(1, false, true), 0, "tilt without the accelerometer");
+        Check.equal(SettingsMenu.playedMode(2, false, true), 2, "Touch with a touch screen");
+        Check.equal(SettingsMenu.playedMode(1, true, false), 1, "tilt with the accelerometer");
+        Check.equal(SettingsMenu.playedMode(0, false, false), 0, "buttons");
         if (!Edition.isPremium() || !Edition.hasTouchScreen()) {
             return true;
         }
@@ -627,7 +633,8 @@ class MenuTest {
             Properties.setValue("steer", 0);
             var buttons = SettingsMenu.mainItems(true).toString();
             Properties.setValue("steer", 2);
-            Test.assert(SettingsMenu.touchMode(true) && !SettingsMenu.tiltMode(true));
+            Check.equal(SettingsMenu.valueOfKey("steer", true), 2, "Touch");
+            Test.assert(!SettingsMenu.tiltMode(true));
             Test.assertEqual(SettingsMenu.mainItems(true).toString(), buttons);
             Test.assertEqual(SettingsMenu.modeItems(true).toString(),
                 [SettingRows.indexOf("layout"), SettingsMenu.CUSTOMISE].toString());

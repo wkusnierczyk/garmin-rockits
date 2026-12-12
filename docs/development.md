@@ -233,4 +233,6 @@ These are the hardware probes of `design/DESIGN.md`, 18.3. Photograph the page f
       fire on and the next off?
    5. The buttons: does each do what the layout says, and a long UP open the menu? Turn touch off
       (LIGHT + BACK): does the game still play by the buttons?
-   6. Play to game over while swiping to the right: does the app stay open?
+   6. BACK during a drag and just after one: does it do what the layout gives it (a kick in
+      layout A), never leave the game? On the game-over screen, does BACK still close the app?
+   7. Play to game over while swiping to the right: does the app stay open?
