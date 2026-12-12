@@ -28,8 +28,9 @@ growing where it still can.
 
 In Premium each layout is a preset: any of its buttons can be changed to *Turn left*, *Turn right*,
 *Thrust* or *Fire*, on the phone or on the watch, and the preset reset to the table's. Each action is
-always on exactly one button: on the watch, giving a button an action swaps it with the button that
-had it. On the phone, a button set to another's action keeps it, and the other button takes the
+always on exactly one button: on the watch, selecting a button lists the four actions, each with the
+button that has it now (*Now on DOWN*), and choosing one swaps it with that button, the only one that
+changes. On the phone, a button set to another's action keeps it, and the other button takes the
 action left free when the game next reads the settings. A long UP always opens the menu, so on UP a turn is a step a
 press and fire has no autofire; a turn on START is a step a press too. Holds keep turning and firing
 on DOWN and BACK.
@@ -56,7 +57,8 @@ you fire instead, as a held fire button does, with no brake. The layout is not u
 levels, START unless you choose another: a press takes the way you hold the watch now as level, so
 that the ship keeps still there. One button fires, DOWN unless you choose another; hold it to keep
 firing, except on UP; with *Fire* at *Continuous*, a press starts firing and the next stops it. The
-two are never the same button: on the watch, giving one the other's button swaps them; on the phone,
+two are never the same button: on the watch, selecting one lists the four buttons, each with what it
+does now (*Fire button*, *Nothing*), and choosing the other's button swaps them; on the phone,
 the one set to the other's button keeps it, and the other takes the button it had when the game next
 reads the settings. The other two do nothing, though a long UP still opens the menu. On the watch,
 *Settings*, *Control mode* picks the mode, and the submenu under it (*Buttons* or *Tilt and tap*) has
