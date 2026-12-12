@@ -65,7 +65,7 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
   pointer-events: none;
 }
 .screen { position: absolute; inset: 9%; border-radius: 50%; overflow: hidden; background: #000; box-shadow: 0 0 0 3px #050607, 0 0 0 5px #2c3237; }
-.screen canvas { display: block; width: 100%; height: 100%; }
+.screen canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .screen.mip canvas { image-rendering: pixelated; }
 
 .hw {
@@ -167,7 +167,7 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 <div class="page">
   <header>
     <h1>Rockits</h1>
-    <p>A browser model of the Connect IQ prototype: a 50&nbsp;ms timer loop, circle collisions, antipodal wrap, impulse thrust and an optional tilt control. Play with <kbd>←</kbd> <kbd>→</kbd> to turn, <kbd>↑</kbd> to thrust and <kbd>Space</kbd> to shoot. Each key presses whichever bezel button holds that action in the current layout. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press the physical buttons directly, and holding up for one second opens the menu.</p>
+    <p>A browser model of the Connect IQ prototype: a 50&nbsp;ms timer loop, circle collisions, antipodal wrap, impulse thrust, and optional tilt and touch controls. Play with <kbd>←</kbd> <kbd>→</kbd> to turn, <kbd>↑</kbd> to thrust and <kbd>Space</kbd> to shoot. Each key presses whichever bezel button holds that action in the current layout. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press the physical buttons directly, and holding up for one second opens the menu. In Touch mode the mouse is the finger on the screen: drag sideways to turn, drag up or down and let go to kick or brake, click to fire.</p>
   </header>
 
   <div class="bench">
@@ -331,7 +331,7 @@ function saveSettings() {
 
 const SCHEMA = [
   { group: 'Controls' },
-  { key: 'steer', label: 'Control mode', opts: [['buttons', 'Buttons'], ['tilt', 'Tilt and tap']] },
+  { key: 'steer', label: 'Control mode', opts: [['buttons', 'Buttons'], ['tilt', 'Tilt and tap'], ['touch', 'Touch']] },
   { key: 'layout', label: 'Button layout', opts: [['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']], needs: 'buttons' },
   { key: 'thrust', label: 'Thrust', opts: [['off', 'Off'], ['kick', 'Kick on tap']], hide: 'tilt' },
   { key: 'kickTiming', label: 'Kick fires', opts: [['release', 'On short release'], ['press', 'On press, undo on menu']], needs: 'kick', hide: 'tilt' },
@@ -349,6 +349,8 @@ const SCHEMA = [
   { key: 'noseUp', label: 'Nose up', opts: [['brake', 'Brake'], ['fire', 'Fire']], needs: 'tilt' },
   { key: 'tiltLevel', label: 'Level button', opts: [['UP', 'UP'], ['START', 'START'], ['DOWN', 'DOWN'], ['BACK', 'BACK']], needs: 'tilt' },
   { key: 'tiltFire', label: 'Fire button', opts: [['UP', 'UP'], ['START', 'START'], ['DOWN', 'DOWN'], ['BACK', 'BACK']], needs: 'tilt' },
+
+  { group: 'Touch', hint: 'Control mode Touch steers by the screen, and the buttons keep the layout. A drag turns the ship as the finger moves sideways, like a dial: a drag across the screen turns half a turn, in heading steps. After the first 0.06 R of travel the gesture is a turn or a slide: a mostly vertical one turns nothing, and at the lift a swipe up kicks, as the thrust button does, and a swipe down takes a kick\'s speed off, stopping at zero. A turn\'s swipe does nothing. A tap fires, or with Fire at Continuous switches continuous fire on and off. A swipe to the right comes as onBack, with no BACK press before it: in play it does nothing. With the mouse: drag on the screen, let go, or click.' },
 
   { group: 'Weapons', hint: 'Fire: Single fires a shot a press, and a hold autofires (not on UP). Continuous: a press switches continuous fire on, a shot every 0.22 s, and the next press off (on UP it comes on at a short press\'s release, so that a long UP opens the menu without firing); a hold adds nothing. It goes off on a pause, a lost ship, a new game, a shake or a change of settings, and stays on across waves. Range is measured from the ship. With antipodal wrap, a straight line through the centre closes after 2 R, so a 2 R shot fired from the centre comes back to the centre.' },
   { key: 'fireMode', label: 'Fire', opts: [['single', 'Single'], ['continuous', 'Continuous']] },
@@ -417,6 +419,10 @@ const TILT = {
   FILTER: 0.12,                   // low-pass time constant on the sensor, s
   KEY_ANGLE: 25,                  // attitude a held arrow key produces
 };
+// Touch mode (6.6): a drag across the screen's width turns TURN of a whole turn; the gesture locks to a
+// turn or a slide after LOCK of the width, 0.06 R; a swipe down takes BRAKE off the speed, a kick's.
+// TAP: travel below this share of the width is a tap, not a drag (the watch's own threshold, modelled).
+const TOUCH = { TURN: 0.5, LOCK: 0.03, BRAKE: 0.18, TAP: 0.01 };
 // zero: the emulated wrist's neutral attitude, taken when a game starts and by the level button (11.1, #31, #37).
 const T = { roll: 0, pitch: 0, pad: null, keys: { l: false, r: false, f: false, b: false }, zero: { roll: 0, pitch: 0 } };
 const TILT_KEYS = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'f', ArrowDown: 'b' };
@@ -521,6 +527,7 @@ layoutHint.className = 'hint';
 groupBodies.Controls.append(layoutHint);
 
 function moving() { return S.thrust === 'kick' || S.steer === 'tilt'; }
+function touchMode() { return S.steer === 'touch'; }
 
 function applyTier(next) {
   if (next === tier) return;
@@ -561,7 +568,7 @@ function refreshSettingsUI() {
   }
   layoutHint.textContent = S.steer === 'tilt'
     ? 'Tilt and tap: ' + S.tiltLevel + ' levels, ' + S.tiltFire + ' fires, the other two do nothing. Change them under Tilt and tap.'
-    : 'Layout ' + S.layout + ': ' + Object.keys(PRESET_BUTTONS)
+    : (touchMode() ? 'Touch, and the buttons by layout ' : 'Layout ') + S.layout + ': ' + Object.keys(PRESET_BUTTONS)
       .map(b => b + ' ' + ({ ROT_L: 'turns ↺', ROT_R: 'turns ↻', FIRE: 'fires', KICK: 'thrusts' })[S[presetKey(S.layout, b)]])
       .join(', ') + '. Change them under Layout buttons.';
   screenEl.classList.toggle('mip', S.display === 'mip');
@@ -678,7 +685,9 @@ function renderBindings() {
   }
   document.getElementById('keyhint').textContent = S.steer === 'tilt'
     ? 'Tilt and tap mode, while playing: ← → roll the wrist, ↑ pitches down for thrust, ↓ pitches up to ' + (S.noseUp === 'fire' ? 'fire' : 'brake') + ', Space or a click on the screen is a tap that fires. ' + S.tiltLevel + ' levels and ' + S.tiltFire + ' fires; the other two buttons do nothing. In menus and on the title screen the arrows press buttons again.'
-    : 'Arrow keys and Space are bound to actions. Switching the layout moves them to other buttons, as the key column shows.';
+    : touchMode()
+      ? 'Touch mode, while playing: drag on the screen sideways to turn, a screen\'s width half a turn; drag up or down and let go to kick or brake; click to fire. The arrow keys and Space still press the layout\'s buttons.'
+      : 'Arrow keys and Space are bound to actions. Switching the layout moves them to other buttons, as the key column shows.';
   placeLabels();
 }
 
@@ -742,6 +751,11 @@ function deliver(type, key) {
 }
 
 // ---------- game state ----------
+// Touch mode's gesture (6.6), from the drag's start to the swipe the firmware makes of it at the lift: none, open (not
+// yet far enough from where the finger landed to tell), turn (mostly sideways: it turns as it moves,
+// and its swipe does nothing) or slide (mostly up or down: it turns nothing, and its swipe up kicks and
+// down brakes). inPlay: it began in play, so its swipe to the right stays the game's (6.1).
+const D = { phase: 'none', fromX: 0, fromY: 0, lastX: 0, acc: 0, inPlay: false };
 const G = {
   state: 'title', prevState: 'play', score: 0, lives: 3, wave: 0,
   h: 0, sx: 0, sy: 0, vx: 0, vy: 0,
@@ -764,7 +778,7 @@ function N() { return +S.headings; }
 function heading() { return 2 * Math.PI * G.h / N(); }
 // Continuous fire (6.4, #60) is a fire button the game holds, so it goes with the held buttons: on a
 // pause, a lost ship, a new game, a shake and a change of settings.
-function clearHeld() { G.held.ROT_L = G.held.ROT_R = G.held.FIRE = false; G.holdsL = G.holdsR = false; G.btnDown = {}; G.upPressAt = null; G.pendingKick = null; G.upTurn = 0; G.fireOn = false; G.upFireAt = null; }
+function clearHeld() { G.held.ROT_L = G.held.ROT_R = G.held.FIRE = false; G.holdsL = G.holdsR = false; G.btnDown = {}; G.upPressAt = null; G.pendingKick = null; G.upTurn = 0; G.fireOn = false; G.upFireAt = null; G.touchTurning = false; D.phase = 'none'; D.acc = 0; }
 // The held state from every button that is down (6.2, 6.3): a turn is held while any of its buttons
 // is, and keeps turning while one of them is DOWN or BACK; fire autofires from any button but UP,
 // unless fire is continuous, where a hold adds nothing (6.4).
@@ -925,7 +939,7 @@ function missDistance(a, svx, svy) {
 // An assist acts only with Auto mode on (#56).
 function assist(key) { return S.autoMode === 'on' && S[key] === 'on'; }
 function autopilot(dt, turn) {
-  const manualTurn = turn !== 0 || (S.steer === 'tilt' && band(T.roll, TILT.ROLL_DZ, TILT.ROLL_FULL) !== 0);
+  const manualTurn = turn !== 0 || G.touchTurning || (S.steer === 'tilt' && band(T.roll, TILT.ROLL_DZ, TILT.ROLL_FULL) !== 0);
 
   if (assist('autoRotate') && !manualTurn) {
     const th = threat(AIM_HORIZON, 0.03);
@@ -1130,6 +1144,74 @@ function buzz(kind) {
   watchEl.classList.add('buzz-' + kind);
 }
 
+// ---------- Touch mode (6.6) ----------
+function touching() { return touchMode() && (G.state === 'play' || G.state === 'dying'); }
+// A drag's start, move or stop, at (x, y) in the screen's pixels. The note to log, or null.
+function dragEvent(kind, x, y) {
+  if (kind === 'start') {
+    D.inPlay = G.state === 'play' || G.state === 'dying';
+    D.phase = 'open'; D.fromX = x; D.fromY = y; D.lastX = x; D.acc = 0;
+    return touching() ? 'finger down' : null;
+  }
+  let note = null;
+  if (D.phase === 'open') {
+    const dx = Math.abs(x - D.fromX), dy = Math.abs(y - D.fromY), lock = TOUCH.LOCK * W;
+    if (dx >= lock || dy >= lock) {
+      D.phase = dx >= dy ? 'turn' : 'slide';
+      if (touching()) note = D.phase === 'turn' ? 'locked: a turn' : 'locked: a slide, turns nothing';
+    }
+  }
+  if (D.phase === 'turn') {
+    const before = G.h;
+    touchTurn(x - D.lastX);
+    D.lastX = x;
+    if (G.h !== before) note = 'turn to step ' + G.h;
+  }
+  if (kind === 'stop') { G.touchTurning = false; if (touching()) note = 'finger up (' + D.phase + ')'; }
+  return note;
+}
+// The finger's sideways travel as heading steps: TOUCH.TURN of a turn a screen's width, kept in
+// fractions and turned in whole steps.
+function touchTurn(dx) {
+  if (!touchMode() || G.state !== 'play') return;
+  G.touchTurning = true;
+  D.acc += dx * N() * TOUCH.TURN / W;
+  while (D.acc >= 1) { G.h = (G.h + 1) % N(); D.acc -= 1; }
+  while (D.acc <= -1) { G.h = (G.h - 1 + N()) % N(); D.acc += 1; }
+}
+// The firmware's swipe at the lift, after the drag's stop: up kicks, down brakes, unless the drag turned.
+function swipeEvent(dir) {
+  const phase = D.phase;
+  D.phase = 'none';
+  if (!touching()) return null;
+  if (phase === 'turn') return 'ignored: the drag turned';
+  if (G.state !== 'play') return 'ignored, ship down';
+  if (dir === 'UP') return S.thrust === 'kick' ? applyKick().note + ' (swipe up)' : 'no kick: thrust off';
+  if (dir === 'DOWN') return applyBrake();
+  return 'nothing: a drag turns';
+}
+// A swipe down: a kick's speed off, toward zero and stopping there, the direction kept (11.1).
+function applyBrake() {
+  const sp = Math.hypot(G.vx, G.vy);
+  if (sp === 0) return 'brake: already still';
+  const ns = Math.max(0, sp - TOUCH.BRAKE);
+  G.vx *= ns / sp; G.vy *= ns / sp;
+  // what is left of a kick the menu may undo shrinks by the same share, as drag wears it (6.5)
+  if (G.pendingKick) { G.pendingKick.dvx *= ns / sp; G.pendingKick.dvy *= ns / sp; }
+  return ns === 0 ? 'brake: stopped' : 'brake';
+}
+// A swipe to the right, which the firmware gives only as onBack, with no BACK press before it (6.1):
+// in play, or ending a drag begun in play, the game keeps it and it does nothing; elsewhere it leaves.
+function backSwipe() {
+  const kept = G.state === 'play' || G.state === 'dying' || D.inPlay, phase = D.phase;
+  D.inPlay = false; D.phase = 'none';
+  if (G.state === 'menu') return 'ignored, use buttons';
+  if (G.state === 'closed') return null;
+  if (kept) return phase === 'turn' ? 'kept in play: the drag turned, it does nothing' : 'kept in play, does nothing: not the BACK key';
+  G.state = 'closed'; G.ast = []; G.par = [];
+  return 'not consumed → app exits';
+}
+
 // ---------- app input delegate ----------
 // Returns the note to log, or null to skip logging.
 function handleInput(type, key) {
@@ -1182,8 +1264,15 @@ function handleInput(type, key) {
 
   // play or dying
   if (type === 'onTap') {
-    if (S.steer !== 'tilt') return 'touch is off in play with buttons (6.6)';
+    if (S.steer === 'buttons') return 'touch is off in play with buttons (6.6)';
     if (st !== 'play') return 'ignored, ship down';
+    // Touch mode's tap is the fire button's press: with Continuous it switches continuous fire (6.6);
+    // tilt's stays a single shot (6.4).
+    if (touchMode() && S.fireMode === 'continuous') {
+      if (G.fireOn) { G.fireOn = false; return 'continuous fire off'; }
+      G.fireOn = true;
+      return 'continuous fire on, ' + (tryFire(false) ? 'fire' : 'fire blocked (4 bullets max)');
+    }
     return tryFire(false) ? 'fire' : 'fire blocked (4 bullets max)';
   }
   if (type === 'onMenu') {
@@ -1532,14 +1621,19 @@ function render() {
     const ang = heading(), sz = SHIP_R * s;
     if (G.flameT > 0 || G.thrust > 0) {
       const c2 = Math.cos(ang), s2 = Math.sin(ang);
-      const F = rnd(0.4, 0.5) * (G.flameT > 0 ? 1 : 0.75 + 0.45 * G.thrust);
-      const pts = [[-F, 0.9], [F, 0.9]];
+      // A thick line along the axis, a filled bar 0.4 wide, from 0.95 behind the centre or further,
+      // so that 2 px clear the back's stroke at 0.67, flickering in length from 0.8 to
+      // 1.0, times the thrust under tilt (§15.2).
+      const L = rnd(0.8, 1.0) * (G.flameT > 0 ? 1 : 0.75 + 0.45 * G.thrust);
+      const F = 0.2, A = Math.max(0.95, 0.67 + (lw / 2 + 2) / sz);
+      const pts = [[-F, A], [F, A], [F, A + L], [-F, A + L]];
       ctx.beginPath();
       pts.forEach(([x, y], i) => {
         const px = X(G.sx) + (x * c2 - y * s2) * sz, py = Y(G.sy) + (x * s2 + y * c2) * sz;
         i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
       });
-      ctx.strokeStyle = G.flameT > 0 && G.autoKick ? P.autoFlame : P.flame; ctx.lineWidth = lw; ctx.stroke();
+      ctx.closePath();
+      ctx.fillStyle = G.flameT > 0 && G.autoKick ? P.autoFlame : P.flame; ctx.fill();
     }
     shipPath(X(G.sx), Y(G.sy), sz, ang);
     ctx.strokeStyle = P.ship; ctx.lineWidth = lw * 1.1; ctx.stroke();
@@ -1668,7 +1762,7 @@ function telemetry() {
     : sh.st === 'recharging' ? 'recharging · ' + sh.t.toFixed(1) + ' s' : 'ready';
   $('st-h').textContent = G.h + ' / ' + N() + ' · ' + (G.h * 360 / N()).toFixed(1) + '°';
   const sgn = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(0);
-  $('st-tilt').textContent = S.steer === 'tilt' ? sgn(T.roll) + '° · ' + sgn(T.pitch) + '°' : 'buttons';
+  $('st-tilt').textContent = S.steer === 'tilt' ? sgn(T.roll) + '° · ' + sgn(T.pitch) + '°' : S.steer;
   const dtMax = dts.length ? Math.min(Math.max(...dts.map(d => d[1])), DT_CLAMP) : 0.05;
   const vShip = moving() ? VMAX : 0, vSmall = SIZES[2].v[1] * G.speedMul;
   const closing = (vShip + vSmall) * dtMax, need = SHIP_R + SIZES[2].r;
@@ -1725,8 +1819,46 @@ window.addEventListener('blur', releaseKeys);
 document.getElementById('btn-shake').addEventListener('click', e => { simulateShake('shake'); e.currentTarget.blur(); });
 document.getElementById('btn-flick').addEventListener('click', e => { simulateShake('flick'); e.currentTarget.blur(); });
 
-// screen taps
-cv.addEventListener('pointerdown', e => { e.preventDefault(); deliver('onTap', ''); });
+// screen taps; in Touch mode the mouse is the finger: a press and release in place is a tap, a press
+// moved is a drag, and its release the drag's stop and the firmware's swipe (6.6)
+let finger = null;
+function screenPoint(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * W / r.height };
+}
+function touchLog(type, key, note) { if (note !== null) log(type, key, note); }
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (!touchMode()) { deliver('onTap', ''); return; }
+  try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  const p = screenPoint(e);
+  finger = { x: p.x, y: p.y, drag: false };
+});
+cv.addEventListener('pointermove', e => {
+  if (!finger) return;
+  const p = screenPoint(e);
+  if (!finger.drag) {
+    if (Math.hypot(p.x - finger.x, p.y - finger.y) < TOUCH.TAP * W) return;
+    finger.drag = true;
+    touchLog('onDrag', 'START', dragEvent('start', finger.x, finger.y));
+  }
+  touchLog('onDrag', 'MOVE', dragEvent('move', p.x, p.y));
+});
+const fingerUp = e => {
+  if (!finger) return;
+  const f = finger;
+  finger = null;
+  if (!f.drag) { if (e.type === 'pointerup') deliver('onTap', ''); return; }
+  const p = screenPoint(e);
+  touchLog('onDrag', 'STOP', dragEvent('stop', p.x, p.y));
+  if (e.type !== 'pointerup') return;
+  const dx = p.x - f.x, dy = p.y - f.y;
+  if (Math.abs(dy) > Math.abs(dx)) touchLog('onSwipe', dy < 0 ? 'UP' : 'DOWN', swipeEvent(dy < 0 ? 'UP' : 'DOWN'));
+  else if (dx < 0) touchLog('onSwipe', 'LEFT', swipeEvent('LEFT'));
+  else touchLog('onBack', 'swipe →', backSwipe());
+};
+cv.addEventListener('pointerup', fingerUp);
+cv.addEventListener('pointercancel', fingerUp);
 
 // emulated wrist pad
 const pad = document.getElementById('tiltpad'), dot = document.getElementById('tiltdot');

@@ -6,16 +6,19 @@ import Toybox.WatchUi;
 
 // The settings on the watch (design/DESIGN.md, 16.3): one row per setting with its value under
 // its name, the controls in submenus, then Reset best score. Select steps a live row to its
-// next value. In Lite every setting's row is locked: it shows Premium's default, marked, and select
-// does nothing; Reset best score is live in every edition. Every row is a plain MenuItem, the one
-// kind the watches draw as it should be (the playbook's settings reference).
+// next value, except a row whose choice takes from a sibling, a layout's button or the level or fire
+// button: select opens its picker, which lists every choice and where each is now (#76). In Lite
+// every setting's row is locked: it shows Premium's default, marked, and select does nothing; Reset
+// best score is live in every edition. Every row is a plain MenuItem, the one kind the watches draw
+// as it should be (the playbook's settings reference).
 //
-//   Control mode
-//   Buttons ▸ (in buttons mode) or Tilt and tap ▸ (in tilt and tap mode), in the same place
+//   Control mode: Buttons, Tilt and tap or Touch
+//   Buttons ▸ (in buttons and Touch mode, whose buttons keep their layout) or Tilt and tap ▸ (in tilt
+//     and tap mode), in the same place
 //     Buttons: Button layout, Customise layout <current> ▸ (UP, START, DOWN, BACK, Reset to defaults);
-//       a button's choice swaps with the button that had it, so each action is on one button
-//     Tilt and tap: Nose up, Level button, Fire button; each button's choice swaps with the other's
-//       when it is that one's, so the two are never the same button
+//       a button's choice, picked, swaps with the button that had it, so each action is on one button
+//     Tilt and tap: Nose up, Level button, Fire button; each button's choice, picked, swaps with the
+//       other's when it is that one's, so the two are never the same button
 //   the other settings, Reset best score
 //
 // A row that cannot act is hidden, and comes back in its place when it can (#56): the four assists,
@@ -41,6 +44,8 @@ module SettingsMenu {
 
     // The open menu, so that a change made elsewhere shows at once.
     var open as SettingsMenuView? = null;
+    // The open picker, over its submenu, so that a change from the phone shows in it at once too.
+    var picker as ChoicePickerView? = null;
 
     // The setting step() last set out to write. A test reads it: in Lite the properties are not
     // declared, so a write of one would fail by itself and hide a broken lock.
@@ -56,13 +61,28 @@ module SettingsMenu {
         if (menu != null) {
             menu.refresh();
         }
+        var choices = picker;
+        if (choices != null) {
+            choices.refresh();
+        }
     }
 
-    // A setting's value now: the stored one, or in Lite the one it shows.
+    // A setting's value now: the stored one, or in Lite the one it shows. A control mode the watch
+    // cannot play reads Buttons, as the game plays it (16.3).
     function valueOf(row as Number, premium as Boolean) as Number {
-        return premium
-            ? PropertyUtils.getChoice(SettingRows.KEYS[row], SettingRows.DEFAULTS[row], SettingRows.valuesOf(row).size())
-            : liteValueOf(row);
+        if (!premium) {
+            return liteValueOf(row);
+        }
+        var value = PropertyUtils.getChoice(SettingRows.KEYS[row], SettingRows.DEFAULTS[row], SettingRows.valuesOf(row).size());
+        return SettingRows.KEYS[row].equals("steer")
+            ? playedMode(value, Edition.hasAccelerometer(), Edition.hasTouchScreen())
+            : value;
+    }
+
+    // The control mode the game plays for a stored one: tilt and tap needs the accelerometer and
+    // Touch a touch screen; without, the game plays buttons, 0 (3.1, 6.6).
+    function playedMode(value as Number, accelerometer as Boolean, touchScreen as Boolean) as Number {
+        return (value == 1 && !accelerometer) || (value == 2 && !touchScreen) ? 0 : value;
     }
 
     // What Lite shows, Premium's default but in one row (16.3, #56, #70): Auto mode on, Premium's
@@ -81,7 +101,7 @@ module SettingsMenu {
 
     // Whether the control mode is tilt and tap; never on a watch without the accelerometer.
     function tiltMode(premium as Boolean) as Boolean {
-        return offered("steer") && valueOfKey("steer", premium) == 1;
+        return Edition.hasAccelerometer() && valueOfKey("steer", premium) == 1;
     }
 
     // The text under a row's name, for a value of the setting.
@@ -202,8 +222,9 @@ module SettingsMenu {
         return items;
     }
 
-    // The control mode's submenu: in buttons mode the layout and its customising, in tilt and tap
-    // mode what nose up does and the level and fire buttons.
+    // The control mode's submenu: in buttons mode the layout and its customising, and in Touch mode
+    // too, whose buttons keep the layout (6.2); in tilt and tap mode what nose up does and the level
+    // and fire buttons.
     function modeItems(premium as Boolean) as Array<Number> {
         if (tiltMode(premium)) {
             return [SettingRows.indexOf("noseUp"), SettingRows.indexOf("tiltLevel"), SettingRows.indexOf("tiltFire")]
@@ -223,9 +244,13 @@ module SettingsMenu {
         return items;
     }
 
-    // Whether the watch has what a setting needs.
+    // Whether the watch has what a setting needs: the control mode a second mode, by the
+    // accelerometer or the touch screen, and the shake the accelerometer.
     function offered(key as String) as Boolean {
-        return !(key.equals("steer") || key.equals("shake")) || Edition.hasAccelerometer();
+        if (key.equals("steer")) {
+            return Edition.hasAccelerometer() || Edition.hasTouchScreen();
+        }
+        return !key.equals("shake") || Edition.hasAccelerometer();
     }
 
     // Whether a setting's row shows: the watch has what it needs, and it can act as the settings
@@ -253,12 +278,17 @@ module SettingsMenu {
         return true;
     }
 
-    // The values select steps through: all of a setting's. The level and fire buttons offer every
-    // button too, and a choice the other has swaps the two (#69).
+    // The values select steps through, or a picker lists: all of a setting's, but the control modes
+    // the watch cannot play, tilt and tap without the accelerometer and Touch without a touch screen.
+    // The level and fire buttons offer every button too, and a choice the other has swaps the two
+    // (#69).
     function choicesOf(row as Number, premium as Boolean) as Array<Number> {
+        var steer = SettingRows.KEYS[row].equals("steer");
         var choices = [] as Array<Number>;
         for (var v = 0; v < SettingRows.valuesOf(row).size(); v++) {
-            choices.add(v);
+            if (!steer || playedMode(v, Edition.hasAccelerometer(), Edition.hasTouchScreen()) == v) {
+                choices.add(v);
+            }
         }
         return choices;
     }
@@ -298,22 +328,86 @@ module SettingsMenu {
         return peers;
     }
 
-    // A setting about to take a value: the peer that has the value takes this one's, so that a
-    // layout keeps each action on one button and the level and fire buttons stay apart (6.2, #65,
-    // #69).
+    // A setting takes a value, and the peer that had it takes this one's old one, so that a layout
+    // keeps each action on one button and the level and fire buttons stay apart (6.2, #65, #69). The
+    // setting is written first, so that a write that fails leaves nothing changed; should the peer's
+    // fail after it, the setting is put back, so the two never share a value.
     function swap(key as String, next as Number, premium as Boolean) as Void {
+        var old = valueOfKey(key, premium);
+        var holder = null as String?;
         var peers = peersOf(key);
-        for (var p = 0; p < peers.size(); p++) {
+        for (var p = 0; p < peers.size() && holder == null; p++) {
             if (valueOfKey(peers[p], premium) == next) {
-                Properties.setValue(peers[p], valueOfKey(key, premium));
-                return;
+                holder = peers[p];
+            }
+        }
+        Properties.setValue(key, next);
+        if (holder != null) {
+            try {
+                Properties.setValue(holder, old);
+            } catch (e) {
+                Properties.setValue(key, old);
+                throw e;
             }
         }
     }
 
+    // Whether select on a setting's row opens its picker rather than stepping it (16.3, #76): a
+    // layout's button or the level or fire button, whose choice takes from a sibling, so that a step
+    // through the choices would swap at each one passed. Never in Lite, whose rows are locked.
+    function picks(key as String, premium as Boolean) as Boolean {
+        return premium && peersOf(key).size() > 0;
+    }
+
+    // A label or a resource, as text.
+    function textOf(label as String or ResourceId) as String {
+        return label instanceof String ? label as String : Application.loadResource(label as ResourceId) as String;
+    }
+
+    // Where a choice of a row that picks is now, under the choice in its picker (16.3, #76): for a
+    // layout's button, the button of the layout that has that action now, Now on DOWN; for the level
+    // or fire button, what that button does now, Fire button, Level button or Nothing. The row's own
+    // choice reads This button, or This one.
+    function whereIs(key as String, value as Number, premium as Boolean) as String or ResourceId {
+        var layout = inLayout(key);
+        if (value == valueOfKey(key, premium)) {
+            return layout ? Rez.Strings.PickerThisButton : Rez.Strings.PickerThisOne;
+        }
+        var peers = peersOf(key);
+        for (var p = 0; p < peers.size(); p++) {
+            if (valueOfKey(peers[p], premium) == value) {
+                var name = nameOf(SettingRows.indexOf(peers[p]));
+                return layout
+                    ? Lang.format(Application.loadResource(Rez.Strings.PickerNowOn) as String, [textOf(name)])
+                    : name;
+            }
+        }
+        return Rez.Strings.PickerNothing;
+    }
+
+    // A choice picked for a row that picks (#76): stored and applied, the peer that had it taking the
+    // row's old one, a single swap however far apart the two are. The row's own choice, or a locked
+    // row, writes nothing.
+    function choose(key as String, value as Number) as Boolean {
+        var premium = Edition.isPremium();
+        var row = SettingRows.indexOf(key);
+        if (row < 0 || !picks(key, premium) || value == valueOf(row, premium)) {
+            return false;
+        }
+        tried = key;
+        try {
+            swap(key, value, premium);
+        } catch (e) {
+            return false;
+        }
+        changed(key);
+        return true;
+    }
+
     // Select on a setting's row: its next value, stored and applied; on a layout's button or the
-    // level or fire button, the peer that had the value takes its old one; on a layout's reset, its
-    // default buttons. A locked row writes nothing.
+    // level or fire button, the peer that had the value takes its old one, though on the watch those
+    // rows pick (choose) rather than step; on a layout's reset, its default buttons. A locked row
+    // writes nothing.
     function step(key as String) as Boolean {
         var premium = Edition.isPremium();
         var row = SettingRows.indexOf(key);
@@ -326,13 +420,17 @@ module SettingsMenu {
             Layouts.reset(Layouts.PREFIXES.indexOf(key.substring(0, 1) as String));
         } else {
             try {
-                var next = nextOf(row, premium);
-                swap(key, next, premium);
-                Properties.setValue(key, next);
+                swap(key, nextOf(row, premium), premium);
             } catch (e) {
                 return false;
             }
         }
+        changed(key);
+        return true;
+    }
+
+    // A setting changed here: the game plays by it, and the open menu shows it.
+    function changed(key as String) as Void {
         // The system calls this for a change from the phone, not for one made here.
         (Application.getApp() as App).onSettingsChanged();
         // Rows below this one may have come or gone: the focus stays on it.
@@ -340,7 +438,6 @@ module SettingsMenu {
         if (menu != null) {
             menu.keepFocus(key);
         }
-        return true;
     }
 
 }
@@ -470,8 +567,12 @@ class SettingsMenuView extends WatchUi.Menu2 {
 
 class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
 
-    function initialize() {
+    // The menu this delegate is the input of, a picker's parent.
+    private var _view as SettingsMenuView;
+
+    function initialize(view as SettingsMenuView) {
         Menu2InputDelegate.initialize();
+        _view = view;
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
@@ -484,13 +585,113 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
         } else if (id.equals(SettingsMenu.RESET_BEST_ID)) {
             WatchUi.pushView(new WatchUi.Confirmation(Application.loadResource(Rez.Strings.ResetBestConfirm) as String),
                 new ResetBestDelegate(), WatchUi.SLIDE_IMMEDIATE);
+        } else if (SettingsMenu.picks(id, premium)) {
+            // Over this submenu, which hides: the choice reaches it as the picker's parent.
+            var picker = new ChoicePickerView(id, _view);
+            WatchUi.pushView(picker, new ChoicePickerDelegate(picker), WatchUi.SLIDE_IMMEDIATE);
         } else {
             SettingsMenu.step(id);
         }
     }
 
     private function push(item as WatchUi.MenuItem, items as Array<Number>) as Void {
-        WatchUi.pushView(new SettingsMenuView(item.getLabel(), items), new SettingsMenuDelegate(), WatchUi.SLIDE_IMMEDIATE);
+        var view = new SettingsMenuView(item.getLabel(), items);
+        WatchUi.pushView(view, new SettingsMenuDelegate(view), WatchUi.SLIDE_IMMEDIATE);
+    }
+
+}
+
+
+// A row's picker (16.3, #76): a Menu2 over the submenu, titled with the row's name, an item for each
+// choice, each with where that choice is now under it, the focus on the row's own. Scrolling changes
+// nothing; START on a choice applies it, a single swap, and goes back to the submenu with the focus on
+// the row; BACK goes back with nothing changed.
+class ChoicePickerView extends WatchUi.Menu2 {
+
+    // The row's setting.
+    private var _key as String;
+    // The submenu the row is in, which the choice refreshes and puts the focus on the row of.
+    private var _parent as SettingsMenuView?;
+
+    function initialize(key as String, parent as SettingsMenuView?) {
+        var premium = Edition.isPremium();
+        var row = SettingRows.indexOf(key);
+        var now = SettingsMenu.valueOf(row, premium);
+        Menu2.initialize({ :title => SettingsMenu.nameOf(row) });
+        _key = key;
+        _parent = parent;
+        var choices = SettingsMenu.choicesOf(row, premium);
+        var names = SettingRows.valuesOf(row);
+        for (var i = 0; i < choices.size(); i++) {
+            var choice = choices[i];
+            addItem(new WatchUi.MenuItem(names[choice], SettingsMenu.whereIs(key, choice, premium), choice, null));
+        }
+        var at = choices.indexOf(now);
+        setFocus(at < 0 ? 0 : at);
+    }
+
+    // Where each choice is now, again: a change from the phone while the picker is open (#76).
+    function refresh() as Void {
+        var premium = Edition.isPremium();
+        for (var i = 0; getItem(i) != null; i++) {
+            var item = getItem(i) as WatchUi.MenuItem;
+            item.setSubLabel(SettingsMenu.whereIs(_key, item.getId() as Number, premium));
+        }
+    }
+
+    function onShow() as Void {
+        Menu2.onShow();
+        SettingsMenu.picker = self;
+        refresh();
+    }
+
+    function onHide() as Void {
+        Menu2.onHide();
+        SettingsMenu.picker = null;
+    }
+
+    // The choice applied, as START on it does before the picker goes: the submenu's rows show it, both
+    // of a swap, and its focus is on the row. Whether anything changed.
+    function choose(value as Number) as Boolean {
+        var changed = SettingsMenu.choose(_key, value);
+        var parent = _parent;
+        if (parent != null) {
+            parent.refresh();
+            var at = parent.findItemById(_key);
+            if (at >= 0) {
+                parent.focusOn(at);
+            }
+        }
+        return changed;
+    }
+
+}
+
+
+// START on a choice applies it and goes back; BACK goes back and changes nothing.
+class ChoicePickerDelegate extends WatchUi.Menu2InputDelegate {
+
+    private var _picker as ChoicePickerView;
+
+    function initialize(picker as ChoicePickerView) {
+        Menu2InputDelegate.initialize();
+        _picker = picker;
+    }
+
+    function onSelect(item as WatchUi.MenuItem) as Void {
+        _picker.choose(item.getId() as Number);
+        leave();
+    }
+
+    // Menu2InputDelegate's own BACK goes back too; this one is the same, said here so that a test
+    // can hold it to writing nothing.
+    function onBack() as Void {
+        leave();
+    }
+
+    // Back to the submenu: the picker popped. A test stands in for it, having no view to pop.
+    function leave() as Void {
+        WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
     }
 
 }

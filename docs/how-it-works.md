@@ -66,8 +66,8 @@ firmware's events, `Game` owns the state, and `Render` draws it.
 App (source/App.mc)              makes the Game, the Input and the view
  ├─ GameView (GameView.mc)       the 50 ms timer; each tick: Game.update(dt), then requestUpdate
  │    └─ Render (Render.mc)       onUpdate: draws the Game, changes nothing
- └─ GameDelegate                 raw key, tap and menu events → Input
-      └─ Input (Input.mc)        buttons → actions on the Game
+ └─ GameDelegate                 raw key, tap, drag, swipe and menu events → Input
+      └─ Input (Input.mc)        buttons and gestures → actions on the Game
 Game (Game.mc)                   state machine, ship, waves, scoring; one update(dt) at a time
  ├─ World (World.mc)             rocks, bullets and particles in preallocated pools
  └─ the seams                    shield, autopilot, rock physics, self-hit, motion: Lite's no-ops
@@ -98,7 +98,7 @@ function onTick() as Void {
     var game = _app.game;
     var on = game.playing();
     game.motion.run(on, game.cfg);
-    Touch.set(!on || game.cfg.tilt);
+    Touch.set(!on || game.cfg.tilt || game.cfg.touch || _app.probe.touch());
     if (on && _mayLight && now - _litAt >= LIGHT) {
         _litAt = now;
         _mayLight = Feedback.light();
@@ -122,7 +122,8 @@ interval also goes to `Game.timed`, which the waves' cap counts
 gap of a pause.
 
 The tick also does the frame's housekeeping. It starts or stops the accelerometer as play starts and
-stops, switches the touch screen ([section 11](#11-buttons-become-actions)), and keeps the backlight
+stops, switches the touch screen ([section 11](#11-buttons-become-actions); `_app.probe.touch()` is
+always `false` but in the development build with its touch probe on), and keeps the backlight
 on once a second through `Feedback.light`, which reports whether the watch still allows it: one with
 burn-in protection throws after about a minute, and the game stops asking.
 
@@ -226,8 +227,9 @@ function kick() as Void {
 }
 ```
 
-`ShipShape.flame` rewrites two values of one array instead of making a new one each frame, and `Render`
-turns the score into text only when it changes. Some allocation is left, outside the frame's routine: a
+`ShipShape.flame` rewrites the corners of one array instead of making a new one each frame, `Render`
+places them on the screen in four pairs it made once, and it turns the score into text only when it
+changes. Some allocation is left, outside the frame's routine: a
 new score's text, and two shake detectors each time play resumes (`Motion.run`).
 
 ## 5. The round world
@@ -748,9 +750,10 @@ const DEFAULTS = [
 ```
 
 Each button's setting stores a choice, an index into `CHOICES`. A layout always has each choice on
-exactly one button (#65): on the watch, `SettingsMenu.swap` gives the button that had a new choice the
-stepped button's old one, and since the phone's flat list cannot do that, `PremiumConfig.whole` mends
-a layout as the settings are read, the button whose value differs from the last read keeping it.
+exactly one button (#65): on the watch, a button's row opens a picker (`ChoicePickerView`, #76) rather
+than stepping, so that a choice is one swap however many lie between; `SettingsMenu.choose` has
+`SettingsMenu.swap` give the button that had the new choice the picked button's old one. Since the
+phone's flat list cannot do that, `PremiumConfig.whole` mends a layout as the settings are read, the button whose value differs from the last read keeping it.
 `PremiumConfig` reads the four of the current layout into `Config.buttons`, and Lite's `Config` has
 layout A's defaults, fixed. Layout D,
 for one, puts the right turn on UP and the left on DOWN, fire on START and the kick on BACK. In tilt and
@@ -840,24 +843,63 @@ if `onBack` said no, so both end in one place. `Input.back`:
 <!-- snippet: source/Input.mc -->
 ```monkey-c
 function back() as Boolean {
-    var kept = _backInPlay || _g.playing();
+    var swipe = !_backKey;
+    _backKey = false;
+    var kept = _backInPlay || _g.playing() || (swipe && _dragInPlay);
     _backInPlay = false;
+    _dragInPlay = false;
     return kept;
 }
 ```
 
 `_backInPlay` is set on BACK's own press. A BACK pressed in play is the game's even if the last life is
 lost before the system asks about it, so a player firing with BACK does not close the app by losing.
+A swipe to the right reaches the game only as `onBack`, never as a swipe, and with no press of BACK
+before it, which `_backKey` records: that is how the two are told apart *(proved)*. In Touch mode a
+swipe ends many drags, so one ending a drag begun in play, `_dragInPlay`, is kept the same way.
 
 ### The touch screen
 
 On a watch with a touch screen, a stray touch in play would do whatever the firmware maps it to. The
-game turns touch off while a game is played, except in tilt and tap mode, whose fire is a tap
-([design 6.6](../design/DESIGN.md#66-touch)). [`source/Touch.mc`](../source/Touch.mc) switches it, and
+game turns touch off while a game is played, except in tilt and tap mode, whose fire is a tap, and in
+Touch mode, which steers by it ([design 6.6](../design/DESIGN.md#66-touch)). [`source/Touch.mc`](../source/Touch.mc) switches it, and
 only ever turns it off and back to what the player had, never on against a player who turned it off.
 It switches only while the game has the screen: called from the view's `onHide`,
 `WatchUi.configureTouchEvents` threw on the owner's watch and quit the app *(proved)*.
 `make check-touch` holds the code to that.
+
+### Touch mode
+
+Premium's Touch mode turns the ship by a drag, as a dial turns, rather than by a swipe: the watch
+reports a swipe only when the finger lifts, about 150 ms after it lands, but a drag's moves every 41 to
+44 ms while it moves *(proved)*. After the first 0.06 R of travel `Input.drag` locks the gesture to a
+turn or a slide by the axis that travelled further; a turn hands each move's sideways travel to
+`Input.turnBy`:
+
+<!-- snippet: source/Input.mc -->
+```monkey-c
+private function turnBy(dx as Number) as Void {
+    if (!_g.cfg.touch || _g.state != Game.PLAY) {
+        return;
+    }
+    _g.touchTurning = true;
+    _turnAcc += dx * _g.headings.count * TOUCH_TURN / width;
+    while (_turnAcc >= 1.0) {
+        _g.rotate(1);
+        _turnAcc -= 1.0;
+    }
+    while (_turnAcc <= -1.0) {
+        _g.rotate(-1);
+        _turnAcc += 1.0;
+    }
+}
+```
+
+A screen's width of travel is `TOUCH_TURN`, half a turn, whatever the heading steps, and the fraction
+of a step left over waits for the next move, so the heading stays on its table as it does with buttons.
+The swipe the watch makes of the gesture at the lift, a few milliseconds after the drag's stop, then
+kicks (up) or brakes (down) only if the gesture was a slide, and a tap fires. `touchTurning` tells the
+autopilot that the player steers.
 
 ## 12. The long UP
 
@@ -1192,14 +1234,14 @@ function contactTime(px as Float, py as Float, vx as Float, vy as Float, r as Fl
 ### Stepping aside
 
 `Autopilot.step` runs each frame inside `Game.steer`, after the buttons' rotation. Every assist steps
-aside while the player steers, with a rotate button held or the wrist rolled past the dead zone, so the
-player can always take over. `Autopilot.step`:
+aside while the player steers, with a rotate button held, the wrist rolled past the dead zone or a drag
+turning the ship in Touch mode, so the player can always take over. `Autopilot.step`:
 
 <!-- snippet: premium/source/Autopilot.mc -->
 ```monkey-c
 function step(g as Game, dt as Float, turn as Number) as Void {
     var cfg = g.cfg;
-    if (turn != 0 || (cfg.tilt && g.motion.turnRate(g.headings.count) != 0.0)) {
+    if (turn != 0 || g.touchTurning || (cfg.tilt && g.motion.turnRate(g.headings.count) != 0.0)) {
         return;
     }
     if (cfg.autoRotate) {

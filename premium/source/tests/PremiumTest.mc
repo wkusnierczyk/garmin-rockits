@@ -203,7 +203,8 @@ class PremiumTest {
         return true;
     }
 
-    // All three assists step aside while a rotate button is held (13).
+    // All three assists step aside while a rotate button is held, or a drag turns the ship in Touch
+    // mode (13, 6.6).
     (:test)
     static function theAutopilotYieldsToThePlayer(logger as Test.Logger) as Boolean {
         var cfg = config();
@@ -214,6 +215,10 @@ class PremiumTest {
         Check.rock(g, 0, 0.0, -0.6, 0.0, 0.1);
         g.pilot.step(g, 0.05, 1);
         Check.equal(g.w.bullets, 0, "steering");
+        g.touchTurning = true;
+        g.pilot.step(g, 0.05, 0);
+        Check.equal(g.w.bullets, 0, "steering by touch");
+        g.touchTurning = false;
         g.pilot.step(g, 0.05, 0);
         Check.equal(g.w.bullets, 1, "not steering");
         return true;

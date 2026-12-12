@@ -38,6 +38,7 @@
     <string id="SettingSteer">Control mode</string>
     <string id="SteerButtons">Buttons</string>
     <string id="SteerTiltAndTap">Tilt and tap</string>
+    <string id="SteerTouch">Touch</string>
     <string id="SettingLayout">Button layout</string>
     <string id="LayoutA">A</string>
     <string id="LayoutB">B</string>
@@ -83,6 +84,13 @@
     <string id="MenuNoseUp">Nose up</string>
     <string id="MenuLevelButton">Level button</string>
     <string id="MenuFireButton">Fire button</string>
+    <!-- A picker's (16.3, #76): under each choice, where it is now. A layout's button: the button
+         that has the action, or this one; the level or fire button: what the button does now
+         (Level button, Fire button), nothing, or this one. -->
+    <string id="PickerNowOn">Now on $1$</string>
+    <string id="PickerThisButton">This button</string>
+    <string id="PickerThisOne">This one</string>
+    <string id="PickerNothing">Nothing</string>
     <!-- Reset best score, a row of the watch menu in every edition (14), and its question. -->
     <string id="MenuResetBest">Reset best score</string>
     <string id="ResetBestConfirm">Reset the best score?</string>

@@ -84,6 +84,9 @@ class Game {
     // Continuous fire is on (6.4): a fire button the game holds for the player, so it goes as the
     // held buttons go, on a pause, a lost ship, a new game, a shake or a change of settings.
     var fireOn as Boolean = false;
+    // A drag on the touch screen is turning the ship (6.6): the player steers, and the autopilot
+    // steps aside (13).
+    var touchTurning as Boolean = false;
     private var _holdT as Float = 0.0;
     private var _rotAcc as Float = 0.0;
     private var _lastTurn as Number = 0;
@@ -242,6 +245,7 @@ class Game {
         holdsRight = false;
         heldFire = false;
         fireOn = false;
+        touchTurning = false;
     }
 
     // One step of the heading, 1 clockwise or -1.
@@ -291,6 +295,23 @@ class Game {
         flameT = FLAME;
         autoKick = false;
         Feedback.kick();
+    }
+
+    // Touch mode's swipe down (6.6): the speed a kick gives taken off, toward zero and stopping there,
+    // the direction kept, as tilt's nose up brakes (11.1). What is left of a kick the menu may undo
+    // shrinks by the same share, as drag wears it (6.5), so that undoing it never brings back speed
+    // the brake took off.
+    function brake() as Void {
+        var speed = Math.sqrt(vx * vx + vy * vy).toFloat();
+        if (speed <= 0.0) {
+            return;
+        }
+        var slower = speed - Physics.BRAKE;
+        var k = slower > 0.0 ? slower / speed : 0.0;
+        vx *= k;
+        vy *= k;
+        kickX *= k;
+        kickY *= k;
     }
 
     function undoKick() as Void {

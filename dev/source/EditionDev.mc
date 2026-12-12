@@ -1,6 +1,7 @@
 import Toybox.Application.Properties;
 import Toybox.Lang;
 import Toybox.Sensor;
+import Toybox.System;
 
 
 // The development build's answers: either edition's, by the switch in its pause menu, which is a
@@ -24,6 +25,10 @@ module Edition {
 
     function hasAccelerometer() as Boolean {
         return Sensor has :registerSensorDataListener;
+    }
+
+    function hasTouchScreen() as Boolean {
+        return System.getDeviceSettings().isTouchScreen;
     }
 
     function config() as Config {

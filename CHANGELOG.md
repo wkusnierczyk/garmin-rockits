@@ -25,6 +25,9 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
   other two buttons do nothing.
 - Premium: *Nose up*, what tipping the watch towards you does in tilt and tap mode: brake, the
   default, or fire, as a held fire button does.
+- Premium: a third control mode, *Touch*. A drag turns the ship as the finger moves sideways, half a
+  turn for the screen's width; a swipe up kicks and a swipe down brakes; a tap fires; the buttons keep
+  their layout. Not offered on a watch without a touch screen.
 - *Reset best score* on the watch's Settings menu, in Lite and Premium, after a confirmation.
 - A long UP opens the menu on the title and game-over screens too, with *Settings*, *About* and
   *Quit*, so neither needs a game; a reset of the best score there makes it 0.
@@ -50,6 +53,10 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 - Premium: tilt and tap mode's level and fire buttons swap, as a layout's buttons do. Each offers all
   four buttons on the watch, and giving one the other's button swaps them; set to the same button on
   the phone, the one changed keeps it and the other takes the button it had.
+- Premium: on the watch a button's action, and the level or fire button's button, is picked from a
+  list rather than stepped through, each choice showing where it is now (*Now on DOWN*, *Fire
+  button*, *Nothing*). A choice swaps once, with the button that had it, so no other button moves;
+  BACK leaves with nothing changed. Every other setting still steps on a press.
 - Premium: the shield is *Auto-shield*, the fourth assist under *Auto mode*, after auto-shoot,
   auto-rotate and auto-thrust, with *Shield recharge* and *Shield bounce* under it: *Auto mode* off
   means no shield. *Auto mode* is on as it comes, with *Auto-shield* at 2 s and the other three
@@ -59,3 +66,5 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
   the clamp on a frame's step cost a wave more than 2 % of its time, the next wave gets no more rocks
   than it, and over 5 % one fewer, so a watch that cannot keep up stops adding rocks where it still
   keeps the game at real time. Every edition; the development build's *Instruments* show the cap.
+- The flame is a thick line along the ship's axis behind its flat back, flickering in length, so
+  that it is seen on a small screen; under tilt steering its length follows the thrust.
