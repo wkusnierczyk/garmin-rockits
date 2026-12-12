@@ -1,11 +1,12 @@
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 
-// The buttons, as the game's actions (design/DESIGN.md, 6). The delegate passes the firmware's
-// raw events here with the time, so a test can play them. Every function says whether the event
-// was the game's; one that was not goes on to the system, which is how BACK leaves the app from
-// the title and game-over screens and from nowhere else.
+// The buttons, as the game's actions, and in Touch mode the touch screen (design/DESIGN.md, 6). The
+// delegate passes the firmware's raw events here with the time, so a test can play them. Every
+// function says whether the event was the game's; one that was not goes on to the system, which is
+// how BACK leaves the app from the title and game-over screens and from nowhere else.
 class Input {
 
     static const NONE = 0;
@@ -19,6 +20,21 @@ class Input {
 
     // Milliseconds: a press on UP, when it kicks, shorter than this kicks.
     static const SHORT_TAP = 400;
+
+    // Touch mode's gesture (6.6), from the drag's start to the swipe the firmware makes of it at the
+    // lift: none, or ended and its swipe taken; open, the finger down and not yet far enough from
+    // where it landed to tell; a turn, mostly sideways, which turns the ship as it moves and whose
+    // swipe, back or page does nothing; a slide, mostly up or down, which turns nothing and whose
+    // swipe up kicks and swipe down brakes.
+    static const DRAG_NONE = 0;
+    static const DRAG_OPEN = 1;
+    static const DRAG_TURN = 2;
+    static const DRAG_SLIDE = 3;
+    // A drag across the screen's width turns the ship this share of a whole turn, like a dial.
+    static const TOUCH_TURN = 0.5;
+    // How far, as a share of the screen's width, the finger goes before the gesture is a turn or a
+    // slide: 0.06 R, 12 pixels on the epix Pro's 416.
+    static const AXIS_LOCK = 0.03;
 
     private var _g as Game;
     // When UP went down, while a release may still kick.
@@ -35,9 +51,25 @@ class Input {
     // BACK went down during play, so it is the game's even if the game ended before the system
     // asks what to do with it.
     private var _backInPlay as Boolean = false;
+    // BACK's press came and its onBack has not: an onBack without one is a swipe to the right (6.1).
+    private var _backKey as Boolean = false;
+
+    // The screen's width in pixels, which a drag's travel is measured against. A test sets it.
+    var width as Number;
+    private var _drag as Number = DRAG_NONE;
+    // Where the finger landed, and where it was when the drag last turned the ship.
+    private var _fromX as Number = 0;
+    private var _fromY as Number = 0;
+    private var _lastX as Number = 0;
+    // Heading steps the drag has travelled and not yet turned.
+    private var _turnAcc as Float = 0.0;
+    // The gesture began during play, so that its swipe to the right is the game's even if the game
+    // ended before the lift, as BACK's press is.
+    private var _dragInPlay as Boolean = false;
 
     function initialize(game as Game) {
         _g = game;
+        width = System.getDeviceSettings().screenWidth;
     }
 
     // The action a key stands for (6.2): by the layout's buttons, or in tilt and tap mode by its level
@@ -102,6 +134,7 @@ class Input {
         // Only BACK's own press: another button pressed while it is held says nothing about it.
         if (key == WatchUi.KEY_ESC) {
             _backInPlay = _g.playing();
+            _backKey = true;
         }
         if (!_g.playing()) {
             if (key == WatchUi.KEY_ENTER) {
@@ -213,10 +246,15 @@ class Input {
     }
 
     // BACK, or a swipe to the right: whether the game keeps it, rather than leave the app (6.1).
-    // The system asks onBack first, and onKey only if that says no, so both end up here.
+    // The system asks onBack first, and onKey only if that says no, so both end up here. A swipe's
+    // comes with no press of BACK before it, at the lift (6.6), and does nothing in play but stay
+    // the game's: a drag begun in play keeps its swipe, as a press of BACK in play keeps the key.
     function back() as Boolean {
-        var kept = _backInPlay || _g.playing();
+        var swipe = !_backKey;
+        _backKey = false;
+        var kept = _backInPlay || _g.playing() || (swipe && _dragInPlay);
         _backInPlay = false;
+        _dragInPlay = false;
         return kept;
     }
 
@@ -240,16 +278,106 @@ class Input {
         return true;
     }
 
+    // A tap on the screen: a game starts on the title and game-over screens; in play it fires in
+    // tilt and tap mode and in Touch mode. Tilt's tap is a single shot whatever Fire says (6.4);
+    // Touch's is the fire button's press: with Fire at Continuous it switches continuous fire on,
+    // with a shot, and the next tap off (6.6). onTap, not onSelect: each tap gives both.
     function tap() as Boolean {
         if (!_g.playing()) {
             start();
             return true;
         }
-        if (_g.cfg.tilt) {
+        var cfg = _g.cfg;
+        if (cfg.touch && cfg.continuousFire) {
+            if (_g.state == Game.PLAY && _g.fireOn) {
+                _g.fireOn = false;
+            } else if (_g.state == Game.PLAY) {
+                startFiring();
+            }
+            return true;
+        }
+        if (cfg.tilt || cfg.touch) {
             _g.fire(Game.MIN_SHOT);
             return true;
         }
         return false;
+    }
+
+    // Whether touch steers: Touch mode, in play.
+    private function touching() as Boolean {
+        return _g.cfg.touch && _g.playing();
+    }
+
+    // A drag's start, move or stop, with where the finger is, in pixels (6.6). Whatever the mode,
+    // so that a swipe to the right ending a drag begun in play is known as one; it steers in Touch
+    // mode alone. Allocates nothing.
+    function drag(type as Number, x as Number, y as Number) as Boolean {
+        if (type == WatchUi.DRAG_TYPE_START) {
+            _dragInPlay = _g.playing();
+            _drag = DRAG_OPEN;
+            _fromX = x;
+            _fromY = y;
+            _lastX = x;
+            _turnAcc = 0.0;
+            return touching();
+        }
+        if (_drag == DRAG_OPEN) {
+            var dx = x - _fromX;
+            var dy = y - _fromY;
+            dx = dx < 0 ? -dx : dx;
+            dy = dy < 0 ? -dy : dy;
+            var lock = AXIS_LOCK * width;
+            if (dx >= lock || dy >= lock) {
+                _drag = dx >= dy ? DRAG_TURN : DRAG_SLIDE;
+            }
+        }
+        if (_drag == DRAG_TURN) {
+            // From where it landed at the lock, so that no travel is lost to it.
+            turnBy(x - _lastX);
+            _lastX = x;
+        }
+        if (type == WatchUi.DRAG_TYPE_STOP) {
+            _g.touchTurning = false;
+        }
+        return touching();
+    }
+
+    // The finger's sideways travel, dx pixels, as heading steps: TOUCH_TURN of a turn a screen's
+    // width, kept in fractions and turned in whole steps, either way (6.6).
+    private function turnBy(dx as Number) as Void {
+        if (!_g.cfg.touch || _g.state != Game.PLAY) {
+            return;
+        }
+        _g.touchTurning = true;
+        _turnAcc += dx * _g.headings.count * TOUCH_TURN / width;
+        while (_turnAcc >= 1.0) {
+            _g.rotate(1);
+            _turnAcc -= 1.0;
+        }
+        while (_turnAcc <= -1.0) {
+            _g.rotate(-1);
+            _turnAcc += 1.0;
+        }
+    }
+
+    // A swipe, as the firmware reports it at the lift, a few milliseconds after the drag's stop: in
+    // Touch mode up kicks and down brakes, unless the drag turned the ship. Left does nothing, the
+    // drag having turned; a swipe to the right never comes here, being onBack (6.1).
+    function swipe(direction as Number) as Boolean {
+        var drag = _drag;
+        _drag = DRAG_NONE;
+        if (!touching()) {
+            return false;
+        }
+        if (drag == DRAG_TURN || _g.state != Game.PLAY) {
+            return true;
+        }
+        if (direction == WatchUi.SWIPE_UP && _g.cfg.thrust) {
+            _g.kick();
+        } else if (direction == WatchUi.SWIPE_DOWN) {
+            _g.brake();
+        }
+        return true;
     }
 
     // Every button let go, as far as the game knows: the menu or another screen took over.
@@ -258,6 +386,7 @@ class Input {
         _upFireAt = null;
         _kicked = false;
         _upTurned = 0;
+        _drag = DRAG_NONE;
         for (var b = 0; b < _down.size(); b++) {
             _down[b] = false;
         }

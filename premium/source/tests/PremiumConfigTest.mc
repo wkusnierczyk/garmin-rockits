@@ -104,6 +104,20 @@ class PremiumConfigTest {
         return true;
     }
 
+    // Control mode's three values: buttons, tilt and tap, Touch (6.2, 6.6). Touch keeps the layout's
+    // buttons; on a watch without a touch screen it plays as buttons.
+    (:test)
+    static function theThreeControlModes(logger as Test.Logger) as Boolean {
+        var buttons = with("steer", 0);
+        Test.assert(!buttons.tilt && !buttons.touch);
+        var tilt = with("steer", 1);
+        Test.assert(tilt.tilt == Edition.hasAccelerometer() && !tilt.touch);
+        var touch = with("steer", 2);
+        Test.assert(!touch.tilt && touch.touch == Edition.hasTouchScreen());
+        Test.assertEqual(touch.buttons.toString(), buttons.buttons.toString());
+        return true;
+    }
+
     // The assists, Auto-shield among them, act only with Auto mode on; off, each keeps its own
     // setting (13, #56, #70).
     (:test)

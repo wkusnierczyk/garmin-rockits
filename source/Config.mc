@@ -27,6 +27,9 @@ class Config {
     // Tilt and tap mode's buttons, UP, START, DOWN or BACK as 0 to 3; never the same one.
     var tiltLevel as Number = 1;
     var tiltFire as Number = 2;
+    // Steered by touch (6.6): a drag turns, a swipe up kicks, a swipe down brakes, a tap fires. The
+    // layout's buttons keep working beside it (6.2).
+    var touch as Boolean = false;
     // In tilt and tap mode, pitching the nose up fires at the autofire rate rather than brakes (11.1).
     var noseFire as Boolean = false;
     // The kick is on, on whichever button the layout gives it (7.1, 6.2).

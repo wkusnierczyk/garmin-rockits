@@ -116,7 +116,7 @@ module SettingRows {
     function valuesOf(row as Number) as Array<ResourceId> {
         switch (row) {
             // steer
-            case 0: return [Rez.Strings.SteerButtons, Rez.Strings.SteerTiltAndTap] as Array<ResourceId>;
+            case 0: return [Rez.Strings.SteerButtons, Rez.Strings.SteerTiltAndTap, Rez.Strings.SteerTouch] as Array<ResourceId>;
             // layout
             case 1: return [Rez.Strings.LayoutA, Rez.Strings.LayoutB, Rez.Strings.LayoutC, Rez.Strings.LayoutD] as Array<ResourceId>;
             // aUp

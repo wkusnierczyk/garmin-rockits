@@ -5,8 +5,8 @@ import Toybox.WatchUi;
 
 // The firmware's events, passed on to Input. Raw keys, not the behaviours built on them: on a
 // touch watch a swipe is also onBack and a tap onSelect, so a stray swipe would fire or turn
-// (design/DESIGN.md, 6.1). Each also goes to the development build's instruments, by its
-// callback's name.
+// (design/DESIGN.md, 6.1). In Touch mode the raw touch events steer: the drag, the swipe and the
+// tap (6.6). Each also goes to the development build's instruments, by its callback's name.
 class GameDelegate extends WatchUi.BehaviorDelegate {
 
     private var _app as App;
@@ -51,23 +51,30 @@ class GameDelegate extends WatchUi.BehaviorDelegate {
         return _app.input.back();
     }
 
-    // The game uses none of what follows. Each is here for the development build's touch probe
-    // alone, and answers as BehaviorDelegate's own does, so that nothing else changes
-    // (design/DESIGN.md, 6.6, 18.3).
-
+    // Touch mode's swipe up or down, at the lift (6.6).
     function onSwipe(event as WatchUi.SwipeEvent) as Boolean {
         _app.probe.onTouch(:onSwipe, event);
-        return BehaviorDelegate.onSwipe(event);
+        return _app.input.swipe(event.getDirection()) || BehaviorDelegate.onSwipe(event);
     }
+
+    // Touch mode's drag turns the ship as it moves (6.6). It answers as BehaviorDelegate's own does
+    // whatever Input made of it: the swipes and backs the probe measured came after a drag answered
+    // so (18.3).
+    function onDrag(event as WatchUi.DragEvent) as Boolean {
+        _app.probe.onTouch(:onDrag, event);
+        var at = event.getCoordinates();
+        _app.input.drag(event.getType(), at[0], at[1]);
+        return BehaviorDelegate.onDrag(event);
+    }
+
+    // The game uses none of what follows. Each is here for the development build's touch probe
+    // alone, and answers as BehaviorDelegate's own does, so that nothing else changes
+    // (design/DESIGN.md, 6.6, 18.3). A meaning a swipe makes, next or previous page, answers no, so
+    // that the swipe itself comes to onSwipe.
 
     function onFlick(event as WatchUi.FlickEvent) as Boolean {
         _app.probe.onTouch(:onFlick, event);
         return BehaviorDelegate.onFlick(event);
-    }
-
-    function onDrag(event as WatchUi.DragEvent) as Boolean {
-        _app.probe.onTouch(:onDrag, event);
-        return BehaviorDelegate.onDrag(event);
     }
 
     function onHold(event as WatchUi.ClickEvent) as Boolean {

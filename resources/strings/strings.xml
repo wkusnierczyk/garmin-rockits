@@ -38,6 +38,7 @@
     <string id="SettingSteer">Control mode</string>
     <string id="SteerButtons">Buttons</string>
     <string id="SteerTiltAndTap">Tilt and tap</string>
+    <string id="SteerTouch">Touch</string>
     <string id="SettingLayout">Button layout</string>
     <string id="LayoutA">A</string>
     <string id="LayoutB">B</string>

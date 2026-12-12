@@ -5,6 +5,7 @@
         <settingConfig type="list">
             <listEntry value="0">@Strings.SteerButtons</listEntry>
             <listEntry value="1">@Strings.SteerTiltAndTap</listEntry>
+            <listEntry value="2">@Strings.SteerTouch</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.layout" title="@Strings.SettingLayout">

@@ -21,6 +21,11 @@ module Edition {
         return true;
     }
 
+    // Whether the Touch control mode is offered. Lite only shows it.
+    function hasTouchScreen() as Boolean {
+        return true;
+    }
+
     function config() as Config {
         return new Config();
     }

@@ -2,11 +2,11 @@ import Toybox.Lang;
 import Toybox.WatchUi;
 
 
-// The touch screen: off while a game is played, unless tilt steering fires by a tap
-// (design/DESIGN.md, 6.6). Switched only while the game has the screen: from its frames, and on a
-// long UP before the pause menu opens. Never from the view's onHide, where the watch throws (#24);
-// make check-touch holds the code to that. The game only ever turns touch off and back to what the
-// player had: never on against a player who turned it off.
+// The touch screen: off while a game is played, unless tilt steering fires by a tap or the Touch
+// control mode steers by it (design/DESIGN.md, 6.6). Switched only while the game has the screen:
+// from its frames, and on a long UP before the pause menu opens. Never from the view's onHide, where
+// the watch throws (#24); make check-touch holds the code to that. The game only ever turns touch
+// off and back to what the player had: never on against a player who turned it off.
 module Touch {
 
     // What the player had when the game first switched it; read then.
