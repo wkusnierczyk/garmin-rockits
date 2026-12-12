@@ -98,7 +98,7 @@ function onTick() as Void {
     var game = _app.game;
     var on = game.playing();
     game.motion.run(on, game.cfg);
-    Touch.set(!on || game.cfg.tilt);
+    Touch.set(!on || game.cfg.tilt || _app.probe.touch());
     if (on && _mayLight && now - _litAt >= LIGHT) {
         _litAt = now;
         _mayLight = Feedback.light();
@@ -122,7 +122,8 @@ interval also goes to `Game.timed`, which the waves' cap counts
 gap of a pause.
 
 The tick also does the frame's housekeeping. It starts or stops the accelerometer as play starts and
-stops, switches the touch screen ([section 11](#11-buttons-become-actions)), and keeps the backlight
+stops, switches the touch screen ([section 11](#11-buttons-become-actions); `_app.probe.touch()` is
+always `false` but in the development build with its touch probe on), and keeps the backlight
 on once a second through `Feedback.light`, which reports whether the watch still allows it: one with
 burn-in protection throws after about a minute, and the game stops asking.
 

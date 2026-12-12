@@ -18,8 +18,19 @@ class NoProbe {
     function onDrawn(dc as Graphics.Dc, g as Game, draw as Number) as Void {
     }
 
-    // An input event, by the name of its callback, with its key or -1.
-    function onInput(event as String, key as Number) as Void {
+    // A key event, by its callback's symbol, with its key.
+    function onInput(event as Symbol, key as Number) as Void {
+    }
+
+    // A touch event, or a meaning the firmware made of a gesture or a key (onBack, onMenu,
+    // onSelect...), by its callback's symbol, with its event, or null for a meaning.
+    function onTouch(event as Symbol, e as Object?) as Void {
+    }
+
+    // Whether touch stays on in play, whatever the control mode: the development build's touch
+    // probe (design/DESIGN.md, 6.6, 18.3).
+    function touch() as Boolean {
+        return false;
     }
 
     // Adds the instruments' rows to the pause menu.
