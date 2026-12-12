@@ -273,13 +273,16 @@ class MenuTest {
         }
     }
 
-    // On the watch a button's new choice swaps with the button that had it, so a layout gives each
-    // action to exactly one button at every step, and the rows of both show it (6.2, 16.3, #65). In
-    // Lite nothing moves: layout A is fixed.
+    // On the watch a button's action is picked, and the choice swaps with the button that had it, so a
+    // layout gives each action to exactly one button, and one choice is a single swap whatever was
+    // between the two: no other button moves (6.2, 16.3, #65, #76). The submenu's rows show both at
+    // once, and its focus is on the row. In Lite nothing moves: layout A is fixed.
     (:test)
-    static function aChoiceSwapsWithTheButtonThatHadIt(logger as Test.Logger) as Boolean {
+    static function aChoiceSwapsOnceWithTheButtonThatHadIt(logger as Test.Logger) as Boolean {
         if (!Edition.isPremium()) {
-            Check.equal(SettingsMenu.step("aUp") ? 1 : 0, 0, "Lite's step");
+            SettingsMenu.tried = null;
+            Check.equal(SettingsMenu.choose("aUp", 3) ? 1 : 0, 0, "Lite's choice");
+            Test.assert(SettingsMenu.tried == null);
             Test.assertEqual(layoutChoices().slice(0, 4).toString(), Layouts.DEFAULTS[0].toString());
             return true;
         }
@@ -289,45 +292,231 @@ class MenuTest {
         try {
             Layouts.reset(Config.LAYOUT_A);
             Properties.setValue("layout", Config.LAYOUT_A);
-            SettingsMenu.open = view;
             view.refresh();
+            Check.equal(view.focused(), -1, "no focus put yet");
+            // From the default, UP to Fire, which DOWN has: DOWN takes UP's Turn left, and START and
+            // BACK, the actions a step would have passed through, stay.
+            var up = new ChoicePickerView("aUp", view);
+            Test.assert(up.choose(3));
+            Test.assertEqual(layoutChoices().slice(0, 4).toString(), [3, 1, 0, 2].toString());
+            Check.equal(view.focused(), 0, "the focus on UP");
             var names = ["Turn left", "Turn right", "Thrust", "Fire"] as Array<String>;
-            // Each button all the way round, each step a swap.
+            var shown = ["Fire", "Turn right", "Turn left", "Thrust"] as Array<String>;
+            for (var c = 0; c < 4; c++) {
+                Test.assertEqual(text(itemOf(view, c).getSubLabel()), shown[c]);
+            }
+            // The game plays by it at once.
+            Test.assertEqual(SettingsMenu.game().cfg.buttons.toString(),
+                [Input.FIRE, Input.RIGHT, Input.LEFT, Input.KICK].toString());
+            // Each button to each action, from a picker of its own: a choice another has swaps the two
+            // and no other, the button's own changes nothing, and the focus is on the button.
             for (var b = 0; b < 4; b++) {
                 for (var n = 0; n < 4; n++) {
                     var before = layoutChoices().slice(0, 4);
-                    var next = (before[b] + 1) % 4;
-                    var holder = before.indexOf(next);
-                    SettingsMenu.step("a" + Layouts.BUTTONS[b]);
+                    var holder = before.indexOf(n);
+                    var picker = new ChoicePickerView("a" + Layouts.BUTTONS[b], view);
+                    var changed = picker.choose(n);
                     var after = layoutChoices().slice(0, 4);
                     var want = before.slice(0, null);
-                    want[b] = next;
+                    want[b] = n;
                     want[holder] = before[b];
+                    Test.assertMessage(changed == (n != before[b]), "button " + b + ", choice " + n + " changed");
                     Test.assertMessage(after.toString().equals(want.toString()),
-                        "button " + b + ", step " + n + ": " + after.toString());
+                        "button " + b + ", choice " + n + ": " + after.toString());
+                    Check.equal(view.focused(), b, "the focus on the button");
                     for (var c = 0; c < 4; c++) {
                         Test.assertMessage(after.indexOf(c) >= 0, "choice " + c + " on a button");
                         Test.assertEqual(text(itemOf(view, c).getSubLabel()), names[after[c]]);
                     }
                 }
             }
-            // From the default, UP to fire takes three steps, and the third swaps with DOWN, which
-            // fires by default: DOWN takes UP's thrust.
-            Layouts.reset(Config.LAYOUT_A);
-            SettingsMenu.step("aUp");
-            SettingsMenu.step("aUp");
-            Test.assertEqual(layoutChoices().slice(0, 4).toString(), [2, 0, 3, 1].toString());
-            SettingsMenu.step("aUp");
-            Test.assertEqual(layoutChoices().slice(0, 4).toString(), [3, 0, 2, 1].toString());
-            Test.assertEqual(text(itemOf(view, 0).getSubLabel()), "Fire");
-            Test.assertEqual(text(itemOf(view, 2).getSubLabel()), "Thrust");
-            // The game plays by it at once.
-            Test.assertEqual(SettingsMenu.game().cfg.buttons.toString(),
-                [Input.FIRE, Input.LEFT, Input.KICK, Input.RIGHT].toString());
         } finally {
             SettingsMenu.open = null;
             setLayoutChoices(was);
             Properties.setValue("layout", layout);
+            (Application.getApp() as App).onSettingsChanged();
+        }
+        return true;
+    }
+
+    // A picker's items (16.3, #76): every choice, in order, each with where it is now under it. For a
+    // layout's button, the button that has the action, the row's own This button; for the level or
+    // fire button, what the button does now, the row's own This one. Lite's values are Premium's
+    // defaults, so either edition reads the same.
+    (:test)
+    static function aPickerShowsWhereEachChoiceIs(logger as Test.Logger) as Boolean {
+        var premium = Edition.isPremium();
+        var was = layoutChoices();
+        var tilts = [SettingsMenu.valueOfKey("tiltLevel", premium), SettingsMenu.valueOfKey("tiltFire", premium)]
+            as Array<Number>;
+        try {
+            if (premium) {
+                Layouts.reset(Config.LAYOUT_A);
+                Properties.setValue("tiltLevel", 1);
+                Properties.setValue("tiltFire", 2);
+            }
+            // Layout A as it comes: UP turns left, START right, DOWN fires, BACK kicks.
+            var actions = ["Turn left", "Turn right", "Thrust", "Fire"] as Array<String>;
+            pickerReads(new ChoicePickerView("aUp", null), actions,
+                ["This button", "Now on START", "Now on BACK", "Now on DOWN"] as Array<String>);
+            pickerReads(new ChoicePickerView("aStart", null), actions,
+                ["Now on UP", "This button", "Now on BACK", "Now on DOWN"] as Array<String>);
+            // Tilt and tap: START levels, DOWN fires.
+            var buttons = ["UP", "START", "DOWN", "BACK"] as Array<String>;
+            pickerReads(new ChoicePickerView("tiltLevel", null), buttons,
+                ["Nothing", "This one", "Fire button", "Nothing"] as Array<String>);
+            pickerReads(new ChoicePickerView("tiltFire", null), buttons,
+                ["Nothing", "Level button", "This one", "Nothing"] as Array<String>);
+        } finally {
+            if (premium) {
+                setLayoutChoices(was);
+                Properties.setValue("tiltLevel", tilts[0]);
+                Properties.setValue("tiltFire", tilts[1]);
+                (Application.getApp() as App).onSettingsChanged();
+            }
+        }
+        return true;
+    }
+
+    // A picker's items read the labels and sub-labels given, their ids the choices, and no more.
+    private static function pickerReads(picker as ChoicePickerView, labels as Array<String>,
+            subLabels as Array<String>) as Void {
+        for (var i = 0; i < labels.size(); i++) {
+            var item = picker.getItem(i) as WatchUi.MenuItem;
+            Check.equal(item.getId() as Number, i, "item " + i + "'s id");
+            Test.assertEqual(text(item.getLabel()), labels[i]);
+            Test.assertEqual(text(item.getSubLabel()), subLabels[i]);
+        }
+        Test.assert(picker.getItem(labels.size()) == null);
+    }
+
+    // A picker opened and scrolled writes nothing, and a choice of the row's own writes nothing
+    // either (#76).
+    (:test)
+    static function aPickerScrolledOrOnItsOwnChoiceChangesNothing(logger as Test.Logger) as Boolean {
+        if (!Edition.isPremium()) {
+            return true;
+        }
+        var was = layoutChoices();
+        var tilts = [SettingsMenu.valueOfKey("tiltLevel", true), SettingsMenu.valueOfKey("tiltFire", true)]
+            as Array<Number>;
+        try {
+            Layouts.reset(Config.LAYOUT_A);
+            Properties.setValue("tiltLevel", 1);
+            Properties.setValue("tiltFire", 2);
+            SettingsMenu.tried = null;
+            var picker = new ChoicePickerView("aUp", null);
+            for (var i = 0; i < 4; i++) {
+                picker.setFocus(i);
+            }
+            Test.assert(SettingsMenu.tried == null);
+            Test.assertEqual(layoutChoices().slice(0, 4).toString(), Layouts.DEFAULTS[0].toString());
+            var down = new ChoicePickerView("aDown", null);
+            Test.assert(!down.choose(3));
+            var tiltFire = new ChoicePickerView("tiltFire", null);
+            Test.assert(!tiltFire.choose(2));
+            Test.assert(SettingsMenu.tried == null);
+            Test.assertEqual(layoutChoices().slice(0, 4).toString(), Layouts.DEFAULTS[0].toString());
+            Check.equal(SettingsMenu.valueOfKey("tiltLevel", true), 1, "level on START");
+            Check.equal(SettingsMenu.valueOfKey("tiltFire", true), 2, "fire on DOWN");
+        } finally {
+            setLayoutChoices(was);
+            Properties.setValue("tiltLevel", tilts[0]);
+            Properties.setValue("tiltFire", tilts[1]);
+            (Application.getApp() as App).onSettingsChanged();
+        }
+        return true;
+    }
+
+    // The picker's delegate (#76): BACK goes back and writes nothing; START on a choice applies it,
+    // with the submenu's focus on the row, and goes back. Going back is stood in for, there being no
+    // view to pop.
+    (:test)
+    static function thePickersDelegateAppliesOrGoesBack(logger as Test.Logger) as Boolean {
+        if (!Edition.isPremium()) {
+            return true;
+        }
+        var was = layoutChoices();
+        var view = new SettingsMenuView("Customise layout A", SettingsMenu.layoutItems(Config.LAYOUT_A));
+        try {
+            Layouts.reset(Config.LAYOUT_A);
+            view.refresh();
+            var picker = new ChoicePickerView("aUp", view);
+            var delegate = new PickerDelegateStub(picker);
+            SettingsMenu.tried = null;
+            delegate.onBack();
+            Check.equal(delegate.left, 1, "BACK goes back");
+            Test.assert(SettingsMenu.tried == null);
+            Test.assertEqual(layoutChoices().slice(0, 4).toString(), Layouts.DEFAULTS[0].toString());
+            delegate.onSelect(picker.getItem(3) as WatchUi.MenuItem);
+            Check.equal(delegate.left, 2, "START goes back");
+            Test.assertEqual(layoutChoices().slice(0, 4).toString(), [3, 1, 0, 2].toString());
+            Check.equal(view.focused(), 0, "the focus on UP");
+            Test.assertEqual(text(itemOf(view, 0).getSubLabel()), "Fire");
+            Test.assertEqual(text(itemOf(view, 2).getSubLabel()), "Turn left");
+        } finally {
+            setLayoutChoices(was);
+            (Application.getApp() as App).onSettingsChanged();
+        }
+        return true;
+    }
+
+    // A change from the phone while a picker is open shows in it at once (#76): the system calls
+    // onSettingsChanged, which re-labels the open picker as it does the open menu.
+    (:test)
+    static function anOpenPickerFollowsAChangeFromThePhone(logger as Test.Logger) as Boolean {
+        if (!Edition.isPremium()) {
+            return true;
+        }
+        var was = layoutChoices();
+        try {
+            Layouts.reset(Config.LAYOUT_A);
+            var picker = new ChoicePickerView("aUp", null);
+            SettingsMenu.picker = picker;
+            // On the phone: DOWN thrusts and BACK fires.
+            Properties.setValue("aDown", 2);
+            Properties.setValue("aBack", 3);
+            (Application.getApp() as App).onSettingsChanged();
+            pickerReads(picker, ["Turn left", "Turn right", "Thrust", "Fire"] as Array<String>,
+                ["This button", "Now on START", "Now on DOWN", "Now on BACK"] as Array<String>);
+        } finally {
+            SettingsMenu.picker = null;
+            setLayoutChoices(was);
+            (Application.getApp() as App).onSettingsChanged();
+        }
+        return true;
+    }
+
+    // Only the rows whose choice takes from a sibling pick, a layout's four buttons and the level and
+    // fire buttons, and only in Premium: Lite's are locked and open nothing. Every other row steps
+    // on select, as before (16.3, #76).
+    (:test)
+    static function onlyTheButtonsRowsPick(logger as Test.Logger) as Boolean {
+        var picking = 0;
+        for (var row = 0; row < SettingRows.KEYS.size(); row++) {
+            var key = SettingRows.KEYS[row];
+            var button = SettingsMenu.inLayout(key) && Layouts.BUTTONS.indexOf(key.substring(1, null) as String) >= 0;
+            var want = button || key.equals("tiltLevel") || key.equals("tiltFire");
+            Test.assertMessage(!SettingsMenu.picks(key, false), key + " picks in Lite");
+            Test.assertMessage(SettingsMenu.picks(key, true) == want, key);
+            if (want) {
+                picking++;
+            }
+        }
+        Check.equal(picking, 18, "four layouts' four buttons, the level and fire buttons");
+        Test.assert(!SettingsMenu.picks(SettingsMenu.MODE_ID, true) && !SettingsMenu.picks(SettingsMenu.CUSTOMISE_ID, true));
+        if (!Edition.isPremium()) {
+            return true;
+        }
+        // Another setting still steps, and cannot be chosen.
+        var headings = SettingsMenu.valueOfKey("headings", true);
+        try {
+            Test.assert(!SettingsMenu.choose("headings", (headings + 1) % 3));
+            Check.equal(SettingsMenu.valueOfKey("headings", true), headings, "headings not chosen");
+            Test.assert(SettingsMenu.step("headings"));
+            Check.equal(SettingsMenu.valueOfKey("headings", true), (headings + 1) % 3, "headings stepped");
+        } finally {
+            Properties.setValue("headings", headings);
             (Application.getApp() as App).onSettingsChanged();
         }
         return true;
@@ -620,8 +809,8 @@ class MenuTest {
     }
 
     // The level and fire buttons each offer every button, and a choice the other has swaps the two,
-    // so select never makes them the same and both rows show it (6.2, 16.3, #69). In Lite nothing
-    // moves: the rows are locked.
+    // so a pick never makes them the same and both rows show it, the focus on the row (6.2, 16.3,
+    // #69, #76). In Lite nothing moves: the rows are locked.
     (:test)
     static function theTiltButtonsSwap(logger as Test.Logger) as Boolean {
         var level = SettingRows.indexOf("tiltLevel");
@@ -632,6 +821,7 @@ class MenuTest {
         Test.assertEqual(SettingsMenu.peersOf("tiltFire").toString(), ["tiltLevel"].toString());
         Test.assertEqual(SettingsMenu.peersOf("noseUp").size(), 0);
         if (!Edition.isPremium()) {
+            Check.equal(SettingsMenu.choose("tiltLevel", 0) ? 1 : 0, 0, "Lite's choice");
             Check.equal(SettingsMenu.step("tiltLevel") ? 1 : 0, 0, "Lite's step");
             return true;
         }
@@ -640,24 +830,25 @@ class MenuTest {
         try {
             Properties.setValue("tiltLevel", 1);
             Properties.setValue("tiltFire", 0);
-            SettingsMenu.open = view;
             view.refresh();
             var keys = ["tiltLevel", "tiltFire"] as Array<String>;
             var rows = [level, fire] as Array<Number>;
-            // Each button all the way round, a step onto the other's button a swap.
+            // Each button to each button, from a picker of its own: the other's swaps the two.
             for (var k = 0; k < 2; k++) {
                 var swapped = 0;
                 for (var n = 0; n < 4; n++) {
                     var own = SettingsMenu.valueOf(rows[k], true);
                     var other = SettingsMenu.valueOf(rows[1 - k], true);
-                    var next = (own + 1) % 4;
-                    SettingsMenu.step(keys[k]);
-                    Check.equal(SettingsMenu.valueOf(rows[k], true), next, keys[k] + " steps");
-                    Check.equal(SettingsMenu.valueOf(rows[1 - k], true), next == other ? own : other,
-                        keys[1 - k] + (next == other ? " takes the old one" : " stays"));
-                    if (next == other) {
+                    var picker = new ChoicePickerView(keys[k], view);
+                    var changed = picker.choose(n);
+                    Test.assertMessage(changed == (n != own), keys[k] + " to " + n + " changed");
+                    Check.equal(SettingsMenu.valueOf(rows[k], true), n, keys[k] + " chosen");
+                    Check.equal(SettingsMenu.valueOf(rows[1 - k], true), n == other ? own : other,
+                        keys[1 - k] + (n == other ? " takes the old one" : " stays"));
+                    if (n == other) {
                         swapped++;
                     }
+                    Check.equal(view.focused(), k + 1, "the focus on " + keys[k]);
                     // Both rows show it at once.
                     for (var r = 0; r < 2; r++) {
                         Test.assertEqual(text(itemOf(view, r + 1).getSubLabel()),
@@ -722,6 +913,23 @@ class MenuTest {
         g.state = Game.OVER;
         render.draw(dc, g);
         return true;
+    }
+
+}
+
+
+// The picker's delegate with going back counted rather than done: a test has no view to pop.
+(:test)
+class PickerDelegateStub extends ChoicePickerDelegate {
+
+    var left as Number = 0;
+
+    function initialize(picker as ChoicePickerView) {
+        ChoicePickerDelegate.initialize(picker);
+    }
+
+    function leave() as Void {
+        left++;
     }
 
 }

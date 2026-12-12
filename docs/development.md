@@ -148,14 +148,15 @@ a diagram or a formula goes in a plain, `text` or `mermaid` block, which needs n
 
 ## The instruments
 
-The development build's pause menu has four more rows:
+The development build's pause menu has five more rows:
 
 | Row | Does |
 |:--|:--|
 | Edition | switches between Lite and Premium, at once |
-| Instruments | shows, over the game: the frame rate and the waves' cap; the frames' times (median, 95th percentile, worst), memory, battery, and the waves' cap with the share of the last wave's time the clamp lost (`design/DESIGN.md`, 8.4); the last button events, each with the milliseconds since the one before; the accelerometer, whose samples also go to the log while this page shows |
+| Instruments | shows, over the game: the frame rate and the waves' cap; the frames' times (median, 95th percentile, worst), memory, battery, and the waves' cap with the share of the last wave's time the clamp lost (`design/DESIGN.md`, 8.4); the last button and touch events, each with the milliseconds since the one before; the accelerometer, whose samples also go to the log while this page shows; *Touch*, the touch probe's figures (below) |
 | Worst case | 32 rocks and 4 bullets, held there after every frame (rocks shot away come back, spent shots fire again) for nine minutes, the ship safe for ten |
-| Clear figures | starts the figures again; until then they are kept across restarts |
+| Touch probe | off at every start; on, it keeps the touch screen on in play, whatever the control mode, and every touch event and every meaning the watch makes of one (`onBack`, `onSelect`, `onNextPage`...) goes to the log; off, only `onBack` and `onMenu` do, as before. A player who turned touch off with the watch's hot key keeps it off, and the row then reads *On, but touch is off* |
+| Clear figures | starts the figures again, the touch probe's too; until then the frames' are kept across restarts |
 
 The same goes to the log, `GARMIN/Apps/LOGS/RockitsDev.TXT` (and `.BAK`, what came before it), which `make sideload` creates.
 
@@ -181,8 +182,39 @@ These are the hardware probes of `design/DESIGN.md`, 18.3. Photograph the page f
    touch off with the watch's own hot key (LIGHT + BACK), play to game over and quit: is touch still
    off? Last, with touch on, leave a game in play by the watch's own controls (a long START) rather
    than *Quit*: does touch work on the watch face?
-6. *The menu off a game*: hold UP on the title screen: does the menu (*Settings*, *About*, *Quit*)
+6. *Touch in play* (`design/DESIGN.md`, 18.3, #75). Before: `make sideload`, which creates the empty
+   log the watch writes to, and touch on on the watch (LIGHT + BACK). Start a game with the buttons
+   (not tilt and tap), hold UP, and set *Touch probe* to *On: touch in play*, *Clear figures*, and
+   *Instruments* to *Touch*; *Resume*. Then press no button, wait two seconds between steps, and
+   keep the finger in the middle of the screen:
+   1. 5 slow swipes, about a second each, to the left; 5 to the right; 5 up; 5 down.
+   2. 5 fast swipes, a flick of the finger, to the left; 5 to the right; 5 up; 5 down.
+      Photograph the *Touch* page.
+   3. 5 taps.
+   4. 2 holds: the finger down for two seconds, then lifted.
+   5. 2 slow drags: the finger down on the left, across to the right and back over about three
+      seconds, then lifted.
+   6. Photograph the *Touch* page, then quit through the menu and plug the watch in: the log is
+      `GARMIN/Apps/LOGS/RockitsDev.TXT`.
+
+   If the game ends, start another with START, never with a swipe: on the game-over screen the
+   game does not keep BACK, and a swipe to the right may close the app. If a gesture opens the
+   pause menu or leaves the game, say at which step, resume and go on. The page's first line says
+   whether touch is on, as the watch reports it (`touch on`), or, on a watch that cannot say, as the
+   game asked (`touch asked on`); `swipe L R U D` counts the swipes by direction; `to swipe` and
+   `to back` give the milliseconds from the finger landing to that touch's swipe and its `onBack`
+   (median/worst, and how many); `keys` counts the meanings a button made rather than a gesture.
+   The log has every event, and the times to a flick, an `onSelect` and a page too.
+7. *The menu off a game*: hold UP on the title screen: does the menu (*Settings*, *About*, *Quit*)
    open, with no game started, and does BACK go back to the title screen? The same on the game-over
    screen. Does a short UP there do nothing? In a game, does the pause menu read *Resume*, *Restart*,
    *Settings*, *About*, then this build's rows and *Quit*, and does *About* open the build page? Does
    *Settings* end with *Reset best score*, with no *About*?
+7. *The pickers*, with the *Edition* row at Premium: *Settings*, *Buttons*, *Customise layout A*,
+   UP. Does a list open, titled *UP*, with the four actions, the focus on UP's own, each sub-label
+   fitting on one line (*This button*, *Now on START*, *Now on BACK*, *Now on DOWN*)? Scroll it:
+   nothing should change. BACK: is UP's row unchanged? Open it again and press START on *Fire*: does
+   the list close, the focus stay on UP, UP read *Fire* and DOWN *Turn left*, with START and BACK as
+   they were? Then in tilt and tap mode, *Fire button*: do the buttons read *Nothing*, *Level
+   button*, *This one*, *Nothing*, and does START on START swap the two buttons' rows? Last, with the
+   *Edition* row at Lite: does select on UP open nothing?

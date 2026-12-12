@@ -54,7 +54,7 @@ class GameView extends WatchUi.View {
         var game = _app.game;
         var on = game.playing();
         game.motion.run(on, game.cfg);
-        Touch.set(!on || game.cfg.tilt);
+        Touch.set(!on || game.cfg.tilt || _app.probe.touch());
         if (on && _mayLight && now - _litAt >= LIGHT) {
             _litAt = now;
             _mayLight = Feedback.light();

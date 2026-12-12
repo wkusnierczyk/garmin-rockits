@@ -98,7 +98,7 @@ function onTick() as Void {
     var game = _app.game;
     var on = game.playing();
     game.motion.run(on, game.cfg);
-    Touch.set(!on || game.cfg.tilt);
+    Touch.set(!on || game.cfg.tilt || _app.probe.touch());
     if (on && _mayLight && now - _litAt >= LIGHT) {
         _litAt = now;
         _mayLight = Feedback.light();
@@ -122,7 +122,8 @@ interval also goes to `Game.timed`, which the waves' cap counts
 gap of a pause.
 
 The tick also does the frame's housekeeping. It starts or stops the accelerometer as play starts and
-stops, switches the touch screen ([section 11](#11-buttons-become-actions)), and keeps the backlight
+stops, switches the touch screen ([section 11](#11-buttons-become-actions); `_app.probe.touch()` is
+always `false` but in the development build with its touch probe on), and keeps the backlight
 on once a second through `Feedback.light`, which reports whether the watch still allows it: one with
 burn-in protection throws after about a minute, and the game stops asking.
 
@@ -749,9 +750,10 @@ const DEFAULTS = [
 ```
 
 Each button's setting stores a choice, an index into `CHOICES`. A layout always has each choice on
-exactly one button (#65): on the watch, `SettingsMenu.swap` gives the button that had a new choice the
-stepped button's old one, and since the phone's flat list cannot do that, `PremiumConfig.whole` mends
-a layout as the settings are read, the button whose value differs from the last read keeping it.
+exactly one button (#65): on the watch, a button's row opens a picker (`ChoicePickerView`, #76) rather
+than stepping, so that a choice is one swap however many lie between; `SettingsMenu.choose` has
+`SettingsMenu.swap` give the button that had the new choice the picked button's old one. Since the
+phone's flat list cannot do that, `PremiumConfig.whole` mends a layout as the settings are read, the button whose value differs from the last read keeping it.
 `PremiumConfig` reads the four of the current layout into `Config.buttons`, and Lite's `Config` has
 layout A's defaults, fixed. Layout D,
 for one, puts the right turn on UP and the left on DOWN, fire on START and the kick on BACK. In tilt and

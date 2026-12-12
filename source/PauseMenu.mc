@@ -52,7 +52,8 @@ class PauseMenuDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
         if (id == :settings) {
-            WatchUi.pushView(SettingsMenu.build(), new SettingsMenuDelegate(), WatchUi.SLIDE_IMMEDIATE);
+            var settings = SettingsMenu.build();
+            WatchUi.pushView(settings, new SettingsMenuDelegate(settings), WatchUi.SLIDE_IMMEDIATE);
             return;
         }
         if (id == :about) {
