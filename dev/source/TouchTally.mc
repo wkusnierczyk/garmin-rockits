@@ -2,8 +2,8 @@ import Toybox.Lang;
 
 
 // The touch probe's figures since they were last cleared, from the events of a game in play
-// (design/DESIGN.md, 6.6, 18.3): how many of each, and how long after the finger landed a swipe or a
-// flick came. No Toybox state and no clock: the events come with their times, so a test can make
+// (design/DESIGN.md, 6.6, 18.3): how many of each, and how long after the finger landed each kind of
+// answer came. No Toybox state and no clock: the events come with their times, so a test can make
 // them up.
 class TouchTally {
 
@@ -30,7 +30,20 @@ class TouchTally {
     static const KEYED = 11;
     static const KINDS = 12;
 
-    // The longest a touch is taken to last, in milliseconds, from landing to its swipe.
+    // The times from the finger landing, by what came: onSwipe, onFlick, onBack, onSelect, and
+    // onNextPage or onPreviousPage.
+    static const TO_SWIPE = 0;
+    static const TO_FLICK = 1;
+    static const TO_BACK = 2;
+    static const TO_SELECT = 3;
+    static const TO_PAGE = 4;
+    static const LAGS = 5;
+    private static const LAG_NAMES = ["swipe", "flick", "back", "select", "page"] as Array<String>;
+
+    // An answer is the touch's own only while the finger is down, or within LIFTED of its lifting,
+    // and within PAIR of its landing, in milliseconds. Later ones are another touch's, one that gave
+    // no drag of its own, such as a tap.
+    static const LIFTED = 100;
     static const PAIR = 2000;
 
     var swipes as Array<Number> = [0, 0, 0, 0] as Array<Number>;
@@ -38,17 +51,16 @@ class TouchTally {
     // Drags begun, and the moves between their start and stop.
     var drags as Number = 0;
     var moves as Number = 0;
-    // From a drag's start to the first swipe, the first flick and the first meaning (onBack,
-    // onNextPage...) of the same touch.
-    var toSwipe as Latency = new Latency();
-    var toFlick as Latency = new Latency();
-    var toMeaning as Latency = new Latency();
+    // By TO_SWIPE and the rest: the first of each kind that a touch gave, timed from its landing.
+    var lags as Array<Latency> = [] as Array<Latency>;
+    // The time from the landing to the last swipe, flick or meaning counted, or -1 if it was not
+    // paired with one.
+    var lag as Number = -1;
 
-    // When the finger last landed, and whether its swipe, flick and meaning have yet to come.
+    // When the finger last landed and lifted, and which kinds that touch has yet to give.
     private var _downAt as Number? = null;
-    private var _swipeDue as Boolean = false;
-    private var _flickDue as Boolean = false;
-    private var _meaningDue as Boolean = false;
+    private var _upAt as Number? = null;
+    private var _due as Array<Boolean> = new Array<Boolean>[LAGS];
     // The drag's last event, and the gaps between its events, which tell how continuous it is.
     private var _dragAt as Number? = null;
     private var _gapSum as Number = 0;
@@ -59,6 +71,10 @@ class TouchTally {
 
     function initialize() {
         counts = World.numbers(KINDS);
+        for (var i = 0; i < LAGS; i++) {
+            lags.add(new Latency());
+            _due[i] = false;
+        }
         touched();
     }
 
@@ -76,15 +92,19 @@ class TouchTally {
 
     // A meaning: whether a key made it.
     function meaning(kind as Number, now as Number) as Boolean {
+        lag = -1;
         if (_keyed[kind]) {
             _keyed[kind] = false;
             counts[KEYED]++;
             return true;
         }
         counts[kind]++;
-        if (_meaningDue) {
-            _meaningDue = false;
-            pair(toMeaning, now);
+        if (kind == BACK) {
+            pair(TO_BACK, now);
+        } else if (kind == SELECT) {
+            pair(TO_SELECT, now);
+        } else if (kind == NEXT_PAGE || kind == PREVIOUS_PAGE) {
+            pair(TO_PAGE, now);
         }
         return false;
     }
@@ -101,9 +121,10 @@ class TouchTally {
         touched();
         drags++;
         _downAt = now;
-        _swipeDue = true;
-        _flickDue = true;
-        _meaningDue = true;
+        _upAt = null;
+        for (var i = 0; i < LAGS; i++) {
+            _due[i] = true;
+        }
         _dragAt = now;
     }
 
@@ -112,10 +133,11 @@ class TouchTally {
         gap(now);
     }
 
-    // A drag's stop: the finger lifted. A swipe may still come after it, and pairs with its start.
+    // A drag's stop: the finger lifted. A swipe may still come just after it.
     function up(now as Number) as Void {
         gap(now);
         _dragAt = null;
+        _upAt = now;
     }
 
     private function gap(now as Number) as Void {
@@ -128,27 +150,32 @@ class TouchTally {
 
     function swipe(direction as Number, now as Number) as Void {
         swipes[direction]++;
-        if (_swipeDue) {
-            _swipeDue = false;
-            pair(toSwipe, now);
-        }
+        lag = -1;
+        pair(TO_SWIPE, now);
     }
 
     function flick(now as Number) as Void {
         counts[FLICK]++;
-        if (_flickDue) {
-            _flickDue = false;
-            pair(toFlick, now);
-        }
+        lag = -1;
+        pair(TO_FLICK, now);
     }
 
-    // Only within PAIR of the finger landing: what comes later is not that touch's, but one that
-    // gave no drag of its own, such as a tap.
-    private function pair(latency as Latency, now as Number) as Void {
-        var ms = now - (_downAt as Number);
-        if (ms <= PAIR) {
-            latency.add(ms);
+    // Times the answer from the finger landing, if it is the first of its kind from the touch under
+    // way, or from one lifted at most LIFTED before.
+    private function pair(kind as Number, now as Number) as Void {
+        if (!_due[kind] || _downAt == null) {
+            return;
         }
+        if (_upAt != null && now - (_upAt as Number) > LIFTED) {
+            return;
+        }
+        var ms = now - (_downAt as Number);
+        if (ms > PAIR) {
+            return;
+        }
+        _due[kind] = false;
+        lags[kind].add(ms);
+        lag = ms;
     }
 
     // The mean time between a drag's events, in whole milliseconds, or -1 with none.
@@ -156,19 +183,34 @@ class TouchTally {
         return _gaps == 0 ? -1 : _gapSum / _gaps;
     }
 
-    // The page's lines, which also go to the log.
+    // The page's lines, short enough for a round screen, the widest nearest the middle.
     function lines() as Array<String> {
         return [
-            "swipe L " + swipes[LEFT] + " R " + swipes[RIGHT] + " U " + swipes[UP] + " D " + swipes[DOWN],
-            "flick " + counts[FLICK] + "  tap " + counts[TAP] + "  hold " + counts[HOLD] + "/" + counts[RELEASE],
-            "drag " + drags + ", " + moves + " moves, " + (_gaps == 0 ? "-" : gapMs().toString()) + " ms apart",
-            "back " + counts[BACK] + "  menu " + counts[MENU] + "  select " + counts[SELECT],
-            "page " + counts[NEXT_PAGE] + "/" + counts[PREVIOUS_PAGE] + "  mode " + counts[NEXT_MODE]
-                + "/" + counts[PREVIOUS_MODE] + "  keys " + counts[KEYED],
-            "down to swipe " + toSwipe.text(),
-            "down to flick " + toFlick.text(),
-            "down to meaning " + toMeaning.text()
+            "swipe L" + swipes[LEFT] + " R" + swipes[RIGHT] + " U" + swipes[UP] + " D" + swipes[DOWN],
+            "to swipe " + lags[TO_SWIPE].text(),
+            "tap " + counts[TAP] + " hold " + counts[HOLD] + "/" + counts[RELEASE] + " flick " + counts[FLICK],
+            "drag " + drags + " moves " + moves + " gap " + (_gaps == 0 ? "-" : gapMs().toString()),
+            "back " + counts[BACK] + " select " + counts[SELECT] + " menu " + counts[MENU],
+            "to back " + lags[TO_BACK].text(),
+            "page " + counts[NEXT_PAGE] + "/" + counts[PREVIOUS_PAGE] + " mode " + counts[NEXT_MODE] + "/"
+                + counts[PREVIOUS_MODE],
+            "keys " + counts[KEYED]
         ] as Array<String>;
+    }
+
+    // For the log: the page's counts, and the times to every kind.
+    function log() as String {
+        var text = "";
+        var page = lines();
+        for (var i = 0; i < page.size(); i++) {
+            if (page[i].find("to ") != 0) {
+                text += page[i] + "; ";
+            }
+        }
+        for (var i = 0; i < LAGS; i++) {
+            text += "to " + LAG_NAMES[i] + " " + lags[i].text() + (i < LAGS - 1 ? "; " : "");
+        }
+        return text;
     }
 
 }
@@ -205,8 +247,9 @@ class Latency {
         return size == 0 ? -1 : _sorted[(size - 1) / 2];
     }
 
+    // Median / worst in milliseconds, and how many.
     function text() as String {
-        return n == 0 ? "-" : median() + " / " + worst + " ms, " + n;
+        return n == 0 ? "-" : median() + "/" + worst + " n" + n;
     }
 
 }
