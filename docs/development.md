@@ -186,3 +186,11 @@ These are the hardware probes of `design/DESIGN.md`, 18.3. Photograph the page f
    screen. Does a short UP there do nothing? In a game, does the pause menu read *Resume*, *Restart*,
    *Settings*, *About*, then this build's rows and *Quit*, and does *About* open the build page? Does
    *Settings* end with *Reset best score*, with no *About*?
+7. *The pickers*, with the *Edition* row at Premium: *Settings*, *Buttons*, *Customise layout A*,
+   UP. Does a list open, titled *UP*, with the four actions, the focus on UP's own, each sub-label
+   fitting on one line (*This button*, *Now on START*, *Now on BACK*, *Now on DOWN*)? Scroll it:
+   nothing should change. BACK: is UP's row unchanged? Open it again and press START on *Fire*: does
+   the list close, the focus stay on UP, UP read *Fire* and DOWN *Turn left*, with START and BACK as
+   they were? Then in tilt and tap mode, *Fire button*: do the buttons read *Nothing*, *Level
+   button*, *This one*, *Nothing*, and does START on START swap the two buttons' rows? Last, with the
+   *Edition* row at Lite: does select on UP open nothing?
