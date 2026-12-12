@@ -59,3 +59,5 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
   the clamp on a frame's step cost a wave more than 2 % of its time, the next wave gets no more rocks
   than it, and over 5 % one fewer, so a watch that cannot keep up stops adding rocks where it still
   keeps the game at real time. Every edition; the development build's *Instruments* show the cap.
+- The flame is a thick line along the ship's axis behind its flat back, flickering in length, so
+  that it is seen on a small screen; under tilt steering its length follows the thrust.

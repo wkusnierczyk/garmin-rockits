@@ -226,8 +226,9 @@ function kick() as Void {
 }
 ```
 
-`ShipShape.flame` rewrites two values of one array instead of making a new one each frame, and `Render`
-turns the score into text only when it changes. Some allocation is left, outside the frame's routine: a
+`ShipShape.flame` rewrites the corners of one array instead of making a new one each frame, `Render`
+places them on the screen in four pairs it made once, and it turns the score into text only when it
+changes. Some allocation is left, outside the frame's routine: a
 new score's text, and two shake detectors each time play resumes (`Motion.run`).
 
 ## 5. The round world
