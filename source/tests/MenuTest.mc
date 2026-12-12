@@ -390,10 +390,10 @@ class MenuTest {
         Test.assert(picker.getItem(labels.size()) == null);
     }
 
-    // A picker opened and scrolled, then left with BACK, which is Menu2InputDelegate's own and only
-    // goes back, writes nothing; START on the row's own choice writes nothing either (#76).
+    // A picker opened and scrolled writes nothing, and a choice of the row's own writes nothing
+    // either (#76).
     (:test)
-    static function aPickerLeftOrOnTheSameChoiceChangesNothing(logger as Test.Logger) as Boolean {
+    static function aPickerScrolledOrOnItsOwnChoiceChangesNothing(logger as Test.Logger) as Boolean {
         if (!Edition.isPremium()) {
             return true;
         }
@@ -423,6 +423,65 @@ class MenuTest {
             setLayoutChoices(was);
             Properties.setValue("tiltLevel", tilts[0]);
             Properties.setValue("tiltFire", tilts[1]);
+            (Application.getApp() as App).onSettingsChanged();
+        }
+        return true;
+    }
+
+    // The picker's delegate (#76): BACK goes back and writes nothing; START on a choice applies it,
+    // with the submenu's focus on the row, and goes back. Going back is stood in for, there being no
+    // view to pop.
+    (:test)
+    static function thePickersDelegateAppliesOrGoesBack(logger as Test.Logger) as Boolean {
+        if (!Edition.isPremium()) {
+            return true;
+        }
+        var was = layoutChoices();
+        var view = new SettingsMenuView("Customise layout A", SettingsMenu.layoutItems(Config.LAYOUT_A));
+        try {
+            Layouts.reset(Config.LAYOUT_A);
+            view.refresh();
+            var picker = new ChoicePickerView("aUp", view);
+            var delegate = new PickerDelegateStub(picker);
+            SettingsMenu.tried = null;
+            delegate.onBack();
+            Check.equal(delegate.left, 1, "BACK goes back");
+            Test.assert(SettingsMenu.tried == null);
+            Test.assertEqual(layoutChoices().slice(0, 4).toString(), Layouts.DEFAULTS[0].toString());
+            delegate.onSelect(picker.getItem(3) as WatchUi.MenuItem);
+            Check.equal(delegate.left, 2, "START goes back");
+            Test.assertEqual(layoutChoices().slice(0, 4).toString(), [3, 1, 0, 2].toString());
+            Check.equal(view.focused(), 0, "the focus on UP");
+            Test.assertEqual(text(itemOf(view, 0).getSubLabel()), "Fire");
+            Test.assertEqual(text(itemOf(view, 2).getSubLabel()), "Turn left");
+        } finally {
+            setLayoutChoices(was);
+            (Application.getApp() as App).onSettingsChanged();
+        }
+        return true;
+    }
+
+    // A change from the phone while a picker is open shows in it at once (#76): the system calls
+    // onSettingsChanged, which re-labels the open picker as it does the open menu.
+    (:test)
+    static function anOpenPickerFollowsAChangeFromThePhone(logger as Test.Logger) as Boolean {
+        if (!Edition.isPremium()) {
+            return true;
+        }
+        var was = layoutChoices();
+        try {
+            Layouts.reset(Config.LAYOUT_A);
+            var picker = new ChoicePickerView("aUp", null);
+            SettingsMenu.picker = picker;
+            // On the phone: DOWN thrusts and BACK fires.
+            Properties.setValue("aDown", 2);
+            Properties.setValue("aBack", 3);
+            (Application.getApp() as App).onSettingsChanged();
+            pickerReads(picker, ["Turn left", "Turn right", "Thrust", "Fire"] as Array<String>,
+                ["This button", "Now on START", "Now on DOWN", "Now on BACK"] as Array<String>);
+        } finally {
+            SettingsMenu.picker = null;
+            setLayoutChoices(was);
             (Application.getApp() as App).onSettingsChanged();
         }
         return true;
@@ -854,6 +913,23 @@ class MenuTest {
         g.state = Game.OVER;
         render.draw(dc, g);
         return true;
+    }
+
+}
+
+
+// The picker's delegate with going back counted rather than done: a test has no view to pop.
+(:test)
+class PickerDelegateStub extends ChoicePickerDelegate {
+
+    var left as Number = 0;
+
+    function initialize(picker as ChoicePickerView) {
+        ChoicePickerDelegate.initialize(picker);
+    }
+
+    function leave() as Void {
+        left++;
     }
 
 }

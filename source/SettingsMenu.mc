@@ -43,6 +43,8 @@ module SettingsMenu {
 
     // The open menu, so that a change made elsewhere shows at once.
     var open as SettingsMenuView? = null;
+    // The open picker, over its submenu, so that a change from the phone shows in it at once too.
+    var picker as ChoicePickerView? = null;
 
     // The setting step() last set out to write. A test reads it: in Lite the properties are not
     // declared, so a write of one would fail by itself and hide a broken lock.
@@ -57,6 +59,10 @@ module SettingsMenu {
         var menu = open;
         if (menu != null) {
             menu.refresh();
+        }
+        var choices = picker;
+        if (choices != null) {
+            choices.refresh();
         }
     }
 
@@ -300,15 +306,26 @@ module SettingsMenu {
         return peers;
     }
 
-    // A setting about to take a value: the peer that has the value takes this one's, so that a
-    // layout keeps each action on one button and the level and fire buttons stay apart (6.2, #65,
-    // #69).
+    // A setting takes a value, and the peer that had it takes this one's old one, so that a layout
+    // keeps each action on one button and the level and fire buttons stay apart (6.2, #65, #69). The
+    // setting is written first, so that a write that fails leaves nothing changed; should the peer's
+    // fail after it, the setting is put back, so the two never share a value.
     function swap(key as String, next as Number, premium as Boolean) as Void {
+        var old = valueOfKey(key, premium);
+        var holder = null as String?;
         var peers = peersOf(key);
-        for (var p = 0; p < peers.size(); p++) {
+        for (var p = 0; p < peers.size() && holder == null; p++) {
             if (valueOfKey(peers[p], premium) == next) {
-                Properties.setValue(peers[p], valueOfKey(key, premium));
-                return;
+                holder = peers[p];
+            }
+        }
+        Properties.setValue(key, next);
+        if (holder != null) {
+            try {
+                Properties.setValue(holder, old);
+            } catch (e) {
+                Properties.setValue(key, old);
+                throw e;
             }
         }
     }
@@ -358,7 +375,6 @@ module SettingsMenu {
         tried = key;
         try {
             swap(key, value, premium);
-            Properties.setValue(key, value);
         } catch (e) {
             return false;
         }
@@ -382,9 +398,7 @@ module SettingsMenu {
             Layouts.reset(Layouts.PREFIXES.indexOf(key.substring(0, 1) as String));
         } else {
             try {
-                var next = nextOf(row, premium);
-                swap(key, next, premium);
-                Properties.setValue(key, next);
+                swap(key, nextOf(row, premium), premium);
             } catch (e) {
                 return false;
             }
@@ -531,8 +545,12 @@ class SettingsMenuView extends WatchUi.Menu2 {
 
 class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
 
-    function initialize() {
+    // The menu this delegate is the input of, a picker's parent.
+    private var _view as SettingsMenuView;
+
+    function initialize(view as SettingsMenuView) {
         Menu2InputDelegate.initialize();
+        _view = view;
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
@@ -546,9 +564,8 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
             WatchUi.pushView(new WatchUi.Confirmation(Application.loadResource(Rez.Strings.ResetBestConfirm) as String),
                 new ResetBestDelegate(), WatchUi.SLIDE_IMMEDIATE);
         } else if (SettingsMenu.picks(id, premium)) {
-            // Over the submenu, which is the open menu now; it hides, so the choice reaches it as the
-            // picker's parent.
-            var picker = new ChoicePickerView(id, SettingsMenu.open);
+            // Over this submenu, which hides: the choice reaches it as the picker's parent.
+            var picker = new ChoicePickerView(id, _view);
             WatchUi.pushView(picker, new ChoicePickerDelegate(picker), WatchUi.SLIDE_IMMEDIATE);
         } else {
             SettingsMenu.step(id);
@@ -556,7 +573,8 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     private function push(item as WatchUi.MenuItem, items as Array<Number>) as Void {
-        WatchUi.pushView(new SettingsMenuView(item.getLabel(), items), new SettingsMenuDelegate(), WatchUi.SLIDE_IMMEDIATE);
+        var view = new SettingsMenuView(item.getLabel(), items);
+        WatchUi.pushView(view, new SettingsMenuDelegate(view), WatchUi.SLIDE_IMMEDIATE);
     }
 
 }
@@ -577,7 +595,7 @@ class ChoicePickerView extends WatchUi.Menu2 {
         var premium = Edition.isPremium();
         var row = SettingRows.indexOf(key);
         var now = SettingsMenu.valueOf(row, premium);
-        Menu2.initialize({ :title => SettingsMenu.nameOf(row), :focus => now });
+        Menu2.initialize({ :title => SettingsMenu.nameOf(row) });
         _key = key;
         _parent = parent;
         var choices = SettingsMenu.choicesOf(row, premium);
@@ -588,6 +606,26 @@ class ChoicePickerView extends WatchUi.Menu2 {
         }
         var at = choices.indexOf(now);
         setFocus(at < 0 ? 0 : at);
+    }
+
+    // Where each choice is now, again: a change from the phone while the picker is open (#76).
+    function refresh() as Void {
+        var premium = Edition.isPremium();
+        for (var i = 0; getItem(i) != null; i++) {
+            var item = getItem(i) as WatchUi.MenuItem;
+            item.setSubLabel(SettingsMenu.whereIs(_key, item.getId() as Number, premium));
+        }
+    }
+
+    function onShow() as Void {
+        Menu2.onShow();
+        SettingsMenu.picker = self;
+        refresh();
+    }
+
+    function onHide() as Void {
+        Menu2.onHide();
+        SettingsMenu.picker = null;
     }
 
     // The choice applied, as START on it does before the picker goes: the submenu's rows show it, both
@@ -608,8 +646,7 @@ class ChoicePickerView extends WatchUi.Menu2 {
 }
 
 
-// START on a choice applies it and goes back; BACK, Menu2InputDelegate's own, goes back and changes
-// nothing.
+// START on a choice applies it and goes back; BACK goes back and changes nothing.
 class ChoicePickerDelegate extends WatchUi.Menu2InputDelegate {
 
     private var _picker as ChoicePickerView;
@@ -621,6 +658,17 @@ class ChoicePickerDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         _picker.choose(item.getId() as Number);
+        leave();
+    }
+
+    // Menu2InputDelegate's own BACK goes back too; this one is the same, said here so that a test
+    // can hold it to writing nothing.
+    function onBack() as Void {
+        leave();
+    }
+
+    // Back to the submenu: the picker popped. A test stands in for it, having no view to pop.
+    function leave() as Void {
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
     }
 
