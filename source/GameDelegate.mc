@@ -5,7 +5,8 @@ import Toybox.WatchUi;
 
 // The firmware's events, passed on to Input. Raw keys, not the behaviours built on them: on a
 // touch watch a swipe is also onBack and a tap onSelect, so a stray swipe would fire or turn
-// (design/DESIGN.md, 6.1).
+// (design/DESIGN.md, 6.1). Each also goes to the development build's instruments, by its
+// callback's name.
 class GameDelegate extends WatchUi.BehaviorDelegate {
 
     private var _app as App;
@@ -16,27 +17,27 @@ class GameDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onKeyPressed(event as WatchUi.KeyEvent) as Boolean {
-        _app.probe.onInput("press", event.getKey());
+        _app.probe.onInput(:onKeyPressed, event.getKey());
         return _app.input.pressed(event.getKey(), System.getTimer());
     }
 
     function onKeyReleased(event as WatchUi.KeyEvent) as Boolean {
-        _app.probe.onInput("release", event.getKey());
+        _app.probe.onInput(:onKeyReleased, event.getKey());
         return _app.input.released(event.getKey(), System.getTimer());
     }
 
     function onKey(event as WatchUi.KeyEvent) as Boolean {
-        _app.probe.onInput("key", event.getKey());
+        _app.probe.onInput(:onKey, event.getKey());
         return _app.input.key(event.getKey());
     }
 
     function onTap(event as WatchUi.ClickEvent) as Boolean {
-        _app.probe.onInput("tap", -1);
+        _app.probe.onTouch(:onTap, event);
         return _app.input.tap();
     }
 
     function onMenu() as Boolean {
-        _app.probe.onInput("menu", -1);
+        _app.probe.onTouch(:onMenu, null);
         if (_app.input.menu()) {
             // Before the menu takes the screen: in the view's onHide the watch refuses (#24).
             Touch.set(true);
@@ -46,8 +47,62 @@ class GameDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onBack() as Boolean {
-        _app.probe.onInput("back", -1);
+        _app.probe.onTouch(:onBack, null);
         return _app.input.back();
+    }
+
+    // The game uses none of what follows. Each is here for the development build's touch probe
+    // alone, and answers as BehaviorDelegate's own does, so that nothing else changes
+    // (design/DESIGN.md, 6.6, 18.3).
+
+    function onSwipe(event as WatchUi.SwipeEvent) as Boolean {
+        _app.probe.onTouch(:onSwipe, event);
+        return BehaviorDelegate.onSwipe(event);
+    }
+
+    function onFlick(event as WatchUi.FlickEvent) as Boolean {
+        _app.probe.onTouch(:onFlick, event);
+        return BehaviorDelegate.onFlick(event);
+    }
+
+    function onDrag(event as WatchUi.DragEvent) as Boolean {
+        _app.probe.onTouch(:onDrag, event);
+        return BehaviorDelegate.onDrag(event);
+    }
+
+    function onHold(event as WatchUi.ClickEvent) as Boolean {
+        _app.probe.onTouch(:onHold, event);
+        return BehaviorDelegate.onHold(event);
+    }
+
+    function onRelease(event as WatchUi.ClickEvent) as Boolean {
+        _app.probe.onTouch(:onRelease, event);
+        return BehaviorDelegate.onRelease(event);
+    }
+
+    function onSelect() as Boolean {
+        _app.probe.onTouch(:onSelect, null);
+        return BehaviorDelegate.onSelect();
+    }
+
+    function onNextPage() as Boolean {
+        _app.probe.onTouch(:onNextPage, null);
+        return BehaviorDelegate.onNextPage();
+    }
+
+    function onPreviousPage() as Boolean {
+        _app.probe.onTouch(:onPreviousPage, null);
+        return BehaviorDelegate.onPreviousPage();
+    }
+
+    function onNextMode() as Boolean {
+        _app.probe.onTouch(:onNextMode, null);
+        return BehaviorDelegate.onNextMode();
+    }
+
+    function onPreviousMode() as Boolean {
+        _app.probe.onTouch(:onPreviousMode, null);
+        return BehaviorDelegate.onPreviousMode();
     }
 
 }

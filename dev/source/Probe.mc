@@ -6,12 +6,31 @@ import Toybox.WatchUi;
 
 
 // The development build's instruments, which are the hardware probes of design/DESIGN.md 18.3:
-// the frames' times, the raw input events, the accelerometer, and a worst-case scene. Each has a
-// screen of its own over the game, to photograph, as well as lines in the log.
+// the frames' times, the raw input events, the accelerometer, a worst-case scene, and the touch
+// screen's events in play. Each has a screen of its own over the game, to photograph, as well as
+// lines in the log.
 class Probe extends NoProbe {
 
     // What shows over the game.
-    private static const PAGES = ["Off", "Fps", "Frames", "Input", "Sensor"] as Array<String>;
+    private static const PAGES = ["Off", "Fps", "Frames", "Input", "Sensor", "Touch"] as Array<String>;
+    private static const TOUCH_PAGE = 5;
+    // What the log calls each callback.
+    private static const NAMES = {
+        :onKeyPressed => "press", :onKeyReleased => "release", :onKey => "key",
+        :onTap => "tap", :onMenu => "menu", :onBack => "back",
+        :onSwipe => "swipe", :onFlick => "flick", :onDrag => "drag", :onHold => "hold",
+        :onRelease => "touch release", :onSelect => "select", :onNextPage => "next page",
+        :onPreviousPage => "previous page", :onNextMode => "next mode", :onPreviousMode => "previous mode"
+    } as Dictionary<Symbol, String>;
+    // The meanings the touch probe counts, by callback.
+    private static const MEANINGS = {
+        :onBack => TouchTally.BACK, :onMenu => TouchTally.MENU, :onSelect => TouchTally.SELECT,
+        :onNextPage => TouchTally.NEXT_PAGE, :onPreviousPage => TouchTally.PREVIOUS_PAGE,
+        :onNextMode => TouchTally.NEXT_MODE, :onPreviousMode => TouchTally.PREVIOUS_MODE
+    } as Dictionary<Symbol, Number>;
+    // A drag's moves go to the log no closer together than this, in milliseconds, the first and the
+    // stop always; all of them are counted.
+    private static const MOVE_EVERY = 50;
     private static const EVENTS = 9;
     // Milliseconds between the log's summaries.
     private static const SUMMARY = 60000;
@@ -30,6 +49,14 @@ class Probe extends NoProbe {
     private var _accel as Array<Number> = [0, 0, 0] as Array<Number>;
     private var _battery as Float = -1.0;
     private var _since as Number = 0;
+    // The touch probe: touch kept on in play, off until the row turns it on, and its figures.
+    private var _touch as Boolean = false;
+    private var _tally as TouchTally = new TouchTally();
+    // Whether a game is in play, as of the last frame drawn: only then is a touch counted.
+    private var _playing as Boolean = false;
+    // The drag's moves so far, and when one last went to the log.
+    private var _moves as Number = 0;
+    private var _moveAt as Number = 0;
 
     function initialize() {
         NoProbe.initialize();
@@ -77,18 +104,118 @@ class Probe extends NoProbe {
             + " update " + _update.text() + " draw " + _draw.text()
             + " battery " + System.getSystemStats().battery.format("%.1f")
             + " memory " + System.getSystemStats().usedMemory);
+        if (_touch) {
+            var lines = _tally.lines();
+            var text = "touch figures";
+            for (var i = 0; i < lines.size(); i++) {
+                text += "; " + lines[i];
+            }
+            System.println(text);
+        }
     }
 
-    function onInput(event as String, key as Number) as Void {
+    function onInput(event as Symbol, key as Number) as Void {
+        if (event == :onKeyPressed && _playing) {
+            // The meanings this key may make, so that they are not taken for a gesture's.
+            if (key == WatchUi.KEY_ESC) {
+                _tally.key(TouchTally.BACK);
+            } else if (key == WatchUi.KEY_ENTER) {
+                _tally.key(TouchTally.SELECT);
+            } else if (key == WatchUi.KEY_DOWN) {
+                _tally.key(TouchTally.NEXT_PAGE);
+            } else if (key == WatchUi.KEY_UP) {
+                _tally.key(TouchTally.PREVIOUS_PAGE);
+                _tally.key(TouchTally.MENU);
+            } else if (key == WatchUi.KEY_MENU) {
+                _tally.key(TouchTally.MENU);
+            }
+        }
+        log((NAMES[event] as String) + " " + keyName(key), System.getTimer());
+    }
+
+    // A touch event or a meaning: to the log always, to the touch probe's figures in play. The
+    // event comes before the game acts on it, and the log says nothing of what the game did.
+    function onTouch(event as Symbol, e as Object?) as Void {
         var now = System.getTimer();
+        var detail = "";
+        if (event == :onSwipe) {
+            var direction = swipeIndex((e as WatchUi.SwipeEvent).getDirection());
+            detail = " " + ["up", "right", "down", "left"][direction];
+            if (_playing) {
+                _tally.swipe(direction, now);
+            }
+        } else if (event == :onFlick) {
+            var flick = e as WatchUi.FlickEvent;
+            detail = " " + flick.getDirection() + " deg, " + flick.getDistance() + " px, "
+                + flick.getVelocity().format("%.0f") + " px/s, to " + at(flick.getCoordinates());
+            if (_playing) {
+                _tally.flick(now);
+            }
+        } else if (event == :onDrag) {
+            var drag = e as WatchUi.DragEvent;
+            var type = drag.getType();
+            if (type == WatchUi.DRAG_TYPE_START) {
+                _moves = 0;
+                detail = " start " + at(drag.getCoordinates());
+                if (_playing) {
+                    _tally.down(now);
+                }
+            } else if (type == WatchUi.DRAG_TYPE_CONTINUE) {
+                _moves++;
+                if (_playing) {
+                    _tally.move(now);
+                }
+                if (_moves > 1 && now - _moveAt < MOVE_EVERY) {
+                    return;
+                }
+                _moveAt = now;
+                detail = " move " + at(drag.getCoordinates()) + " #" + _moves;
+            } else {
+                detail = " stop " + at(drag.getCoordinates()) + ", " + _moves + " moves";
+                if (_playing) {
+                    _tally.up(now);
+                }
+            }
+        } else if (event == :onTap || event == :onHold || event == :onRelease) {
+            detail = " " + at((e as WatchUi.ClickEvent).getCoordinates());
+            if (_playing) {
+                _tally.count(event == :onTap ? TouchTally.TAP : event == :onHold ? TouchTally.HOLD : TouchTally.RELEASE);
+            }
+        } else if (_playing && _tally.meaning(MEANINGS[event] as Number, now)) {
+            detail = " by a key";
+        }
+        log((NAMES[event] as String) + detail + (_playing ? "" : ", not in play"), now);
+    }
+
+    // A line to the log and the Input page.
+    private function log(text as String, now as Number) as Void {
         // The time since the event before, which is what tells a held press from a tap.
-        var line = "+" + (now - _eventAt) + " " + event + (key < 0 ? "" : " " + keyName(key));
+        var line = "+" + (now - _eventAt) + " " + text;
         _eventAt = now;
         _events.add(line);
         if (_events.size() > EVENTS) {
             _events = _events.slice(1, null) as Array<String>;
         }
         System.println(now + " " + line);
+    }
+
+    private function at(xy as [Number, Number]) as String {
+        return xy[0] + "," + xy[1];
+    }
+
+    // The tally's index for a direction.
+    private function swipeIndex(direction as WatchUi.SwipeDirection) as Number {
+        switch (direction) {
+            case WatchUi.SWIPE_RIGHT: return TouchTally.RIGHT;
+            case WatchUi.SWIPE_DOWN: return TouchTally.DOWN;
+            case WatchUi.SWIPE_LEFT: return TouchTally.LEFT;
+            default: return TouchTally.UP;
+        }
+    }
+
+    // Whether touch stays on in play: the touch probe's row.
+    function touch() as Boolean {
+        return _touch;
     }
 
     private function keyName(key as Number) as String {
@@ -106,6 +233,7 @@ class Probe extends NoProbe {
     function onDrawn(dc as Graphics.Dc, g as Game, draw as Number) as Void {
         _draw.add(draw);
         hold(g);
+        _playing = g.playing();
         if (_page == 0) {
             return;
         }
@@ -122,6 +250,9 @@ class Probe extends NoProbe {
                     + (System.getTimer() - _since) / 60000 + " min"] as Array<String>;
         } else if (_page == 3) {
             lines = _events;
+        } else if (_page == TOUCH_PAGE) {
+            lines = ["touch " + (Touch.on ? "on" : "off") + ", probe " + (_touch ? "on" : "off")] as Array<String>;
+            lines.addAll(_tally.lines());
         } else {
             lines = ["x " + _accel[0] + "  y " + _accel[1] + "  z " + _accel[2],
                 "new in " + (_readings == 0 ? 0 : 100 * _fresh / _readings) + "% of frames",
@@ -141,6 +272,7 @@ class Probe extends NoProbe {
         menu.addItem(new WatchUi.MenuItem("Edition", Edition.label(), :devEdition, null));
         menu.addItem(new WatchUi.MenuItem("Instruments", PAGES[_page], :devPage, null));
         menu.addItem(new WatchUi.MenuItem("Worst case", "32 rocks, 4 shots", :devWorst, null));
+        menu.addItem(new WatchUi.MenuItem("Touch probe", touchLabel(), :devTouch, null));
         menu.addItem(new WatchUi.MenuItem("Clear figures", _interval.total() + " frames", :devClear, null));
     }
 
@@ -154,6 +286,10 @@ class Probe extends NoProbe {
             _page = (_page + 1) % PAGES.size();
             LoggedMotion.logging = _page == 4;
             item.setSubLabel(PAGES[_page]);
+        } else if (id == :devTouch) {
+            _touch = !_touch;
+            System.println(System.getTimer() + " touch probe " + (_touch ? "on" : "off"));
+            item.setSubLabel(touchLabel());
         } else if (id == :devWorst) {
             worstCase(g);
             item.setSubLabel("Set: resume");
@@ -166,11 +302,18 @@ class Probe extends NoProbe {
             LoggedMotion.peak = 0;
             _battery = -1.0;
             _since = System.getTimer();
+            _tally = new TouchTally();
             item.setSubLabel("0 frames");
         } else {
             return false;
         }
         return true;
+    }
+
+    // Touch stays on only where the player had it on: a player who turned it off with the watch's
+    // hot key keeps it off (design/DESIGN.md, 6.6).
+    private function touchLabel() as String {
+        return !_touch ? "Off" : Touch.start == false ? "On, but touch is off" : "On: touch in play";
     }
 
     // As many rocks as there can be, spread over the screen, all four shots in flight, and the ship
