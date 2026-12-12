@@ -19,12 +19,26 @@ module ShipShape {
         -0.27, -0.75
     ] as Array<Float>;
 
-    // A line close behind the back and parallel to it, as wide to each side as given; the array is made once.
-    var _flame as Array<Float> = [-0.4, 0.9, 0.4, 0.9] as Array<Float>;
+    // The flame: a thick line along the axis, a filled bar FLAME_WIDTH wide, from FLAME_FROM behind
+    // the centre or further, so that it clears the flat back, BACK, on every screen; not a V or a
+    // triangle (15.5). 0.4 of the hull's radius is wider than the pen on every product.
+    const BACK = 0.67;
+    const FLAME_FROM = 0.95;
+    const FLAME_WIDTH = 0.4;
 
-    function flame(half as Float) as Array<Float> {
-        _flame[0] = -half;
-        _flame[2] = half;
+    // Its four corners, for a flame from and as long as given; the array is made once.
+    var _flame as Array<Float> = [
+        -0.2, FLAME_FROM,
+        0.2, FLAME_FROM,
+        0.2, FLAME_FROM + 0.9,
+        -0.2, FLAME_FROM + 0.9
+    ] as Array<Float>;
+
+    function flame(from as Float, length as Float) as Array<Float> {
+        _flame[1] = from;
+        _flame[3] = from;
+        _flame[5] = from + length;
+        _flame[7] = from + length;
         return _flame;
     }
 

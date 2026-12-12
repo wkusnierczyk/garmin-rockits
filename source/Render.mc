@@ -20,6 +20,12 @@ class Render {
     private var _c as Float = 0.0;
     private var _s as Float = 0.0;
     private var _pen as Number = 1;
+    // Where the flame starts, in the hull's radius: FLAME_FROM, or further where a small screen
+    // would leave less than 2 px between it and the edge of the back's stroke; the stroke's
+    // anti-aliasing and the fill's rounding take about one, which leaves a dark row.
+    private var _flameFrom as Float = ShipShape.FLAME_FROM;
+    // The flame's corners on the screen, made once.
+    private var _corners as Array<Array<Float> > = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]] as Array<Array<Float> >;
     private var _thin as Number = 1;
     private var _spark as Number = 1;
     private var _bullet as Float = 1.5;
@@ -68,6 +74,8 @@ class Render {
         _s = _c - 1.0;
         _pen = _palette.pen > 0 ? _palette.pen : atLeastOne(_w / 190.0);
         _thin = atLeastOne(_pen * 0.65);
+        var from = ShipShape.BACK + (_pen / 2.0 + 2.0) / (Physics.SHIP_R * _s);
+        _flameFrom = from > ShipShape.FLAME_FROM ? from : ShipShape.FLAME_FROM;
         _spark = atLeastOne(_pen * 1.2);
         var r = Physics.BULLET_R * _s;
         _bullet = r > 1.5 ? r : 1.5;
@@ -187,13 +195,12 @@ class Render {
         var sin = g.headings.dx[g.h] * size;
         var cos = -g.headings.dy[g.h] * size;
         if (g.flameT > 0.0 || g.thrust > 0.0) {
-            dc.setPenWidth(_pen);
             dc.setColor(g.flameT > 0.0 && g.autoKick ? _palette.autoFlame : _palette.flame,
                 Graphics.COLOR_TRANSPARENT);
-            // At its widest, 0.6, still narrower than the wings.
-            var flicker = 0.1 * ((g.t * 1000).toNumber() % 7) / 6;
-            var half = (0.4 + flicker) * (g.flameT > 0.0 ? 1.0 : 0.75 + 0.45 * g.thrust);
-            polyline(dc, ShipShape.flame(half), x, y, sin, cos, false);
+            // Flickering in length, from 0.8 to 1.0 of the hull's radius; driven by tilt, times the thrust's share.
+            var flicker = 0.2 * ((g.t * 1000).toNumber() % 7) / 6;
+            var length = (0.8 + flicker) * (g.flameT > 0.0 ? 1.0 : 0.75 + 0.45 * g.thrust);
+            fill(dc, ShipShape.flame(_flameFrom, length), x, y, sin, cos);
         }
         dc.setPenWidth(_pen);
         dc.setColor(_palette.ship, Graphics.COLOR_TRANSPARENT);
@@ -249,6 +256,17 @@ class Render {
         if (closed) {
             dc.drawLine(x1, y1, x0, y0);
         }
+    }
+
+    // A shape of four corners, filled, placed as polyline places its points.
+    private function fill(dc as Graphics.Dc, points as Array<Float>, x as Float, y as Float,
+            sin as Float, cos as Float) as Void {
+        for (var i = 0; i < 4; i++) {
+            var corner = _corners[i];
+            corner[0] = x + points[2 * i] * cos - points[2 * i + 1] * sin;
+            corner[1] = y + points[2 * i] * sin + points[2 * i + 1] * cos;
+        }
+        dc.fillPolygon(_corners as Array<Graphics.Point2D>);
     }
 
     private function drawHud(dc as Graphics.Dc, g as Game) as Void {
