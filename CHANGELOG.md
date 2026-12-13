@@ -5,7 +5,7 @@ every release carries both editions' bundles, so an edition that did not change 
 version reaches its players when its bundle is uploaded to the Connect IQ store. Release headings
 read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
-## 0.1.0 -- YYYY-MM-DD
+## 0.1.0 -- 2026-12-13
 
 The first release, in two editions: Rockits (Lite, free) and Rockits Premium (paid).
 
