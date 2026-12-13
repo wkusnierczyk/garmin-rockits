@@ -50,6 +50,10 @@ Run `make graphics` again whenever what the game draws changes; nothing reports 
 The hero's placement is random: look at the draft, run again if it is poor, and adopt a good one as
 `<App>Hero.png` and `<App>Hero-small.png`, names no run overwrites.
 
+The product page shows copies of these in `docs/images/`, as WebP, since Pages serves no LFS file;
+`make graphics` does not write them, so convert the changed ones again after it, as the gallery's
+comment in `docs/index.html` says (it also says how `preview.jpg`, the link preview, is made).
+
 ## Releases
 
 A `v*` tag is a release of the repository: one tag, one draft GitHub release, one `CHANGELOG.md`
