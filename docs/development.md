@@ -18,7 +18,7 @@ definitions of the products in `manifest.xml`; the developer key beside the repo
 | Command | Checks |
 |:--|:--|
 | `make test` | the unit tests, in the simulator; one run for each `EDITION` |
-| `make check` | manifests, settings, the snippets [`how-it-works.md`](how-it-works.md) quotes, tools (the release check's refusals among them) and help; needs no SDK |
+| `make check` | manifests, settings, the snippets [`how-it-works.md`](how-it-works.md) quotes, the simulator's copy on the product site, tools (the release check's refusals among them) and help; needs no SDK |
 | `make check-lite` | Lite's release binary is the same without the other builds' files |
 | `make check-store` | no store binary holds a string of the development build's, nor Lite one of Premium's |
 | `make check-bundle BUNDLE=export/Rockits-<version>.iq` | the same in a bundle `make export` wrote, and that its name and id are its edition's |
