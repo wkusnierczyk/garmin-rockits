@@ -153,7 +153,8 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
 .accent-dot { fill: #79e2ee; }
 .bullet { fill: #fff; }
 .spark { fill: #e6efff; }
-.shot-path { fill: none; stroke: #fff; stroke-width: 1; stroke-dasharray: 1 4; stroke-linecap: round; }
+.shot-path { fill: none; stroke: #79e2ee; stroke-width: 3; stroke-dasharray: 0 6; stroke-linecap: round; }
+.rock-path { fill: none; stroke: #7d8a99; stroke-width: 2; stroke-dasharray: 8 5; }
 </style>
 </head>
 <body>
@@ -183,9 +184,9 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
         <p>A round screen has no corners to wrap into, so whatever crosses the rim comes back at the point opposite, moving the same way at the same speed. A rock leaves the screen completely before it comes back, and so does the rocket; a shot comes back the moment it crosses the rim. Every straight line through the centre is a loop, two radii long.</p>
       </div>
       <figure class="diagram">
-        <svg viewBox="0 0 260 260" role="img" aria-labelledby="wrap-t wrap-d">
+        <svg viewBox="0 0 260 260" role="img" aria-labelledby="wrap-t" aria-describedby="wrap-d">
           <title id="wrap-t">The round screen wraps</title>
-          <desc id="wrap-d">A round watch screen with the rocket in the middle. A rock leaving the screen at the upper right reappears at the lower left, the point opposite, still moving up and to the right. A dotted line through the centre joins the two points.</desc>
+          <desc id="wrap-d">A round watch screen with the rocket in the middle. At the upper right, a rock has almost left the screen; a moment later it comes in at the lower left, the point opposite, still moving up and to the right. A dotted line through the centre joins the two points.</desc>
           <defs>
             <marker id="wrap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7d8a99"/></marker>
             <clipPath id="wrap-clip"><circle cx="130" cy="130" r="110"/></clipPath>
@@ -196,15 +197,15 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
           <line class="accent-line" x1="220.1" y1="66.9" x2="39.9" y2="193.1"/>
           <circle class="accent-dot" cx="220.1" cy="66.9" r="3"/>
           <circle class="accent-dot" cx="39.9" cy="193.1" r="3"/>
-          <line class="trail" x1="157.1" y1="97.4" x2="199.3" y2="77"/>
-          <line class="move" x1="61.5" y1="182.6" x2="102.9" y2="162.6" marker-end="url(#wrap-arrow)"/>
+          <line class="trail" x1="168.6" y1="89.3" x2="213.6" y2="67.5"/>
+          <line class="move" x1="49" y1="190" x2="89" y2="170.6" marker-end="url(#wrap-arrow)"/>
           <g clip-path="url(#wrap-clip)">
-            <polygon class="rock" transform="translate(220.1 66.9)" points="10.1,10.9 2.5,14.3 -7.3,17.6 -14.0,9.7 -17.7,0.6 -14.5,-8.6 -7.1,-14.2 2.0,-17.9 10.7,-13.2 17.4,-5.7 17.0,4.4"/>
-            <polygon class="rock" transform="translate(39.9 193.1)" points="10.1,10.9 2.5,14.3 -7.3,17.6 -14.0,9.7 -17.7,0.6 -14.5,-8.6 -7.1,-14.2 2.0,-17.9 10.7,-13.2 17.4,-5.7 17.0,4.4"/>
+            <polygon class="rock" transform="translate(231.6 58.8)" points="10.1,10.9 2.5,14.3 -7.3,17.6 -14.0,9.7 -17.7,0.6 -14.5,-8.6 -7.1,-14.2 2.0,-17.9 10.7,-13.2 17.4,-5.7 17.0,4.4"/>
+            <polygon class="rock" transform="translate(33.3 197.7)" points="10.1,10.9 2.5,14.3 -7.3,17.6 -14.0,9.7 -17.7,0.6 -14.5,-8.6 -7.1,-14.2 2.0,-17.9 10.7,-13.2 17.4,-5.7 17.0,4.4"/>
           </g>
           <polygon class="ship" transform="translate(130 130) scale(13)" points="0,-1.2 0.27,-0.75 0.3,-0.05 0.74,0.67 -0.74,0.67 -0.3,-0.05 -0.27,-0.75"/>
         </svg>
-        <figcaption>A rock leaving at the upper right comes back at the lower left, the point opposite, still moving up and to the right. Not to scale: the rocket is drawn twice its size.</figcaption>
+        <figcaption>Two moments, drawn together: a rock almost gone at the upper right, and the same rock a moment later, coming in at the lower left, the point opposite, still moving up and to the right. Not to scale: the rocket is drawn twice its size.</figcaption>
       </figure>
     </div>
     <div class="ideas">
@@ -240,7 +241,7 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
         <p>Shots leave the nose at 1.3 radii a second, plus the rocket's own speed: fired while moving, a shot goes faster forward and keeps your sideways drift. A shot flies 1.5 radii and is gone, in 1.15 s. From the centre, that takes it to the rim and back in from the opposite rim, half a radius towards the centre.</p>
         <p><span class="tag premium">Premium</span> <i>Shot range</i>: 0.5 (0.38 s), 1 (0.77 s), 1.5 or 2 radii (1.54 s).</p></div>
       <div class="idea"><h3>How many, how often</h3>
-        <p>At most four shots fly at once. A press fires at once, unless four are in flight, and presses can come as close as 0.08 s apart. Held, the fire button fires every 0.22 s.</p>
+        <p>At most four shots fly at once. A press fires at once, unless four are in flight, and presses can come as close as 0.08 s apart. Held, the fire button fires every 0.22 s, except on UP, whose long press opens the menu instead.</p>
         <p><span class="tag premium">Premium</span> <i>Fire</i>: <i>Single</i>, as above, or <i>Continuous</i>, where a press starts firing every 0.22 s and the next press stops it, so firing needs no hold. It stops by itself when the rocket is lost, the menu opens or the wave is shaken.</p></div>
       <div class="idea"><h3>Shots wrap</h3>
         <p>A shot that crosses the rim comes back from the opposite side and can hit a rock there. With a range of 2 radii, a shot fired from a rocket at rest in the centre comes back exactly to the centre.</p>
@@ -269,7 +270,7 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
         <p>Only your shots score. A rock smashed by the rocket, or split by another rock in Premium, splits the same way and scores nothing.</p>
       </div>
       <figure class="diagram wide">
-        <svg viewBox="0 0 560 230" role="img" aria-labelledby="split-t split-d">
+        <svg viewBox="0 0 560 230" role="img" aria-labelledby="split-t" aria-describedby="split-d">
           <title id="split-t">A rock splitting</title>
           <desc id="split-d">From left to right: a large rock, the two medium rocks it splits into, the four small rocks those split into, and the small rocks shattering into specks. The rocks are drawn to scale against each other.</desc>
           <defs>
@@ -368,18 +369,18 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
         <p>Auto-rotate turns the rocket towards the rock that would reach it first, looking up to 2.5 s ahead: not the nearest rock, which may be moving away. It aims ahead of the rock, at the point where a shot fired now would meet it, from the rock's motion and the shot's speed, and takes the heading step nearest that point. It turns the short way round, as fast as a held turn button, so it plays no better than you could. It does not fire.</p>
       </div>
       <figure class="diagram">
-        <svg viewBox="0 0 260 260" role="img" aria-labelledby="aim-t aim-d">
+        <svg viewBox="0 0 260 260" role="img" aria-labelledby="aim-t" aria-describedby="aim-d">
           <title id="aim-t">Where auto-rotate aims</title>
-          <desc id="aim-d">The rocket in the middle of the screen. Up and to the right, a rock heads towards it, its path drawn as a dashed line. A dashed ring a little way along that path marks where a shot fired now would meet the rock, and the rocket points there, a dotted line with two shots running from its nose to the ring. Lower left, a nearer rock drifts away, and is not the one aimed at.</desc>
+          <desc id="aim-d">The rocket in the middle of the screen. Up and to the right, a rock heads towards it, its path drawn as a grey dashed line. A dashed ring a little way along that path marks where a shot fired now would meet the rock, and the rocket points there, a cyan dotted line with two shots running from its nose to the ring. Lower left, a nearer rock drifts away, and is not the one aimed at.</desc>
           <defs>
             <marker id="aim-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7d8a99"/></marker>
           </defs>
           <circle class="bezel-edge" cx="130" cy="130" r="128"/>
           <circle class="bezel" cx="130" cy="130" r="126"/>
           <circle class="screen" cx="130" cy="130" r="110"/>
-          <line class="trail" x1="208.3" y1="90.8" x2="152.7" y2="131.3" marker-end="url(#aim-arrow)"/>
-          <circle class="meet" cx="198.7" cy="97.8" r="11"/>
-          <line class="shot-path" x1="144.6" y1="123.9" x2="188.9" y2="105.6"/>
+          <line class="rock-path" x1="208.3" y1="90.8" x2="154" y2="130.4" marker-end="url(#aim-arrow)"/>
+          <circle class="meet" cx="200.5" cy="96.5" r="11"/>
+          <line class="shot-path" x1="144.6" y1="123.9" x2="190.3" y2="105"/>
           <circle class="bullet" cx="160.5" cy="117.4" r="2"/>
           <circle class="bullet" cx="175.7" cy="111.1" r="2"/>
           <polygon class="rock" transform="translate(218 83.8)" points="0.6,-8.3 5.6,-7.4 9.8,-3.6 8.2,1.8 5.9,5.9 1.8,8.6 -3.8,10.0 -6.8,5.0 -10.6,0.7 -9.0,-5.0 -4.0,-7.4"/>
@@ -387,7 +388,7 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
           <line class="move" x1="82" y1="169.6" x2="62" y2="184.6" marker-end="url(#aim-arrow)"/>
           <polygon class="ship" transform="translate(130 130) rotate(67.5) scale(13)" points="0,-1.2 0.27,-0.75 0.3,-0.05 0.74,0.67 -0.74,0.67 -0.3,-0.05 -0.27,-0.75"/>
         </svg>
-        <figcaption>The rock at the upper right is coming in, so auto-rotate aims ahead of it, at the dashed ring where a shot would meet it; the nearer rock at the lower left is moving away, and is left alone. Not to scale: the rocket is drawn twice its size.</figcaption>
+        <figcaption>The rock at the upper right is coming in along the grey dashes, so auto-rotate aims ahead of it, at the ring where a shot, along the cyan dots, would meet it; the nearer rock at the lower left is moving away, and is left alone. Not to scale: the rocket is drawn twice its size.</figcaption>
       </figure>
     </div>
     <div class="ideas">
@@ -413,7 +414,7 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
 
   <section id="controls" aria-labelledby="controls-h">
     <div class="head"><h2 id="controls-h">Three ways to play</h2><span class="tag">Lite and Premium</span></div>
-    <p>Lite plays on the buttons, layout A: UP and START turn, DOWN fires, BACK kicks. In every mode, a long press of UP, about 0.6 s, opens the menu: <i>Resume</i>, <i>Restart</i>, <i>Settings</i>, <i>About</i>, <i>Quit</i>.</p>
+    <p>Lite plays on the buttons, layout A: UP and START turn, DOWN fires, BACK kicks. In every mode, a long press of UP, about 0.6 s, opens the menu: in a game <i>Resume</i>, <i>Restart</i>, <i>Settings</i>, <i>About</i>, <i>Quit</i>; on the title and game-over screens <i>Settings</i>, <i>About</i>, <i>Quit</i>.</p>
     <p><span class="tag premium">Premium</span> <i>Control mode</i> offers three:</p>
     <div class="ideas">
       <div class="idea"><h3>Buttons</h3>
@@ -429,10 +430,10 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
   <section id="shake" aria-labelledby="shake-h">
     <h2 id="shake-h">Shaking the watch, and the best score</h2>
     <div class="ideas">
-      <div class="idea"><h3>Shake for a new layout <span class="tag premium">Premium</span></h3>
+      <div class="idea"><h3>Shake for new rocks <span class="tag premium">Premium</span></h3>
         <p>Shake the watch and the wave starts again with its rocks in new places: the field cleared, the rocket back in the centre at rest, and the score back to what it was when the wave began, so a reshuffle earns nothing. Lost rockets stay lost, and the rocket is safe for 1.5 s. A shake is three hard swings, back and forth, within 0.8 s: a single flick of the wrist, however hard, is not one. Another shake counts only 2 s later, and none while the rocket explodes or for a second after a new one appears. <i>Shake restarts wave</i>, on as it comes, turns it off.</p></div>
       <div class="idea"><h3>The best score <span class="tag">Lite and Premium</span></h3>
-        <p>The game keeps your best score on the watch, and shows it as <i>Best</i> when a game is over. Lite and Premium each keep their own. A game counts however it ends: the last rocket lost, <i>Restart</i>, or leaving the app. To start it over: the menu, <i>Settings</i>, <i>Reset best score</i>, and confirm. A game you paused keeps its score, which becomes the best and raises it as you play on.</p></div>
+        <p>The game keeps your best score on the watch, and shows it as <i>Best</i> when a game is over. Lite and Premium each keep their own. A game counts however it ends: the last rocket lost, <i>Restart</i>, or leaving the app. To start it over: the menu, <i>Settings</i>, <i>Reset best score</i>, and confirm. From the title or game-over screen the best goes back to 0; from a paused game, that game's score becomes the best, and raises it as you play on.</p></div>
     </div>
   </section>
 
