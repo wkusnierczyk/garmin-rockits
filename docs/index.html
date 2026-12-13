@@ -76,7 +76,8 @@ header { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 
 .links { display: flex; flex-wrap: wrap; gap: 10px; }
 .links a, .links .soon { font: 600 16px/1.2 var(--display); letter-spacing: .03em; padding: 10px 16px; border-radius: 4px; text-decoration: none;
-  border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  display: grid; align-content: center; }
 .links small { display: block; font: 500 13px/1.3 var(--display); color: var(--muted); letter-spacing: .04em; }
 .links a.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .links a.primary small { color: var(--bg); opacity: .75; }
@@ -199,7 +200,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <p><i>Auto mode</i> holds four assists: <i>Auto-shield</i>, on by default, and <i>Auto-rotate</i>, <i>Auto-shoot</i> and <i>Auto-thrust</i>, for you to switch on. Auto-rotate aims ahead of the rock that would reach you first, turning no faster than a held button; Auto-shoot fires when a shot would hit; Auto-thrust kicks out of the way, with an orange flame. The three step aside while you steer.</p>
         <a class="detail" href="game.html#assists">The assists, in detail</a></div>
       <div class="idea"><h3>Three ways to play</h3>
-        <p>Lite plays on the buttons, with a fixed layout. Premium adds three more button layouts, each a preset whose buttons you can change, and two more control modes: <i>Tilt and tap</i>, rolling the watch to turn, tipping it away to thrust and tapping the screen to fire; and <i>Touch</i>, dragging sideways to turn like a dial and swiping up to kick, on watches with a touch screen.</p>
+        <p>Lite plays on the buttons, with a fixed layout. Premium adds three more button layouts, all four presets whose buttons you can change, and two more control modes: <i>Tilt and tap</i>, rolling the watch to turn, tipping it away to thrust and tapping the screen to fire; and <i>Touch</i>, dragging sideways to turn like a dial and swiping up to kick, on watches with a touch screen.</p>
         <a class="detail" href="game.html#controls">The three ways, in detail</a></div>
       <div class="idea"><h3>The best score</h3>
         <p>The game keeps your best score on the watch and shows it when a game is over; Lite and Premium each keep their own. To start it over, open the menu, <i>Settings</i>, <i>Reset best score</i>, and confirm: from the title or game-over screen the best goes back to 0; from a paused game, that game's score becomes the best, and raises it as you play on.</p>
@@ -348,7 +349,9 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <h2 id="more-h">More</h2>
     <ul class="more">
       <li><a href="game.html">How the game works</a><span>The rocket, the rocks, the waves, the shield and the assists, with the game's own numbers.</span></li>
+      <li><a href="simulator.html">Simulator</a><span>The game in your browser, with every setting, and its behavioural reference.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/controls.md">Controls</a><span>The layouts, the long presses, <i>Fire</i>, the hot keys, tilt and tap, and touch, in full.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/settings.md">Settings</a><span>Every setting, its values and defaults, on the watch and on the phone.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/how-it-works.md">How it works</a><span>How the game works inside, with the code's most interesting parts.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/design/DESIGN.md">The design</a><span>Every rule and constant of the game, and how it is built.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/devices.md">Devices</a><span>The watches it runs on, and the ones it could.</span></li>
