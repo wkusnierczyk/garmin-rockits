@@ -26,7 +26,8 @@ second the game itself runs slower than real time, not only less smoothly
 ## How it was measured
 
 On the owner's `epix2pro47mm`, with the development build of `67eaadf`, built with SDK 9.3.0, on
-2026-12-13. The build's *Edition* row was at Premium. The development build carries instruments that
+2026-12-13. The build's *Edition* row was at Premium, with Premium's settings as they come as far as anyone
+knows: the run's settings were not recorded. The development build carries instruments that
 the store builds do not ([development](development.md#the-instruments)):
 
 - *Clear figures* in the pause menu, then about two and a half minutes of play with *Instruments*
@@ -93,8 +94,8 @@ The log has three minute lines of the same run, which agree: update 165 to 169 m
   not timed at all (below).
 - **Rocks cost the update far more than the drawing.** From play, with about eight rocks, to 32 rocks
   the update grows about 17 times and the draw about 7 times. Premium's rocks bounce off each other by default (*Rock against
-  rock*: *Bounce*, [design 9.4](../design/DESIGN.md#94-asteroid-vs-asteroid-premium)), so every frame
-  tests every pair of rocks: 28 pairs for 8 rocks, 496 for 32, about 18 times as many. The update
+  rock*: *Bounce*, [design 9.4](../design/DESIGN.md#94-asteroid-vs-asteroid-premium)), the setting the
+  run is taken to have had, and then every frame tests every pair of rocks: 28 pairs for 8 rocks, 496 for 32, about 18 times as many. The update
   grows about as the pairs do, with the square of the rocks. The draw draws each rock once, so it grows
   with the rocks themselves.
 - **Lite does not pay for the pairs.** Its rocks pass through each other, as in the arcade original,
