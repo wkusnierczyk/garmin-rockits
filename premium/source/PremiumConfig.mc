@@ -222,8 +222,8 @@ class PremiumConfig extends Config {
         shield = auto ? SHIELDS[read("shield", 4)] : 0;
         recharge = RECHARGES[read("recharge", 3)];
         bounceByMass = read("bounce", 2) == 1;
-        rocks = read("asteroids", 2) == 0;
-        rockHits = read("astHits", 3);
+        rocks = read("rocks", 2) == 0;
+        rockHits = read("rockHits", 3);
         ramped = read("difficulty", 2) == 1;
         tau = DRAGS[read("drag", 3)];
     }

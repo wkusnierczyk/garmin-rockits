@@ -100,7 +100,7 @@ run, which agree: update 165 to 169 ms and draw 108 to 110 ms at the median, the
 - **Rocks cost the update far more than the drawing.** From play to 32 rocks the update's median
   grows about 17 times and the draw's about 7 times. How many rocks were on the screen in play was
   not recorded. Premium's rocks bounce off each other by default (*Rock against rock*: *Bounce*,
-  [design 9.4](../design/DESIGN.md#94-asteroid-vs-asteroid-premium)), and then every frame tests
+  [design 9.4](../design/DESIGN.md#94-rock-against-rock-premium)), and then every frame tests
   every pair of rocks: for 8 rocks 28 pairs, for 32 rocks 496, about 18 times as many. So the
   figures are consistent with the pairs dominating the update at many rocks, growing with the square
   of the rocks, but they do not show it: the update is timed as a whole, and the run's settings were
