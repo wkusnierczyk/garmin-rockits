@@ -17,7 +17,7 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Rockits on three round watch screens: a game in play with the rocket firing at rocks, the title screen, and Premium's shield round the rocket">
+<meta property="og:image:alt" content="Rockits on three round watch screens: a game in play with the rocket firing at rocks, the title screen, and Premium's shield bouncing a rock off the rocket">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Rockits">
 <meta name="twitter:description" content="An arcade game for round Garmin watches: turn, fire and kick your rocket among the rocks.">
@@ -123,15 +123,18 @@ tbody th { text-transform: none; letter-spacing: .04em; font-size: 16px; color: 
 .wrist video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--screen); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* Gallery: the store's watch renders, unframed. */
-.gallery { display: grid; gap: 14px; }
+/* Gallery: the Auto mode clip as a watch screen, then the store's watch renders, unframed. */
+.gallery { display: grid; gap: 28px; }
+.clip { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.clip .dial { width: min(calc(100% - 24px), 340px); }
+.clip video { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--screen); }
 .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 @media (max-width: 860px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .shot { margin: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
-/* The renders come on white (the MIP one transparent, over a white stand): a white card with rounded
-   corners, so that they read as cards on the dark page too. */
+/* The renders come on white: a white card with rounded corners, so that they read as cards on the
+   dark page too. */
 .shot img { display: block; width: 100%; max-width: 200px; height: auto; justify-self: center; background: #ffffff; border-radius: 10px; }
-.shot figcaption, .wrist figcaption { font-size: 15px; line-height: 1.4; color: var(--muted); text-align: center; }
+.shot figcaption, .wrist figcaption, .clip figcaption { font-size: 15px; line-height: 1.4; color: var(--muted); text-align: center; }
 
 .more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px 32px; padding: 0; margin: 0; list-style: none; }
 .more li { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 2px; }
@@ -170,8 +173,8 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <figcaption><b>Lite</b><br>the game</figcaption>
       </figure>
       <figure>
-        <div class="dial"><img src="images/RockitsPremiumCapture.webp" width="416" height="416" alt="Rockits Premium in play: the score 1580 at the top, the rocket inside a cyan shield ring with its flame lit, a shot flying towards the rocks and the specks of a rock just shattered, three rocks drifting, and two spare rockets at the bottom"></div>
-        <figcaption><b>Premium</b><br>the shield up round the rocket</figcaption>
+        <div class="dial"><img src="images/RockitsPremiumCapture.webp" width="416" height="416" alt="Rockits Premium in play: the score 1580 at the top, the rocket inside a cyan shield ring with its flame lit, a rock meeting the ring and bouncing off, a shot flying towards the rocks and the specks of a rock just shattered, and two spare rockets at the bottom"></div>
+        <figcaption><b>Premium</b><br>the shield bouncing a rock off</figcaption>
       </figure>
     </div>
   </header>
@@ -181,27 +184,10 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
   <section id="wrist" aria-labelledby="wrist-h">
     <h2 id="wrist-h">On the wrist</h2>
     <figure class="wrist">
-      <video aria-label="Rockits on the wrist, two clips" src="images/RockitsWrist.mp4" poster="images/RockitsWrist.webp" width="1280" height="720" muted loop playsinline controls preload="metadata" aria-describedby="wrist-desc"></video>
+      <video data-in-view aria-label="Rockits on the wrist, two clips" src="images/RockitsWrist.mp4" poster="images/RockitsWrist.webp" width="1280" height="720" muted loop playsinline controls preload="metadata" aria-describedby="wrist-desc"></video>
       <p id="wrist-desc" class="visually-hidden">At a tram stop, Lite on the buttons clears wave 2 and wave 3 comes in; then between sets in the gym, Premium in touch mode, a fingertip on the edge of the glass, clears wave 4 and wave 5 comes in.</p>
       <figcaption id="wrist-cap">Enjoy Rockits whenever you have some spare time and just the watch to play with: at a tram stop, or between sets in the gym.</figcaption>
     </figure>
-    <script>
-      (function () {
-        var v = document.querySelector('#wrist video');
-        if (!v || !window.matchMedia || !('IntersectionObserver' in window)) return;
-        var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-        var ours = false, held = false;
-        v.addEventListener('pause', function () { if (!ours) held = true; ours = false; });
-        v.addEventListener('play', function () { held = false; });
-        new IntersectionObserver(function (es) {
-          es.forEach(function (e) {
-            if (e.isIntersecting) { if (!held && !still.matches) v.play().catch(function () {}); }
-            else if (!v.paused) { ours = true; v.pause(); }
-          });
-        }, { threshold: 0.4 }).observe(v);
-        if (still.addEventListener) still.addEventListener('change', function () { if (still.matches && !v.paused) { ours = true; v.pause(); } });
-      })();
-    </script>
   </section>
 
   <section id="plays" aria-labelledby="plays-h">
@@ -303,42 +289,62 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
 
   <section id="gallery" aria-labelledby="gallery-h">
     <h2 id="gallery-h">Gallery</h2>
-    <!-- How these are made: make graphics (tools/make-graphics.py) builds the game once per scene, the
-         scene set up in code and held still, runs each in the Connect IQ simulator in a container, and
-         writes the store's watch renders, store/<edition>/graphics/<App>1..4.png, 200 x 275 on
-         epix2pro47mm. Here they are copies as lossless WebP (cwebp -lossless -z 9), since *.png is in
-         Git LFS, which Pages does not serve. make graphics does not write them: convert them again
-         after it. RockitsMip.webp is the same first scene on a fenix7x, from make preview DEVICE=fenix7x
-         (.dev/scratchpad/preview/frame-01-lite-in-play.png, 430 x 600), scaled to 400 px wide,
-         twice its shown width (magick -filter Lanczos -resize 400x), then cwebp -q 90 -m 6 -alpha_q 100:
-         lossy, since the scaled watch body compresses poorly without loss (99 KB against 29).
+    <!-- How these are made. The screens: make graphics (tools/make-graphics.py) builds the game once per
+         scene, the scene set up in code and held still, runs each in the Connect IQ simulator in a
+         container, and writes the store's watch renders, store/<edition>/graphics/<App>1..4.png, 200 x
+         275 on epix2pro47mm. Here they are copies as lossless WebP (cwebp -lossless -z 9), since *.png
+         is in Git LFS, which Pages does not serve: RockitsPremium1 (the shield bouncing a rock),
+         RockitsPremium2 (wave 6), Rockits3 (Lite's title) and Rockits4 (Lite's game over); the header's
+         dials are the raw captures, <App>Capture.png, the same way. make graphics does not write the
+         copies: convert them again after it.
+         The clip, RockitsAuto.mp4 with its poster RockitsAuto.webp: Premium with every assist on, playing
+         by itself, recorded from the browser simulator's frames (design/simulator/rockits.html, seeded,
+         on a fake clock, one frame every 50 ms, masked to the round screen) by the promo video's
+         recorder, outside the repository; 416 x 416, 20 fps, 30 s, H.264 CRF 26, yuv420p, faststart,
+         silent; the poster is a frame of it as lossless WebP. Nothing regenerates it: it shows the game
+         as it was when made (0.1.1).
          preview.jpg, the link preview (game.html's too): three raw 416 x 416 captures as dials on
          1200 x 630, background #0b0e13, dials 379 px across at x 212.5, 600.5 and 988.5, a 2.5 px
          #474e57 edge and an #262a30 bezel round a black screen 352 px across, each capture 338 px
          inside it; JPEG quality 90. Left to right: RockitsCapture.png, Lite's title screen (make
          graphics' title scene, seed 5, captured raw with garmin-graphics-generator shots, since make
-         graphics keeps only the first scene raw) and RockitsPremiumCapture.png. -->
-    <p class="muted">The store's pictures, captured from the game itself in the Connect IQ simulator, on an epix Pro (Gen 2) 47 mm unless noted, each a scene set up in the game's code and held still.</p>
+         graphics keeps only the first scene raw) and RockitsPremiumCapture.png. Outside the
+         repository, the owner's .dev/link-preview/preview.py draws it (Pillow), taking the three
+         captures as arguments. -->
+    <p class="muted">Premium's Auto mode playing by itself, recorded from the browser simulator, and the store's pictures, captured from the game itself in the Connect IQ simulator on an epix Pro (Gen 2) 47 mm, each a scene set up in the game's code and held still.</p>
     <div class="gallery">
-      <h3>Lite</h3>
+      <figure class="clip">
+        <div class="dial"><video data-in-view aria-label="Premium's Auto mode playing by itself" src="images/RockitsAuto.mp4" poster="images/RockitsAuto.webp" width="416" height="416" muted loop playsinline controls preload="metadata" aria-describedby="clip-desc"></video></div>
+        <p id="clip-desc" class="visually-hidden">Thirty seconds of Rockits Premium with all four assists on and no hand on the buttons: it shoots wave 5's last rock, WAVE 6 comes in with six large rocks, and the rocket turns and fires at them as they split, raises its shield twice to bounce rocks off, and kicks itself out of the way with its orange flame.</p>
+        <figcaption>Premium's Auto mode playing by itself</figcaption>
+      </figure>
       <div class="shots">
-        <figure class="shot"><img src="images/Rockits1.webp" width="200" height="275" alt="Rockits Lite in play on an epix Pro: the score 1240 at the top, the rocket with its red flame lit firing towards three rocks, and two spare rockets at the bottom"><figcaption>In play</figcaption></figure>
-        <figure class="shot"><img src="images/Rockits2.webp" width="200" height="275" alt="Rockits Lite as wave 4 starts: the score 2860, WAVE 4 under the rocket, and four large rocks come in from the rim, two of them passing through each other"><figcaption>Wave 4 coming in</figcaption></figure>
+        <figure class="shot"><img src="images/RockitsPremium1.webp" width="200" height="275" alt="Rockits Premium in play on an epix Pro: the score 1580, the rocket inside a cyan shield ring, a rock meeting the ring and bouncing off"><figcaption>The shield, Premium</figcaption></figure>
+        <figure class="shot"><img src="images/RockitsPremium2.webp" width="200" height="275" alt="Rockits Premium as wave 6 starts: the score 5940, WAVE 6 under the rocket, its orange flame lit by Auto-thrust, and six large rocks around it"><figcaption>Wave 6, Auto-thrust kicking, Premium</figcaption></figure>
         <figure class="shot"><img src="images/Rockits3.webp" width="200" height="275" alt="Rockits Lite's title screen: LITE above ROCKITS, START to play, Hold UP for menu, with dim rocks drifting at the rim"><figcaption>The title screen</figcaption></figure>
         <figure class="shot"><img src="images/Rockits4.webp" width="200" height="275" alt="Rockits Lite's game over: the score 1240 at the top, Best 2310, GAME OVER, START to play again and BACK to exit"><figcaption>Game over, with the best score</figcaption></figure>
       </div>
-      <h3>Premium</h3>
-      <div class="shots">
-        <figure class="shot"><img src="images/RockitsPremium1.webp" width="200" height="275" alt="Rockits Premium in play on an epix Pro: the score 1580, the rocket inside a cyan shield ring firing at three rocks"><figcaption>The shield up</figcaption></figure>
-        <figure class="shot"><img src="images/RockitsPremium2.webp" width="200" height="275" alt="Rockits Premium as wave 6 starts: the score 5940, WAVE 6 under the rocket, its orange flame lit by Auto-thrust, and six large rocks around it"><figcaption>Wave 6, Auto-thrust kicking</figcaption></figure>
-        <figure class="shot"><img src="images/RockitsPremium3.webp" width="200" height="275" alt="Rockits Premium's title screen: PREMIUM above ROCKITS, START to play, Hold UP for menu, with dim rocks at the rim"><figcaption>The title screen</figcaption></figure>
-        <figure class="shot"><img src="images/RockitsPremium4.webp" width="200" height="275" alt="Rockits Premium's game over: the score 1580 at the top, Best 6420, GAME OVER, START to play again and BACK to exit"><figcaption>Game over, with the best score</figcaption></figure>
-      </div>
-      <h3>On a MIP screen</h3>
-      <div class="shots">
-        <figure class="shot"><img src="images/RockitsMip.webp" width="400" height="558" alt="Rockits Lite in play on a fēnix 7X, a 64-colour MIP screen: the score 1240, the rocket in cyan with its red flame, a yellow shot and white rocks"><figcaption>On a fēnix 7X, a 64-colour MIP screen</figcaption></figure>
-      </div>
     </div>
+    <!-- Both clips, the wrist's and Auto mode's (video[data-in-view]), play while in view, and never on
+         their own when the reader asks for reduced motion; a clip the reader paused stays paused. -->
+    <script>
+      (function () {
+        if (!window.matchMedia || !('IntersectionObserver' in window)) return;
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+        Array.prototype.forEach.call(document.querySelectorAll('video[data-in-view]'), function (v) {
+          var ours = false, held = false;
+          v.addEventListener('pause', function () { if (!ours) held = true; ours = false; });
+          v.addEventListener('play', function () { held = false; });
+          new IntersectionObserver(function (es) {
+            es.forEach(function (e) {
+              if (e.isIntersecting) { if (!held && !still.matches) v.play().catch(function () {}); }
+              else if (!v.paused) { ours = true; v.pause(); }
+            });
+          }, { threshold: 0.4 }).observe(v);
+          if (still.addEventListener) still.addEventListener('change', function () { if (still.matches && !v.paused) { ours = true; v.pause(); } });
+        });
+      })();
+    </script>
   </section>
 
   <section id="data" aria-labelledby="data-h">

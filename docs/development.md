@@ -52,13 +52,22 @@ The hero's placement is random: look at the draft, run again if it is poor, and 
 
 The product page shows copies of these in `docs/images/`, as WebP, since Pages serves no LFS file;
 `make graphics` does not write them, so convert the changed ones again after it, as the gallery's
-comment in `docs/index.html` says (it also says how `preview.jpg`, the link preview, is made).
+comment in `docs/index.html` says. The page's link preview, `docs/images/preview.jpg`, is three raw
+captures drawn as watch dials (Lite's, Lite's title screen and Premium's); that comment gives its
+recipe, and a script outside the repository draws it. Draw it again when a capture it shows changes.
 
 The product page's *On the wrist* video, `docs/images/RockitsWrist.mp4` with its poster
 `RockitsWrist.webp`, is made outside the repository: a video model draws a wrist with a black watch
 screen, and the browser simulator's frames are composited onto it, following the watch through the
 clip (OpenCV's ECC alignment on the bezel ring, every frame against one reference frame). It ships
 silent, H.264 at CRF 26; nothing regenerates it, so it shows the game as it was when made (0.1.0).
+
+The gallery's clip, `docs/images/RockitsAuto.mp4` with its poster `RockitsAuto.webp`, is Premium's
+Auto mode playing by itself for 30 s, recorded from the browser simulator's frames, outside the
+repository too: the simulator is served with a seeded `Math.random` and a fake clock, a scripted
+player gets to wave 5 on the buttons and switches every assist on, and one frame is captured every
+50 ms, masked to the round screen. It ships 416 × 416, 20 fps, silent, H.264 at CRF 26; it shows the
+game as it was when made (0.1.1).
 
 ## Releases
 
