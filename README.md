@@ -3,8 +3,7 @@
 [![build](https://github.com/wkusnierczyk/garmin-rockits/actions/workflows/build.yml/badge.svg)](https://github.com/wkusnierczyk/garmin-rockits/actions/workflows/build.yml)
 
 A rock-shooting arcade game for round Garmin watches: a rocket among rocks. A Connect IQ device app
-with simple vector graphics, played with the buttons, and in Premium also by touch or by tilting
-the watch.
+with simple graphics, played with the buttons, and in Premium also by touch or by tilting the watch.
 
 See the features on [the game's site](https://wkusnierczyk.github.io/garmin-rockits/), or try the
 game in the [online simulator](https://wkusnierczyk.github.io/garmin-rockits/simulator.html). It is
