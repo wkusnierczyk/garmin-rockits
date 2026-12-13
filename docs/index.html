@@ -7,7 +7,7 @@
 <link rel="icon" href="data:,">
 <meta name="description" content="Rockits, an arcade game for round Garmin watches: your rocket in the middle of the screen, rocks drifting in from the rim and splitting when you hit them, and everything that leaves the screen coming back on the opposite side. Lite is free; Premium adds a shield, rock physics, tilt and touch steering and more.">
 <!-- The link preview (WhatsApp, Instagram, Slack, X): three captures of the game as dials, 1200 x 630,
-     as a JPEG, since *.png is in Git LFS, which Pages does not serve. -->
+     as a JPEG, since *.png is in Git LFS, which Pages does not serve. How it is made: the gallery's comment. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rockits">
 <meta property="og:title" content="Rockits: a rocket among rocks, on your watch">
@@ -282,8 +282,13 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
          epix2pro47mm. Here they are copies as lossless WebP (cwebp -lossless -z 9), since *.png is in
          Git LFS, which Pages does not serve. make graphics does not write them: convert them again
          after it. RockitsMip.webp is the same first scene on a fenix7x, from make preview DEVICE=fenix7x
-         (.dev/scratchpad/preview/frame-01-lite-in-play.png), converted the same way. preview.jpg, the
-         link preview, is older: three captures as dials on 1200 x 630, from before the thicker flame. -->
+         (.dev/scratchpad/preview/frame-01-lite-in-play.png), converted the same way.
+         preview.jpg, the link preview (game.html's too): three raw 416 x 416 captures as dials on
+         1200 x 630, background #0b0e13, dials 379 px across at x 212.5, 600.5 and 988.5, a 2.5 px
+         #474e57 edge and an #262a30 bezel round a black screen 352 px across, each capture 338 px
+         inside it; JPEG quality 90. Left to right: RockitsCapture.png, Lite's title screen (make
+         graphics' title scene, seed 5, captured raw with garmin-graphics-generator shots, since make
+         graphics keeps only the first scene raw) and RockitsPremiumCapture.png. -->
     <p class="muted">The store's pictures, captured from the game itself in the Connect IQ simulator, on an epix Pro (Gen 2) 47 mm unless noted, each a scene set up in the game's code and held still.</p>
     <div class="gallery">
       <h3>Lite</h3>
