@@ -5,68 +5,35 @@ every release carries both editions' bundles, so an edition that did not change 
 version reaches its players when its bundle is uploaded to the Connect IQ store. Release headings
 read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
-## Unreleased
+## 0.1.0 -- 2026-12-13
 
-- The name: Rockits.
-- The game: a ship that turns in steps, fires and moves by kicks; rocks that drift in from the rim,
-  split when shot and come back on the far side; waves that grow and get faster; three lives, a score
-  and a best score.
-- Premium: a shield and three other assists, rocks that bounce or split off each other, tilt
-  steering, shaking the watch to restart a wave, and a setting for each, on the watch and on the
-  phone.
-- Lite shows Premium's settings in its menu, locked.
-- The touch screen is off during a game, except with tilt steering; the shield goes up by itself.
-- Layout A, Lite's and Premium's default: UP and START turn, DOWN fires, BACK kicks. Premium also
-  has layouts B, C and D (UP and DOWN turn, START fires, BACK kicks), and each of the four is a
-  preset whose buttons the player can change and reset, on the phone and on the watch.
-- Premium: two control modes, each with settings of its own. Buttons: the layouts, whose buttons
-  each turn left, turn right, thrust or fire. Tilt and tap: steering by tilt, fire by a tap, a button
-  that levels tilt steering, taking the way the watch is held as level, and a button that fires; the
-  other two buttons do nothing.
-- Premium: *Nose up*, what tipping the watch towards you does in tilt and tap mode: brake, the
-  default, or fire, as a held fire button does.
-- Premium: a third control mode, *Touch*. A drag turns the ship as the finger moves sideways, half a
-  turn for the screen's width; a swipe up kicks and a swipe down brakes; a tap fires; the buttons keep
-  their layout. Not offered on a watch without a touch screen.
-- *Reset best score* on the watch's Settings menu, in Lite and Premium, after a confirmation.
-- A long UP opens the menu on the title and game-over screens too, with *Settings*, *About* and
-  *Quit*, so neither needs a game; a reset of the best score there makes it 0.
-- *About* is in the menu a long UP opens on every screen, in a game too, and no longer in
-  Settings, since it is no setting.
-- Every round watch with five buttons and Connect IQ 5.2 or newer: 51 products, 32 AMOLED and 19
+The first release, in two editions: Rockits (Lite, free) and Rockits Premium (paid).
+
+- The game: a ship that sits in the middle of the round screen, turns in steps, fires and moves by
+  kicks; rocks that drift in from the rim, split when shot and come back on the far side; waves from
+  one large rock to eight, faster until the fifth; three ships, a score and a best score kept on the
+  watch, with *Reset best score* in Settings.
+- Waves stop growing where the watch cannot keep up: the game times its own frames, and a wave
+  slowed by more than 2 % holds the next one to its size, by more than 5 % to one rock fewer.
+- A long UP opens the menu on every screen: Resume, Restart, Settings, About and Quit in a game;
+  Settings, About and Quit on the title and game-over screens.
+- Lite plays on the buttons in layout A (UP and START turn, DOWN fires, BACK kicks) and shows
+  Premium's settings in its menu, locked.
+- Premium: three control modes. Buttons, with layouts A to D, each a preset whose buttons you can
+  set to turn left, turn right, thrust or fire, picked from a list on the watch, and reset. Tilt and
+  tap: steer by tilting, thrust by tipping the watch away from you, brake or fire by tipping it
+  towards you, fire by a tap, with a level button and a fire button. Touch, on a watch with a touch
+  screen: drag sideways to turn, swipe up to kick and down to brake, tap to fire; the buttons keep
+  their layout.
+- Premium: *Auto mode* with four assists, Auto-shield (on as it comes), auto-shoot, auto-rotate and
+  auto-thrust; the shield's duration, recharge and bounce.
+- Premium: rocks that pass through each other, bounce or break each other up; single or continuous
+  fire; shaking the watch to lay a wave out again; headings, shot range, drag, later waves' rocks
+  and more, each a setting on the watch and in the Connect IQ app.
+- 51 products, every round watch with five buttons and Connect IQ 5.2 or newer: 32 AMOLED and 19
   with a 64-colour MIP screen (`docs/devices.md`).
-- A development build with both editions, a switch between them, and instruments.
-- A product page, the game's site: https://wkusnierczyk.github.io/garmin-rockits/.
-- Performance on the owner's epix Pro (Gen 2), measured and published: about 17.5 frames a second
-  in play, memory and battery (`docs/performance.md`, and a note on the product page).
-- Premium: *Auto mode*; the assists act only while it is on, and keep their own settings while it
-  is off.
-- The watch's Settings menu hides the rows that cannot act and brings them back in their place: the
-  assists with *Auto mode* off, the shield's recharge and bounce with no shield (recharge with a
-  permanent one too), *Thrust* and *Kick fires* in tilt and tap mode. *Shot range* reads
-  `0.5 × radius` to `2 × radius`.
-- Premium: *Fire*, single or continuous. *Single*, the default, is a shot a press and a hold keeps
-  firing; *Continuous*: a press on the fire button switches continuous fire on and the next press off,
-  so that firing needs no hold (on some watches a long START opens the watch's own controls). Lite
-  fires single.
-- Premium: a layout always has each action on exactly one button, so none is without fire. On the
-  watch, giving a button an action swaps it with the button that had it; set on the phone, the
-  button changed keeps its action and the other takes the one left free.
-- Premium: tilt and tap mode's level and fire buttons swap, as a layout's buttons do. Each offers all
-  four buttons on the watch, and giving one the other's button swaps them; set to the same button on
-  the phone, the one changed keeps it and the other takes the button it had.
-- Premium: on the watch a button's action, and the level or fire button's button, is picked from a
-  list rather than stepped through, each choice showing where it is now (*Now on DOWN*, *Fire
-  button*, *Nothing*). A choice swaps once, with the button that had it, so no other button moves;
-  BACK leaves with nothing changed. Every other setting still steps on a press.
-- Premium: the shield is *Auto-shield*, the fourth assist under *Auto mode*, after auto-shoot,
-  auto-rotate and auto-thrust, with *Shield recharge* and *Shield bounce* under it: *Auto mode* off
-  means no shield. *Auto mode* is on as it comes, with *Auto-shield* at 2 s and the other three
-  assists off, so that Premium plays as before. Lite shows *Auto mode* on and the four assists off,
-  locked.
-- Waves start at one large rock and add one a wave, up to eight. The game times its own frames: when
-  the clamp on a frame's step cost a wave more than 2 % of its time, the next wave gets no more rocks
-  than it, and over 5 % one fewer, so a watch that cannot keep up stops adding rocks where it still
-  keeps the game at real time. Every edition; the development build's *Instruments* show the cap.
-- The flame is a thick line along the ship's axis behind its flat back, flickering in length, so
-  that it is seen on a small screen; under tilt steering its length follows the thrust.
+- The game's site (https://wkusnierczyk.github.io/garmin-rockits/), with a simulator to play in the
+  browser, a video of the game on the wrist and a page on how the game works for players; the
+  controls, the settings and the performance, measured on an epix Pro (Gen 2) 47 mm, in `docs/`.
+- A development build with both editions, a switch between them, and instruments, built from the
+  repository and sideloaded; not among this release's bundles.
