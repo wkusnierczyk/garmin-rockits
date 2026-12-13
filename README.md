@@ -2,8 +2,9 @@
 
 A rock-shooting arcade game for round Garmin watches.
 
-A Connect IQ device app: vector lines on black, 20 frames a second, played on the watch's five
-buttons.
+A Connect IQ device app: vector lines on black, played on the watch's five buttons. It asks for 20
+frames a second, and runs at about 17.5 in play on an epix Pro (Gen 2), as
+[measured](docs/performance.md).
 
 See it on [the game's site](https://wkusnierczyk.github.io/garmin-rockits/). It is coming to the
 Connect IQ store in two editions, the free Lite and the paid Premium (see [Editions](#editions)); the
@@ -98,6 +99,7 @@ to stop), and a setting for each of these and more. Both are built from this rep
 - [`docs/development.md`](docs/development.md): building, testing, the checks and the instruments
 - [`docs/how-it-works.md`](docs/how-it-works.md): how the game works inside, with the code's most interesting parts
 - [`docs/devices.md`](docs/devices.md): the watches it runs on
+- [`docs/performance.md`](docs/performance.md): how fast it runs on a watch, and its memory and battery, measured
 - [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Licence

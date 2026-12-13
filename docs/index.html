@@ -135,7 +135,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
       <h1>Rockits</h1>
       <div class="rule" aria-hidden="true"></div>
       <p class="lede">A rocket among rocks, on the round screen of your watch. Your ship sits in the middle; rocks drift in from the rim and split when you hit them. Whatever leaves the screen comes back on the opposite side, your bullets included.</p>
-      <p class="muted">White lines on black, 20 frames a second, played on the watch's buttons.</p>
+      <p class="muted">White lines on black, played on the watch's buttons.</p>
       <div class="links">
         <!-- STORE: when Lite is published, replace this span with
              <a class="primary" href="https://apps.garmin.com/apps/LITE-APP-ID">Rockits<small>Lite · free · Connect IQ store</small></a> -->
@@ -145,7 +145,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <span class="soon">Rockits Premium<small>paid · Connect IQ store, coming soon</small></span>
         <a href="https://github.com/wkusnierczyk/garmin-rockits">Source<small>on GitHub</small></a>
       </div>
-      <nav aria-label="On this page"><a href="#plays">How it plays</a><a href="#controls">Controls</a><a href="#editions">Editions</a><a href="#gallery">Gallery</a><a href="#data">Your data</a><a href="#watches">Watches</a><a href="#more">More</a></nav>
+      <nav aria-label="On this page"><a href="#plays">How it plays</a><a href="#controls">Controls</a><a href="#editions">Editions</a><a href="#gallery">Gallery</a><a href="#data">Your data</a><a href="#watches">Watches</a><a href="#performance">Performance</a><a href="#more">More</a></nav>
     </div>
     <div class="screens">
       <figure>
@@ -277,11 +277,22 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <p>Rockits runs on 51 round Garmin watches with five buttons, Connect IQ 5.2 or newer: 32 with an AMOLED screen and 19 with a 64-colour MIP screen, among them the fēnix 7, 8 and 9, the epix (Gen 2), the Forerunner 255, 265, 955, 965 and 970, and the MARQ (Gen 2 and 3). The full list, and why other watches are left out, is in <a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/devices.md">Devices</a>.</p>
   </section>
 
-  <!-- PERFORMANCE: the note the family asks for (wkusnierczyk/garmin-rockits#11), once the game is
-       measured on the watch: the time per frame, the frames a second held, the battery over a game. -->
+  <!-- Performance: the family's note (wkusnierczyk/garmin-rockits#11), from docs/performance.md, which
+       has the method and every figure. Keep the two in step when the watch is measured again (#86). -->
   <section id="performance" aria-labelledby="performance-h">
     <h2 id="performance-h">Performance</h2>
-    <p>Measurements of the game on the watch will be published here.</p>
+    <p>Measured on an epix Pro (Gen 2) 47 mm, the only watch measured so far. The game asks for a frame every 50 ms, 20 a second, and keeps its speed at any rate down to 10 a second: a slower frame only moves things less smoothly.</p>
+    <div class="table-wrap buttons">
+      <table>
+        <tbody>
+          <tr><th scope="row">In play</th><td>about 17.5 frames a second; 19 frames in 20 come at 11.6 a second or faster</td></tr>
+          <tr><th scope="row">32 rocks at once</th><td>about 3.5 frames a second, in a test scene of the development build; a real game holds fewer, since the waves stop growing where the watch slows</td></tr>
+          <tr><th scope="row">Memory</th><td>95 of the 763 KB the watch gives the game</td></tr>
+          <tr><th scope="row">Battery</th><td>roughly 6 % an hour of play, from a short first run</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>How it was measured, what the figures mean, and what is still unknown: <a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/performance.md">Performance</a>. Frames with many rocks are to get cheaper after the first release.</p>
   </section>
 
   <section id="more" aria-labelledby="more-h">
@@ -289,6 +300,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <ul class="more">
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/design/DESIGN.md">The design</a><span>Every rule and constant of the game, and how it is built.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/devices.md">Devices</a><span>The watches it runs on, and the ones it could.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/performance.md">Performance</a><span>How fast it runs on a watch, its memory and battery, measured.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/development.md">Development</a><span>Building, testing, the checks and the instruments.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/CHANGELOG.md">Changelog</a><span>What changes between releases.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/issues">Issues</a><span>Bug reports, feature requests and any other comments.</span></li>
