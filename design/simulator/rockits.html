@@ -258,27 +258,20 @@ const CHOICES = [['ROT_L', 'Turn ↺'], ['ROT_R', 'Turn ↻'], ['KICK', 'Thrust'
 // cannot tell which of the two the phone changed (#37, #69).
 const LEVEL_FALLBACK = ['START', 'DOWN', 'UP', 'BACK'];
 function presetKey(layout, btn) { return layout.toLowerCase() + PRESET_BUTTONS[btn]; }
-const DEFAULTS = { steer: 'buttons', layout: 'A', tiltLevel: 'START', tiltFire: 'DOWN', noseUp: 'brake', thrust: 'kick', kickTiming: 'release', fwUp: 'raw', drag: 'arcade', headings: '32', display: 'amoled', jitter: 'off', hitboxes: 'off', asteroids: 'on', shield: '2', recharge: '4', bounce: 'mass',
-  fireMode: 'single', range: '1.5', selfShoot: 'off', autoMode: 'on', autoShoot: 'off', autoRotate: 'off', autoThrust: 'off', difficulty: 'speed', shake: 'on', astHits: 'bounce' };
+const DEFAULTS = { steer: 'buttons', layout: 'A', tiltLevel: 'START', tiltFire: 'DOWN', noseUp: 'brake', thrust: 'kick', kickTiming: 'release', fwUp: 'raw', drag: 'arcade', headings: '32', display: 'amoled', jitter: 'off', hitboxes: 'off', rocks: 'on', shield: '2', recharge: '4', bounce: 'mass',
+  fireMode: 'single', range: '1.5', selfShoot: 'off', autoMode: 'on', autoShoot: 'off', autoRotate: 'off', autoThrust: 'off', difficulty: 'speed', shake: 'on', rockHits: 'bounce' };
 for (const [L, p] of Object.entries(PRESETS)) {
   for (const b of Object.keys(p)) DEFAULTS[presetKey(L, b)] = p[b];
   DEFAULTS[L.toLowerCase() + 'Reset'] = 'keep';
 }
 const S = Object.assign({}, DEFAULTS);
-// Stored by name: Fire (#60) is a new key, absent from what v3 stored, and so takes its default.
-// v4: Auto mode on by default, with the shield under it (#70); v3: two control modes, four choices a button (#37); v2: presets (#28)
-const STORE_KEY = 'rockits-settings-v4', STORE_KEY_V3 = 'rockits-settings-v3';
+// Stored by name: a key added later is absent from what was stored, and so takes its default.
+// v5: two settings' keys renamed, and nothing an earlier version stored is read, so no stale key
+// lingers (#102); v4: Auto mode on by default, with the shield under it (#70); v3: two control
+// modes, four choices a button (#37); v2: presets (#28)
+const STORE_KEY = 'rockits-settings-v5';
 try {
-  let saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-  // Once, from v3: it stored every setting, defaults included, so Auto mode reads off there without
-  // the player choosing it, and off now means no shield. It comes over on, and where it was off, as
-  // before #70, the other three assists come over off, so that the game plays as it did; saved as v4.
-  const old = saved ? null : JSON.parse(localStorage.getItem(STORE_KEY_V3) || 'null');
-  if (old) {
-    if (old.autoMode !== 'on') Object.assign(old, { autoShoot: 'off', autoRotate: 'off', autoThrust: 'off' });
-    saved = Object.assign(old, { autoMode: 'on' });
-    localStorage.setItem(STORE_KEY, JSON.stringify(saved));
-  }
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
   if (saved) Object.assign(S, saved);
 } catch (e) {}
 // A value no choice has reads as the default, as on the watch; level and fire never on one button.
@@ -318,7 +311,7 @@ const LITE = {
   steer: 'buttons', layout: 'A', tiltLevel: 'START', tiltFire: 'DOWN', noseUp: 'brake', thrust: 'kick', kickTiming: 'release', headings: '32', shake: 'off',
   fireMode: 'single', range: '1.5', selfShoot: 'off', autoMode: 'on', autoShoot: 'off', autoRotate: 'off', autoThrust: 'off',
   shield: 'off', recharge: '4', bounce: 'mass',
-  asteroids: 'on', astHits: 'pass', difficulty: 'speed', drag: 'arcade',
+  rocks: 'on', rockHits: 'pass', difficulty: 'speed', drag: 'arcade',
 };
 for (const b of Object.keys(PRESETS.A)) LITE[presetKey('A', b)] = PRESETS.A[b];
 const TIER_KEY = 'rockits-tier-v1';
@@ -367,8 +360,8 @@ const SCHEMA = [
   { key: 'bounce', label: 'Shield bounce', opts: [['rigid', 'Rigid ship'], ['mass', 'By mass']], hide: 'shield' },
 
   { group: 'World' },
-  { key: 'asteroids', label: 'Rocks', opts: [['on', 'On'], ['off', 'Off, empty space']] },
-  { key: 'astHits', label: 'Rock against rock', opts: [['pass', 'Pass through'], ['bounce', 'Bounce'], ['split', 'Split, small bounce']], needs: 'ast' },
+  { key: 'rocks', label: 'Rocks', opts: [['on', 'On'], ['off', 'Off, empty space']] },
+  { key: 'rockHits', label: 'Rock against rock', opts: [['pass', 'Pass through'], ['bounce', 'Bounce'], ['split', 'Split, small bounce']], needs: 'rocks' },
   { key: 'difficulty', label: 'Later waves', opts: [['count', 'More rocks'], ['speed', 'More and faster']] },
   { key: 'drag', label: 'Drag', opts: [['none', 'Newtonian'], ['light', 'Light, τ 4 s'], ['arcade', 'Arcade, τ 1.5 s']], needs: 'move' },
 
@@ -396,7 +389,7 @@ const SHIELD_R = 0.095, SHIELD_LOOKAHEAD = 0.2;
 const INV_MASS = [0, 1, 4], SHIP_INV_MASS = 1;
 // Own bullets start inside the hull and shield, so they arm only after travelling clear.
 const SELF_ARM = 0.12;
-// Wave speed ramp, capped so ship + fastest small asteroid still cannot tunnel in one clamped frame.
+// Wave speed ramp, capped so ship + fastest small rock still cannot tunnel in one clamped frame.
 const SPEED_STEP = 0.1;
 const SPEED_CAP = ((SHIP_R + SIZES[2].r) / DT_CLAMP - VMAX - 0.03) / SIZES[2].v[1];
 // The waves (8.3, 8.4): min(wave, cap) large rocks, the cap from the watch's own frames. When a wave
@@ -560,7 +553,7 @@ function refreshSettingsUI() {
   document.getElementById('tilt-up').textContent = 'pitch up · ' + (S.noseUp === 'fire' ? 'fire' : 'brake');
   for (const f of SCHEMA) {
     if (!f.key) continue;
-    const off = (tier === 'lite' && !f.sim) || (f.needs === 'buttons' && S.steer === 'tilt') || (f.needs === 'tilt' && S.steer !== 'tilt') || (f.needs === 'kick' && S.thrust !== 'kick') || (f.needs === 'move' && !moving()) || (f.needs === 'timed' && !timedShield()) || (f.needs === 'shield' && shieldOf() === 'off') || (f.needs === 'ast' && S.asteroids === 'off');
+    const off = (tier === 'lite' && !f.sim) || (f.needs === 'buttons' && S.steer === 'tilt') || (f.needs === 'tilt' && S.steer !== 'tilt') || (f.needs === 'kick' && S.thrust !== 'kick') || (f.needs === 'move' && !moving()) || (f.needs === 'timed' && !timedShield()) || (f.needs === 'shield' && shieldOf() === 'off') || (f.needs === 'rocks' && S.rocks === 'off');
     fieldEls[f.key].classList.toggle('off', off);
     // A row that cannot act is hidden, as on the watch, and comes back in its place (#56).
     fieldEls[f.key].hidden = (f.hide === 'auto' && S.autoMode !== 'on') || (f.hide === 'shield' && shieldOf() === 'off') || (f.hide === 'timed' && !timedShield()) || (f.hide === 'tilt' && S.steer === 'tilt');
@@ -599,8 +592,8 @@ function setSetting(key, val) {
   if (key === 'display') resizeCanvas();
   if (!moving()) { G.vx = 0; G.vy = 0; G.sx = 0; G.sy = 0; }
   if (key === 'shield' || key === 'recharge' || key === 'autoMode') G.shield = { st: 'ready', t: 0, max: 0 };
-  if (key === 'asteroids') {
-    if (val === 'off') G.ast = [];
+  if (key === 'rocks') {
+    if (val === 'off') G.rocks = [];
     else if (G.state === 'title') titleDemo();
     G.waveT = 0.5;
     paceStart(0); // the wave cut short decides nothing (8.4)
@@ -759,7 +752,7 @@ const D = { phase: 'none', fromX: 0, fromY: 0, lastX: 0, acc: 0, inPlay: false }
 const G = {
   state: 'title', prevState: 'play', score: 0, lives: 3, wave: 0,
   h: 0, sx: 0, sy: 0, vx: 0, vy: 0,
-  ast: [], bul: [], par: [],
+  rocks: [], bul: [], par: [],
   t: 0, lastShot: -9, flameT: 0, invT: 0, deadT: 0, waveT: 0.5, waveMsgT: 0,
   held: { ROT_L: false, ROT_R: false, FIRE: false }, fireOn: false,
   holdT: 0, rotAcc: 0, lastTurn: 0, tiltAcc: 0, thrust: 0,
@@ -793,7 +786,7 @@ function syncHeld() {
 }
 function rnd(a, b) { return a + Math.random() * (b - a); }
 
-function makeAsteroid(size, x, y, vx, vy) {
+function makeRock(size, x, y, vx, vy) {
   const n = 11, shape = [];
   for (let i = 0; i < n; i++) shape.push(rnd(0.72, 1.05));
   return { size, r: SIZES[size].r, x, y, vx, vy, rot: rnd(0, 6.283), spin: rnd(-1, 1), shape };
@@ -805,7 +798,7 @@ function spawnFromRim() {
   const ta = rnd(0, 2 * Math.PI), tr = rnd(0.1, 0.6);
   let dx = Math.sin(ta) * tr - x, dy = -Math.cos(ta) * tr - y;
   const L = Math.hypot(dx, dy), v = rnd(s.v[0], s.v[1]) * G.speedMul;
-  return makeAsteroid(0, x, y, dx / L * v, dy / L * v);
+  return makeRock(0, x, y, dx / L * v, dy / L * v);
 }
 // ---------- the waves' cap (8.4) ----------
 function paceNextCap(cap, rocks, lost) {
@@ -842,7 +835,7 @@ function paceEnd() {
 }
 // A frame's interval in ms: it counts while a wave's rocks are on the field, the explosion included.
 function timed(ms) {
-  if ((G.state === 'play' || G.state === 'dying') && G.ast.length > 0 && ms >= 0) {
+  if ((G.state === 'play' || G.state === 'dying') && G.rocks.length > 0 && ms >= 0) {
     G.pace.counts[Math.min(Math.ceil(ms / PACE_STEP), PACE_BUCKETS - 1)]++;
     G.pace.frames++;
   }
@@ -854,7 +847,7 @@ function startWave() {
   G.speedMul = S.difficulty === 'speed' ? Math.min(1 + SPEED_STEP * (G.wave - 1), SPEED_CAP) : 1;
   const n = Math.min(G.wave, G.pace.cap);
   paceStart(n);
-  for (let i = 0; i < n; i++) G.ast.push(spawnFromRim());
+  for (let i = 0; i < n; i++) G.rocks.push(spawnFromRim());
   G.waveMsgT = 1.4;
 }
 function resetShip() { G.sx = 0; G.sy = 0; G.vx = 0; G.vy = 0; G.flameT = 0; G.tiltAcc = 0; G.thrust = 0; G.shield = { st: 'ready', t: 0, max: 0 }; }
@@ -881,7 +874,7 @@ function contactTime(px, py, vx, vy, R) {
   return (-b - Math.sqrt(disc)) / v2;
 }
 function imminent() {
-  for (const a of G.ast) {
+  for (const a of G.rocks) {
     if (a.dead) continue; // shot this frame, still in the list until the frame ends
     const t = contactTime(a.x - G.sx, a.y - G.sy, a.vx - G.vx, a.vy - G.vy, SHIELD_R + a.r * 0.9);
     if (t !== null && t < SHIELD_LOOKAHEAD) return true;
@@ -897,14 +890,14 @@ function imminent() {
 // ---------- autopilot ----------
 function threat(horizon, margin) {
   let best = null, bt = horizon;
-  for (const a of G.ast) {
+  for (const a of G.rocks) {
     if (a.dead) continue;
     const t = contactTime(a.x - G.sx, a.y - G.sy, a.vx - G.vx, a.vy - G.vy, SHIP_R + a.r * 0.9 + margin);
     if (t !== null && t < bt) { bt = t; best = a; }
   }
   return best ? { a: best, t: bt } : null;
 }
-// Does a bullet at (bx,by) with velocity (bvx,bvy) pass through asteroid a within its lifetime?
+// Does a bullet at (bx,by) with velocity (bvx,bvy) pass through rock a within its lifetime?
 // Closest approach of the relative motion, compared with a slightly shrunk hit radius.
 function predictHit(bx, by, bvx, bvy, life, a) {
   const px = a.x - bx, py = a.y - by, vx = a.vx - bvx, vy = a.vy - bvy, v2 = vx * vx + vy * vy;
@@ -959,7 +952,7 @@ function autopilot(dt, turn) {
     const a0 = heading(), dx = Math.sin(a0), dy = -Math.cos(a0);
     const bx = G.sx + dx * SHIP_R * 1.2, by = G.sy + dy * SHIP_R * 1.2;
     const bvx = dx * BULLET_V + G.vx, bvy = dy * BULLET_V + G.vy, life = +S.range / BULLET_V;
-    for (const a of G.ast) {
+    for (const a of G.rocks) {
       if (a.dead || !predictHit(bx, by, bvx, bvy, life, a)) continue;
       if (G.bul.some(b => b.life > 0 && predictHit(b.x, b.y, b.vx, b.vy, b.life, a))) continue; // already covered
       if (tryFire(false)) { G.lastAutoShot = G.t; log('autopilot', '', 'auto-fire, ' + ['large', 'medium', 'small'][a.size] + ' in line'); }
@@ -981,15 +974,15 @@ function autopilot(dt, turn) {
   }
 }
 
-// ---------- asteroid vs asteroid ----------
-function capAsteroid(a) {
+// ---------- rock against rock ----------
+function capRock(a) {
   const vmax = SIZES[a.size].v[1] * G.speedMul, s = Math.hypot(a.vx, a.vy);
   if (s > vmax) { a.vx *= vmax / s; a.vy *= vmax / s; }
 }
-// Pairwise circle test at full radius. Mass ∝ r² (flat rocks), so a small asteroid is about 1/10 of a large one.
-function asteroidCollisions(born) {
-  if (S.astHits === 'pass') return;
-  const list = G.ast;
+// Pairwise circle test at full radius. Mass ∝ r² (flat rocks), so a small rock is about 1/10 of a large one.
+function rockCollisions(born) {
+  if (S.rockHits === 'pass') return;
+  const list = G.rocks;
   for (let i = 0; i < list.length; i++) {
     const a = list[i];
     if (a.dead || a.ghost > 0) continue;
@@ -1005,14 +998,14 @@ function asteroidCollisions(born) {
         const jj = -2 * vn / sum; // elastic impulse along the contact normal
         a.vx -= jj * ia * nx; a.vy -= jj * ia * ny;
         b.vx += jj * ib * nx; b.vy += jj * ib * ny;
-        capAsteroid(a); capAsteroid(b); // keeps the tunnelling budget; this is where energy is not conserved
+        capRock(a); capRock(b); // keeps the tunnelling budget; this is where energy is not conserved
       }
       const pen = rr - d; // separate in proportion to inverse mass
       a.x -= nx * pen * ia / sum; a.y -= ny * pen * ia / sum;
       b.x += nx * pen * ib / sum; b.y += ny * pen * ib / sum;
-      if (S.astHits === 'split' && vn < 0) {
+      if (S.rockHits === 'split' && vn < 0) {
         // the impulse is applied first, so the fragments fly off along the post-bounce direction
-        for (const o of [a, b]) if (o.size < 2) { o.dead = true; splitAsteroid(o, born); }
+        for (const o of [a, b]) if (o.size < 2) { o.dead = true; splitRock(o, born); }
         if (a.dead) break;
       }
     }
@@ -1020,10 +1013,10 @@ function asteroidCollisions(born) {
 }
 
 function restartWave() {
-  G.bul = []; G.par = []; G.ast = [];
+  G.bul = []; G.par = []; G.rocks = [];
   resetShip(); clearHeld();
   G.score = G.waveScore || 0;
-  if (S.asteroids === 'on' && G.wave > 0) { G.wave--; startWave(); }
+  if (S.rocks === 'on' && G.wave > 0) { G.wave--; startWave(); }
   G.invT = 1.5; G.waveT = 1.2;
 }
 
@@ -1087,12 +1080,12 @@ function updateShield(dt) {
   if (sh.st === 'ready' && imminent()) activateShield('auto');
 }
 function newGame() {
-  G.score = 0; G.lives = 3; G.wave = 0; G.ast = []; G.bul = []; G.par = []; G.speedMul = 1; paceReset();
+  G.score = 0; G.lives = 3; G.wave = 0; G.rocks = []; G.bul = []; G.par = []; G.speedMul = 1; paceReset();
   G.h = 0; resetShip(); G.invT = 1.5; G.waveT = 0.5; G.state = 'play'; clearHeld(); levelTilt();
 }
 function titleDemo() {
-  G.ast = []; G.bul = []; G.par = [];
-  if (S.asteroids === 'on') for (let i = 0; i < 4; i++) G.ast.push(spawnFromRim());
+  G.rocks = []; G.bul = []; G.par = [];
+  if (S.rocks === 'on') for (let i = 0; i < 4; i++) G.rocks.push(spawnFromRim());
 }
 
 function burst(x, y, n, speed, life) {
@@ -1101,14 +1094,14 @@ function burst(x, y, n, speed, life) {
     G.par.push({ x, y, vx: Math.sin(a) * v, vy: -Math.cos(a) * v, life: rnd(life * 0.5, life), max: life });
   }
 }
-function splitAsteroid(a, out) {
+function splitRock(a, out) {
   burst(a.x, a.y, 5 + a.size * 2, 0.35, 0.5);
   if (a.size >= 2) return;
   const ns = a.size + 1, S2 = SIZES[ns];
   const base = Math.atan2(a.vx, -a.vy);
   for (const sign of [-1, 1]) {
     const ang = base + sign * rnd(0.4, 1.0), v = rnd(S2.v[0], S2.v[1]) * G.speedMul;
-    const child = makeAsteroid(ns, a.x, a.y, Math.sin(ang) * v, -Math.cos(ang) * v);
+    const child = makeRock(ns, a.x, a.y, Math.sin(ang) * v, -Math.cos(ang) * v);
     child.ghost = 0.4; // siblings start overlapping; without a grace period they would collide with each other at once
     out.push(child);
   }
@@ -1208,7 +1201,7 @@ function backSwipe() {
   if (G.state === 'menu') return 'ignored, use buttons';
   if (G.state === 'closed') return null;
   if (kept) return phase === 'turn' ? 'kept in play: the drag turned, it does nothing' : 'kept in play, does nothing: not the BACK key';
-  G.state = 'closed'; G.ast = []; G.par = [];
+  G.state = 'closed'; G.rocks = []; G.par = [];
   return 'not consumed → app exits';
 }
 
@@ -1247,7 +1240,7 @@ function handleInput(type, key) {
       if (item === 'About') return 'About: the build, on the watch';
       if (item === 'Resume') { G.state = G.prevState; clearHeld(); return 'resume'; }
       if (item === 'Restart') { newGame(); return 'restart'; }
-      G.state = 'closed'; G.ast = []; G.bul = []; G.par = []; return 'quit, app exits';
+      G.state = 'closed'; G.rocks = []; G.bul = []; G.par = []; return 'quit, app exits';
     }
     return null;
   }
@@ -1257,7 +1250,7 @@ function handleInput(type, key) {
       newGame();
       return S.steer === 'tilt' ? 'start game, tilt neutral captured' : 'start game';
     }
-    if (type === 'onKey' && key === 'KEY_ESC') { G.state = 'closed'; G.ast = []; G.par = []; return 'not consumed → onBack → app exits'; }
+    if (type === 'onKey' && key === 'KEY_ESC') { G.state = 'closed'; G.rocks = []; G.par = []; return 'not consumed → onBack → app exits'; }
     if (type === 'onMenu') { G.prevState = st; G.state = 'menu'; G.menuIdx = 0; clearHeld(); return 'menu opened, no game started'; }
     return type === 'onKeyPressed' ? 'ignored on this screen' : null;
   }
@@ -1431,7 +1424,7 @@ function update(dt) {
   }
   G.flameT -= dt; G.invT -= dt; G.waveMsgT -= dt;
 
-  for (const a of G.ast) { a.x += a.vx * dt; a.y += a.vy * dt; a.rot += a.spin * dt; wrap(a, a.r); if (a.ghost > 0) a.ghost -= dt; }
+  for (const a of G.rocks) { a.x += a.vx * dt; a.y += a.vy * dt; a.rot += a.spin * dt; wrap(a, a.r); if (a.ghost > 0) a.ghost -= dt; }
 
   for (const b of G.bul) {
     b.px = b.x; b.py = b.y;
@@ -1439,11 +1432,11 @@ function update(dt) {
     b.wrapped = wrap(b, 0);
   }
 
-  // bullet vs asteroid: swept test, because a bullet moves further per frame than a small asteroid's radius
+  // bullet vs rock: swept test, because a bullet moves further per frame than a small rock's radius
   const born = [];
   for (const b of G.bul) {
     if (b.life <= 0) continue;
-    for (const a of G.ast) {
+    for (const a of G.rocks) {
       if (a.dead) continue;
       const rr = a.r + BULLET_R;
       const hit = b.wrapped
@@ -1452,7 +1445,7 @@ function update(dt) {
       if (hit) {
         a.dead = true; b.life = 0;
         if (st === 'play' || st === 'dying') G.score += SIZES[a.size].pts;
-        splitAsteroid(a, born);
+        splitRock(a, born);
         break;
       }
     }
@@ -1462,7 +1455,7 @@ function update(dt) {
   if (playing && G.shield.st === 'active') {
     // shielded: elastic collision along the contact normal.
     // Rigid: the ship has zero inverse mass. By mass: inverse masses from INV_MASS; a ship that cannot move is still rigid.
-    for (const a of G.ast) {
+    for (const a of G.rocks) {
       if (a.dead) continue;
       const dx = a.x - G.sx, dy = a.y - G.sy, rr = SHIELD_R + a.r * 0.9, d2 = dx * dx + dy * dy;
       if (d2 >= rr * rr || d2 === 0) continue;
@@ -1488,18 +1481,18 @@ function update(dt) {
       G.sx -= nx * pen * invS / sum; G.sy -= ny * pen * invS / sum;
     }
   } else if (playing && G.invT <= 0) {
-    for (const a of G.ast) {
+    for (const a of G.rocks) {
       if (a.dead) continue;
       const rr = SHIP_R + a.r * 0.9;
       if ((a.x - G.sx) ** 2 + (a.y - G.sy) ** 2 < rr * rr) {
-        a.dead = true; splitAsteroid(a, born);
+        a.dead = true; splitRock(a, born);
         killShip('ship hit');
         break;
       }
     }
   }
 
-  asteroidCollisions(born);
+  rockCollisions(born);
 
   if (G.state === 'play' && S.selfShoot === 'on') {
     for (const b of G.bul) {
@@ -1516,7 +1509,7 @@ function update(dt) {
     }
   }
 
-  G.ast = G.ast.filter(a => !a.dead).concat(born);
+  G.rocks = G.rocks.filter(a => !a.dead).concat(born);
   G.bul = G.bul.filter(b => b.life > 0);
   for (const p of G.par) { p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
   G.par = G.par.filter(p => p.life > 0);
@@ -1529,8 +1522,8 @@ function update(dt) {
     }
   }
 
-  if (G.state === 'play' && S.asteroids === 'on') {
-    if (G.ast.length === 0) { G.waveT -= dt; if (G.waveT <= 0) { paceEnd(); startWave(); G.waveT = 1.2; } }
+  if (G.state === 'play' && S.rocks === 'on') {
+    if (G.rocks.length === 0) { G.waveT -= dt; if (G.waveT <= 0) { paceEnd(); startWave(); G.waveT = 1.2; } }
     else G.waveT = 1.2;
   }
 }
@@ -1589,9 +1582,9 @@ function render() {
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (P.glow) { ctx.shadowColor = P.glow; ctx.shadowBlur = W / 110; }
 
-  // asteroids
+  // rocks
   ctx.strokeStyle = P.line; ctx.lineWidth = lw;
-  for (const a of G.ast) {
+  for (const a of G.rocks) {
     const n = a.shape.length;
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
@@ -1659,8 +1652,8 @@ function render() {
   if (S.hitboxes === 'on') {
     ctx.save(); ctx.lineWidth = 1;
     const ring = (x, y, r, color, dash) => { ctx.strokeStyle = color; ctx.setLineDash(dash); ctx.beginPath(); ctx.arc(X(x), Y(y), r * s, 0, 2 * Math.PI); ctx.stroke(); };
-    for (const a of G.ast) {
-      ring(a.x, a.y, a.r, '#ff5a5a', [3, 3]);        // bullet and asteroid-asteroid radius
+    for (const a of G.rocks) {
+      ring(a.x, a.y, a.r, '#ff5a5a', [3, 3]);        // bullet and rock against rock radius
       ring(a.x, a.y, a.r * 0.9, '#ffb347', [1, 3]);  // ship and shield contact radius
     }
     if (showShip) {
@@ -1740,7 +1733,7 @@ function schedule() {
   let ms = 50;
   if (S.jitter !== 'off') { ms += Math.random() * 25; if (Math.random() < 0.04) ms += 90; }
   // A watch that takes longer the more rocks there are, so that the waves' cap shows (8.4).
-  if (S.jitter === 'slow') ms += 2 * G.ast.length;
+  if (S.jitter === 'slow') ms += 2 * G.rocks.length;
   loopHandle = setTimeout(tick, ms);
 }
 
@@ -1755,7 +1748,7 @@ function telemetry() {
   $('st-v').textContent = moving() ? Math.hypot(G.vx, G.vy).toFixed(2) + ' R/s' : 'fixed ship';
   const tau = TAU[S.drag];
   $('st-glide').textContent = !kick ? '–' : tau ? (KICK * tau).toFixed(2) + ' R' : 'unbounded';
-  $('st-b').textContent = G.bul.length + ' / ' + MAX_BULLETS + ' · ' + G.ast.length;
+  $('st-b').textContent = G.bul.length + ' / ' + MAX_BULLETS + ' · ' + G.rocks.length;
   const sh = G.shield;
   $('st-sh').textContent = shieldOf() === 'off' ? 'off' : shieldOf() === 'perm' ? 'permanent'
     : sh.st === 'active' ? 'on · ' + sh.t.toFixed(1) + ' s'

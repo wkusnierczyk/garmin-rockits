@@ -47,8 +47,8 @@ module SettingRows {
         "shield",
         "recharge",
         "bounce",
-        "asteroids",
-        "astHits",
+        "rocks",
+        "rockHits",
         "difficulty",
         "drag"
     ] as Array<String>;
@@ -105,8 +105,8 @@ module SettingRows {
             case 36: return Rez.Strings.SettingShield;
             case 37: return Rez.Strings.SettingRecharge;
             case 38: return Rez.Strings.SettingBounce;
-            case 39: return Rez.Strings.SettingAsteroids;
-            case 40: return Rez.Strings.SettingAstHits;
+            case 39: return Rez.Strings.SettingRocks;
+            case 40: return Rez.Strings.SettingRockHits;
             case 41: return Rez.Strings.SettingDifficulty;
             case 42: return Rez.Strings.SettingDrag;
             default: return Rez.Strings.MenuSettings;
@@ -193,10 +193,10 @@ module SettingRows {
             case 37: return [Rez.Strings.Recharge2S, Rez.Strings.Recharge4S, Rez.Strings.Recharge8S] as Array<ResourceId>;
             // bounce
             case 38: return [Rez.Strings.BounceRigidShip, Rez.Strings.BounceByMass] as Array<ResourceId>;
-            // asteroids
+            // rocks
             case 39: return [Rez.Strings.ValueOn, Rez.Strings.ValueOff] as Array<ResourceId>;
-            // astHits
-            case 40: return [Rez.Strings.AstHitsPassThrough, Rez.Strings.AstHitsBounce, Rez.Strings.AstHitsSplit] as Array<ResourceId>;
+            // rockHits
+            case 40: return [Rez.Strings.RockHitsPassThrough, Rez.Strings.RockHitsBounce, Rez.Strings.RockHitsSplit] as Array<ResourceId>;
             // difficulty
             case 41: return [Rez.Strings.DifficultyMoreRocks, Rez.Strings.DifficultyMoreAndFaster] as Array<ResourceId>;
             // drag

@@ -44,10 +44,10 @@ SCENARIOS = {
     ]),
     'premium/source/tests/PremiumGolden.mc': ('PremiumGolden', [
         ('A shield by mass, rocks bouncing, light drag', 5, 350,
-         {'shield': '2', 'recharge': '2', 'astHits': 'bounce', 'drag': 'light'},
+         {'shield': '2', 'recharge': '2', 'rockHits': 'bounce', 'drag': 'light'},
          'cfg.shield = 2; cfg.recharge = 2; cfg.rockHits = Config.BOUNCE; cfg.tau = 4.0;', DRIFT),
         ('A permanent rigid shield, rocks splitting, no drag', 8, 500,
-         {'shield': 'perm', 'bounce': 'rigid', 'astHits': 'split', 'drag': 'none'},
+         {'shield': 'perm', 'bounce': 'rigid', 'rockHits': 'split', 'drag': 'none'},
          'cfg.shield = Config.PERMANENT; cfg.bounceByMass = false; cfg.rockHits = Config.SPLIT; cfg.tau = 0.0;', DRIFT),
         ('Every assist, 64 headings', 31, 400,
          {'autoMode': 'on', 'autoShoot': 'on', 'autoRotate': 'on', 'autoThrust': 'on', 'headings': '64', 'shield': '1'},
@@ -85,7 +85,7 @@ PROBE = '''
   burst = () => {};
   buzz = () => {};
   log = () => {};
-  makeAsteroid = (size, x, y, vx, vy) => {
+  makeRock = (size, x, y, vx, vy) => {
     draw();
     return { size, r: SIZES[size].r, x, y, vx, vy, rot: rnd(0, 6.283), spin: rnd(-1, 1), shape: [] };
   };
@@ -110,10 +110,10 @@ PROBE = '''
       }
       update(dts[f % dts.length]);
       if ((f + 1) % every === 0) {
-        rows.push([STATE[G.state], G.score, G.lives, G.wave, G.h, PHASE[G.shield.st], G.ast.length, G.bul.length,
+        rows.push([STATE[G.state], G.score, G.lives, G.wave, G.h, PHASE[G.shield.st], G.rocks.length, G.bul.length,
           G.sx, G.sy, G.vx, G.vy, G.shield.st === 'ready' || S.shield === 'perm' ? 0 : G.shield.t]);
       }
-      if ((f + 1) % (every * 4) === 0) rocks.push(G.ast.map(a => [a.size, a.x, a.y, a.vx, a.vy]));
+      if ((f + 1) % (every * 4) === 0) rocks.push(G.rocks.map(a => [a.size, a.x, a.y, a.vx, a.vy]));
     }
     return { rows, rocks };
   });
