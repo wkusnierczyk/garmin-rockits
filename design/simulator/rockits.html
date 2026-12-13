@@ -53,17 +53,24 @@ html:not([data-preview]) .for-players, html[data-preview] .for-design { display:
 /* The watch stays in sight while the settings scroll (#108): beside the rail the whole stage sticks, scrolling
    on its own if it is taller than the window; stacked, only the watch sticks, smaller, with the rest scrolling under it. */
 .stage { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding-inline: 16px; padding-block: 34px 18px; display: grid; justify-items: center; gap: 22px;
-  position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; }
 .stage-info { width: 100%; box-sizing: border-box; display: grid; justify-items: center; gap: 22px; }
 @media (max-width: 880px) {
   .stage { display: contents; }
   .dock { position: sticky; top: 0; z-index: 2; display: grid; justify-items: center; padding-block: 24px 30px; background: var(--bg); border-bottom: 1px solid var(--line); margin-inline: -16px; }
-  .dock .watch { --size: min(210px, 52vw, 32vh); }
+  .dock .watch { --size: min(210px, 52vw, 28vh); }
   .dock .hw { transform: rotate(var(--a)) translateY(calc(var(--size) / -2 - 1px)) scale(0.72); }
+}
+@media (max-width: 880px) and (max-height: 500px) { /* a phone on its side: a smaller dock, no labels */
+  .dock { padding-block: 14px 16px; }
+  .dock .device { padding-inline: 0; }
+  .dock .blabel { display: none; }
+  .dock .hw { transform: rotate(var(--a)) translateY(calc(var(--size) / -2 + 2px)) scale(0.55); }
   .stage-info { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; }
 }
 .device { position: relative; padding-inline: 118px; }
-@media (max-width: 640px) { .device { padding-inline: 0; } .blabel { display: none; } }
+/* No room for the bezel labels beside the watch (the legend says the same): on phones, and in two columns under about 1010 px. */
+@media (max-width: 640px), (min-width: 881px) and (max-width: 1010px) { .device { padding-inline: 0; } .blabel { display: none; } }
 
 .watch {
   --size: min(330px, 72vw);
@@ -160,6 +167,7 @@ html:not([data-preview]) .for-players, html[data-preview] .for-design { display:
 .group.featured, .group.featured:first-child { border: 2px solid var(--alert); border-radius: 12px; padding: 10px 12px 12px; }
 .group.featured + .group { border-top: 0; }
 .group-body { display: grid; gap: 12px; padding-top: 10px; }
+.field > .tool { justify-self: start; }
 .field.off { opacity: 0.45; }
 .field.off label { cursor: not-allowed; }
 .hint { font-size: 13px; color: var(--muted); margin: 0; }
@@ -184,7 +192,7 @@ html:not([data-preview]) .for-players, html[data-preview] .for-design { display:
   <header>
     <h1>Rockits</h1>
     <p class="for-design">A browser model of the Connect IQ prototype: a 50&nbsp;ms timer loop, circle collisions, antipodal wrap, impulse thrust, and optional tilt and touch controls. Play with <kbd>←</kbd> <kbd>→</kbd> to turn, <kbd>↑</kbd> to thrust and <kbd>Space</kbd> to shoot. Each key presses whichever bezel button holds that action in the current layout. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press the physical buttons directly, and holding up for one second opens the menu. In Touch mode the mouse is the finger on the screen: drag sideways to turn, drag up or down and let go to kick or brake, click to fire.</p>
-    <p class="for-players">Rockits on a simulated watch, with the settings the game has. Press START to play: Auto mode is on, so the ship aims, shoots, dodges and raises its shield by itself, and steps aside whenever you steer. Click the watch's buttons, or use the keys: <kbd>←</kbd> <kbd>→</kbd> turn, <kbd>↑</kbd> thrusts and <kbd>Space</kbd> fires, on whichever buttons have those actions. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press LIGHT, UP, DOWN, START and BACK, and holding <kbd>W</kbd> opens the menu, as holding UP does on the watch. In Touch mode the mouse is your finger: drag sideways to turn, drag up or down and let go to thrust or brake, click to fire.</p>
+    <p class="for-players">Rockits on a simulated watch, with the settings the game has. Press START to play. In Premium, Auto mode starts here with every assist on, so the ship aims, shoots, dodges and raises its shield by itself, and steps aside whenever you steer. Click or tap the watch's buttons, or use the keys: <kbd>←</kbd> <kbd>→</kbd> turn, <kbd>↑</kbd> thrusts and <kbd>Space</kbd> fires, on whichever buttons have those actions. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press LIGHT, UP, DOWN, START and BACK, and holding <kbd>W</kbd> opens the menu, as holding UP does on the watch. In Touch mode the mouse is your finger: drag sideways to turn, drag up or down and let go to thrust or brake, click to fire.</p>
   </header>
 
   <div class="bench">
@@ -212,9 +220,9 @@ html:not([data-preview]) .for-players, html[data-preview] .for-design { display:
           <div class="tiltpad" id="tiltpad" role="slider" aria-label="Wrist tilt" tabindex="-1">
             <div class="ax ax-x"></div><div class="ax ax-y"></div><div class="dz"></div>
             <span class="tl t-top" id="tilt-up">pitch up · brake</span>
-            <span class="tl t-bot">pitch down · thrust</span>
-            <span class="tl t-l">roll ↺</span>
-            <span class="tl t-r">roll ↻</span>
+            <span class="tl t-bot" id="tilt-down">pitch down · thrust</span>
+            <span class="tl t-l" id="tilt-left">roll ↺</span>
+            <span class="tl t-r" id="tilt-right">roll ↻</span>
             <div class="dot" id="tiltdot"></div>
           </div>
           <p class="hint for-players">Drag on the pad to tilt the watch, and let go to hold it flat. The dot shows the tilt the game sees; inside the dashed circle a tilt does nothing. Starting a game, and the level button, take the way the watch is held as level.</p>
@@ -418,7 +426,7 @@ const PLAYER_SCHEMA = [
   row('shake', { label: 'Shake restarts wave', opts: OFF_ON }),
   { group: 'Buttons', hint: 'Give each button one of four actions. Each action is on one button: picking one swaps it with the button that had it. Holding UP opens the menu; holding DOWN or BACK keeps turning or firing.' },
   ...Object.keys(PRESET_BUTTONS).map(b => row(presetKey('A', b), { label: b, opts: [['ROT_L', 'Turn left'], ['ROT_R', 'Turn right'], ['KICK', 'Thrust'], ['FIRE', 'Fire']] })),
-  row('aReset', { label: 'Reset to defaults' }),
+  row('aReset', { label: 'Reset to defaults', action: 'reset', button: 'Reset' }),
   { group: 'Tilt and tap', hint: 'Tilt the watch sideways to turn and tip it forward to thrust; tipping it back brakes, or with Nose up at Fire, fires. The level button takes the way you hold the watch as level, the fire button fires, and the other two do nothing. Here, tilt with the pad under the watch.' },
   row('noseUp'), row('tiltLevel'), row('tiltFire'),
   { group: 'Touch', hint: 'Touch steers by the screen, and the buttons keep their actions. Drag sideways to turn, a drag across the screen half a turn; drag up and let go to thrust, down to brake; tap to fire. Here the mouse is your finger.' },
@@ -554,6 +562,16 @@ for (const f of FIELDS) {
   const lab = document.createElement('span');
   lab.id = 'lbl-' + f.key;
   lab.textContent = f.label;
+  if (f.action) { // an action, not a setting: one button (the preview's Reset to defaults)
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'tool'; btn.textContent = f.button;
+    btn.setAttribute('aria-describedby', lab.id);
+    btn.addEventListener('click', () => { setSetting(f.key, f.action); if (lastPointer) btn.blur(); });
+    wrap.append(lab, btn);
+    groupBody.append(wrap);
+    fieldEls[f.key] = wrap;
+    continue;
+  }
   const seg = document.createElement('div');
   seg.className = 'seg';
   seg.setAttribute('role', 'radiogroup');
@@ -614,7 +632,8 @@ function refreshSettingsUI() {
       ? 'Lite has no settings: layout A, kick thrust, arcade drag, faster waves, rocks pass through each other, no shield, assists, tilt or shake. Device knobs stay open for testing.'
       : 'Premium unlocks every setting below. Your choices are kept while you try Lite.';
   document.getElementById('tiltbox').hidden = S.steer !== 'tilt';
-  document.getElementById('tilt-up').textContent = 'pitch up · ' + (S.noseUp === 'fire' ? 'fire' : 'brake');
+  document.getElementById('tilt-up').textContent = (PREVIEW ? 'tip back · ' : 'pitch up · ') + (S.noseUp === 'fire' ? 'fire' : 'brake');
+  if (PREVIEW) for (const [id, t] of [['tilt-down', 'tip forward · thrust'], ['tilt-left', 'tilt left'], ['tilt-right', 'tilt right']]) document.getElementById(id).textContent = t;
   for (const f of FIELDS) {
     if (!f.key) continue;
     const off = (tier === 'lite' && !f.sim) || (f.needs === 'buttons' && S.steer === 'tilt') || (f.needs === 'tilt' && S.steer !== 'tilt') || (f.needs === 'kick' && S.thrust !== 'kick') || (f.needs === 'move' && !moving()) || (f.needs === 'timed' && !timedShield()) || (f.needs === 'shield' && shieldOf() === 'off') || (f.needs === 'rocks' && S.rocks === 'off');
@@ -622,11 +641,12 @@ function refreshSettingsUI() {
     // A row that cannot act is hidden, as on the watch, and comes back in its place (#56).
     fieldEls[f.key].hidden = (f.hide === 'auto' && S.autoMode !== 'on') || (f.hide === 'shield' && shieldOf() === 'off') || (f.hide === 'timed' && !timedShield()) || (f.hide === 'tilt' && S.steer === 'tilt');
     fieldEls[f.key].querySelectorAll('input').forEach(i => { i.disabled = off; i.checked = S[f.key] === i.value; });
+    fieldEls[f.key].querySelectorAll('button').forEach(b => { b.disabled = off; });
   }
   layoutHint.textContent = S.steer === 'tilt'
     ? 'Tilt and tap: ' + S.tiltLevel + ' levels, ' + S.tiltFire + ' fires, the other two do nothing. Change them under Tilt and tap.'
     : (PREVIEW ? (touchMode() ? 'Touch, and the buttons: ' : '') : (touchMode() ? 'Touch, and the buttons by layout ' : 'Layout ') + S.layout + ': ') + Object.keys(PRESET_BUTTONS)
-      .map(b => b + ' ' + ({ ROT_L: 'turns ↺', ROT_R: 'turns ↻', FIRE: 'fires', KICK: 'thrusts' })[S[presetKey(S.layout, b)]])
+      .map(b => b + ' ' + (PREVIEW ? { ROT_L: 'turns left', ROT_R: 'turns right', FIRE: 'fires', KICK: 'thrusts' } : { ROT_L: 'turns ↺', ROT_R: 'turns ↻', FIRE: 'fires', KICK: 'thrusts' })[S[presetKey(S.layout, b)]])
       .join(', ') + '. Change them under ' + (PREVIEW ? 'Buttons.' : 'Layout buttons.');
   screenEl.classList.toggle('mip', S.display === 'mip');
   renderBindings();
@@ -697,7 +717,18 @@ for (const btn of Object.keys(BTN_ANGLE)) {
   labelEls[btn] = l;
 }
 
+// The preview's words for the actions, the settings' (#108).
+const PLAYER_ACTION = { ROT_L: 'Turn left', ROT_R: 'Turn right', KICK: 'Thrust', FIRE: 'Fire', LEVEL: 'Level button' };
+function playerButtonText(btn) {
+  if (btn === 'LIGHT') return ['Light', 'Backlight'];
+  const a = bindingFor(btn);
+  const fire = S.fireMode === 'continuous' ? 'Fire, a press starts or stops' : 'Fire, hold to keep firing';
+  if (btn === 'UP') return ['Up', (a === 'FIRE' && S.fireMode === 'continuous' ? 'Fire, starts or stops · ' : a ? PLAYER_ACTION[a] + ' · ' : '') + 'hold: menu'];
+  const name = { DOWN: 'Down', START: 'Start', BACK: 'Back' }[btn];
+  return [name, a === 'FIRE' ? fire : a ? PLAYER_ACTION[a] : '–'];
+}
 function buttonText(btn) {
+  if (PREVIEW) return playerButtonText(btn);
   if (btn === 'LIGHT') return ['Light', 'Backlight, system'];
   const a = bindingFor(btn);
   if (btn === 'UP') return ['Up', (a === 'KICK' ? 'Thrust tap · ' : a === 'FIRE' ? (S.fireMode === 'continuous' ? 'Fire, continuous on or off · ' : 'Fire · ') : a ? ACTION_TEXT[a] + ' · ' : '') + 'hold: menu'];
@@ -1296,6 +1327,7 @@ function handleInput(type, key) {
     if (type === 'onMenu') return 'already in menu';
     if (type === 'onTap') return 'ignored, use buttons';
     if (type !== 'onKeyPressed') return type === 'onKey' ? 'menu consumed' : null;
+    if (G.about) { if (key === 'KEY_ESC' || key === 'KEY_ENTER') { G.about = false; return 'About closed'; } return null; }
     const rows = menuRows();
     if (key === 'KEY_UP') { G.menuIdx = (G.menuIdx + rows.length - 1) % rows.length; return 'menu ▲'; }
     if (key === 'KEY_DOWN') { G.menuIdx = (G.menuIdx + 1) % rows.length; return 'menu ▼'; }
@@ -1305,6 +1337,12 @@ function handleInput(type, key) {
     }
     if (key === 'KEY_ENTER') {
       const item = rows[G.menuIdx];
+      if (PREVIEW && item === 'Settings') { // the preview: the settings are beside the watch
+        G.state = G.prevState; clearHeld();
+        document.getElementById('h-set').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return 'Settings: the panel';
+      }
+      if (PREVIEW && item === 'About') { G.about = true; return 'About: shown on the screen'; }
       if (item === 'Settings') return 'Settings: the watch\'s menu, the panel here';
       if (item === 'About') return 'About: the build, on the watch';
       if (item === 'Resume') { G.state = G.prevState; clearHeld(); return 'resume'; }
@@ -1748,7 +1786,7 @@ function render() {
     text('ROCKITS', c, c - W * 0.08, W * 0.11, P.accent, 700, W * 0.012);
     text(tier === 'lite' ? 'LITE' : 'PREMIUM', c, c - W * 0.18, W * 0.04, P.dim, 600, W * 0.008);
     text('START to play', c, c + W * 0.05, W * 0.06, P.hud, 600);
-    text('Layout ' + S.layout + ' · hold UP for menu', c, c + W * 0.15, W * 0.045, P.dim, 500);
+    text(PREVIEW ? 'Hold UP for menu' : 'Layout ' + S.layout + ' · hold UP for menu', c, c + W * 0.15, W * 0.045, P.dim, 500);
   }
   if (G.state === 'over') {
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, W);
@@ -1756,7 +1794,13 @@ function render() {
     text('START to play again', c, c + W * 0.07, W * 0.055, P.hud, 600);
     text('BACK to exit', c, c + W * 0.15, W * 0.045, P.dim, 500);
   }
-  if (G.state === 'menu') {
+  if (G.state === 'menu' && G.about) { // the preview's About
+    ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(0, 0, W, W);
+    text('ROCKITS', c, c - W * 0.12, W * 0.09, P.accent, 700, W * 0.01);
+    text(tier === 'lite' ? 'Lite' : 'Premium', c, c, W * 0.06, P.hud, 600);
+    text('Rockits simulator', c, c + W * 0.1, W * 0.05, P.dim, 500);
+    text('BACK to close', c, c + W * 0.25, W * 0.04, P.dim, 500);
+  } else if (G.state === 'menu') {
     ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(0, 0, W, W);
     const rows = menuRows();
     text(rows === PAUSE_MENU ? 'Paused' : 'Rockits', c, c - W * 0.24, W * 0.06, P.dim, 600, 2);
