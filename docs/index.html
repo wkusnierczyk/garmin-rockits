@@ -54,7 +54,6 @@ h1 { font-weight: 600; font-size: clamp(44px, 8vw, 84px); line-height: .95; lett
 h2 { font-weight: 600; font-size: clamp(28px, 3.8vw, 38px); line-height: 1.05; }
 h3 { font-weight: 600; font-size: 22px; line-height: 1.2; }
 p { margin: 0; max-width: 65ch; }
-.eyebrow { font: 600 15px/1.2 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 .lede { font-size: 20px; line-height: 1.5; }
 .muted { color: var(--muted); }
 a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
@@ -77,7 +76,8 @@ header { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 
 .links { display: flex; flex-wrap: wrap; gap: 10px; }
 .links a, .links .soon { font: 600 16px/1.2 var(--display); letter-spacing: .03em; padding: 10px 16px; border-radius: 4px; text-decoration: none;
-  border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg);
+  display: grid; align-content: center; }
 .links small { display: block; font: 500 13px/1.3 var(--display); color: var(--muted); letter-spacing: .04em; }
 .links a.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .links a.primary small { color: var(--bg); opacity: .75; }
@@ -88,7 +88,7 @@ nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 15px var(--displa
 nav a { text-decoration: none; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
 nav a:hover { color: var(--fg); border-color: var(--fg); }
 
-/* How it plays: the ideas, each with a link to its part of game.html; Premium's marked. */
+/* The game: the ideas, each with a link to its part of game.html; Premium's marked. */
 .ideas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; }
 @media (max-width: 760px) { .ideas { grid-template-columns: minmax(0, 1fr); } }
 .idea { display: grid; gap: 8px; align-content: start; border-top: 2px solid var(--fg); padding-top: 14px; min-width: 0; }
@@ -146,11 +146,9 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
 <main>
   <header>
     <div class="intro">
-      <div class="eyebrow">An arcade game for Garmin watches</div>
       <h1>Rockits</h1>
       <div class="rule" aria-hidden="true"></div>
-      <p class="lede">A rocket among rocks, on the round screen of your watch. Your ship sits in the middle; rocks drift in from the rim and split when you hit them. Whatever leaves the screen comes back on the opposite side, your bullets included.</p>
-      <p class="muted">White lines on black, played on the watch's buttons; in Premium, also by tilting the watch or by touch.</p>
+      <p class="lede">A rock-shooting arcade game for round Garmin watches: a rocket among rocks. A Connect IQ device app with simple graphics, played with the buttons, and in Premium also by touch or by tilting the watch.</p>
       <div class="links">
         <!-- STORE: when Lite is published, replace this span with
              <a class="primary" href="https://apps.garmin.com/apps/LITE-APP-ID">Rockits<small>Lite · free · Connect IQ store</small></a> -->
@@ -158,10 +156,11 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <!-- STORE: when Premium is published, replace this span with
              <a class="primary" href="https://apps.garmin.com/apps/PREMIUM-APP-ID">Rockits Premium<small>paid · Connect IQ store</small></a> -->
         <span class="soon">Rockits Premium<small>paid · Connect IQ store, coming soon</small></span>
-        <a href="game.html">How the game works<small>for players</small></a>
-        <a href="https://github.com/wkusnierczyk/garmin-rockits">Source<small>on GitHub</small></a>
+        <a href="game.html">How the game works</a>
+        <a href="simulator.html">Try it<small>in your browser</small></a>
+        <a href="https://github.com/wkusnierczyk/garmin-rockits">Sources</a>
       </div>
-      <nav aria-label="On this page"><a href="#wrist">On the wrist</a><a href="#plays">How it plays</a><a href="#controls">Controls</a><a href="#editions">Editions</a><a href="#gallery">Gallery</a><a href="#data">Your data</a><a href="#watches">Watches</a><a href="#performance">Performance</a><a href="#more">More</a></nav>
+      <nav aria-label="On this page"><a href="#wrist">On the wrist</a><a href="#plays">The game</a><a href="#controls">Controls</a><a href="#editions">Editions</a><a href="#gallery">Gallery</a><a href="#data">Your data</a><a href="#watches">Watches</a><a href="#performance">Performance</a><a href="#more">More</a></nav>
     </div>
     <!-- The hero: each edition's raw capture, store/<edition>/graphics/<App>Capture.png, the first scene
          of make graphics (tools/make-graphics.py), as lossless WebP. -->
@@ -206,29 +205,29 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
   </section>
 
   <section id="plays" aria-labelledby="plays-h">
-    <h2 id="plays-h">How it plays</h2>
+    <h2 id="plays-h">The game</h2>
     <div class="ideas">
-      <div class="idea"><h3>The rocket and the kick</h3>
-        <p>Your rocket starts in the middle of the screen, nose up. It turns in steps, 32 to a whole turn (16 or 64 in Premium, if you choose), fires from its nose, and moves by kicks: each press of thrust gives it a push along its heading, with a short flame, and it glides and slows. Kicks add up the way arrows do, so to stop you turn round and kick against your drift.</p>
+      <div class="idea"><h3>The rocket</h3>
+        <p>Your rocket starts in the middle of the screen, nose up. It turns in steps, 32 to a whole turn (16 or 64 in Premium, if you choose), fires from its nose, and moves by kicks: each press of thrust gives it a push along its heading, with a short flame, and it glides and slows. Kicks add up; to stop, turn round and kick against your drift.</p>
         <p>The game has no sound: a kick and a lost rocket are felt through the watch's vibration instead.</p>
         <a class="detail" href="game.html#moving">Moving, in detail</a></div>
-      <div class="idea"><h3>The round screen wraps</h3>
-        <p>A round screen has no corners to wrap into, so whatever leaves it at the rim comes back at the point opposite, moving the same way: the rocks, the rocket, and your own shots, which can hit a rock on the far side.</p>
+      <div class="idea"><h3>Screen wraps</h3>
+        <p>Whatever leaves the screen at the rim comes back at the point opposite, moving the same way: the rocks, the rocket, and your own shots, which can hit a rock on the far side.</p>
         <a class="detail" href="game.html#screen">The screen, in detail</a></div>
-      <div class="idea"><h3>Rocks that split</h3>
-        <p>Rocks drift in from the rim, each with an outline of its own. A shot splits a large one into two medium ones, a medium one into two small ones, and shatters a small one. The smaller the rock, the faster it flies and the more it is worth: 20 points for a large one, 50 for a medium one, 100 for a small one, 520 for a large rock cleared to the last piece. Touch one and you lose a rocket; you have three.</p>
+      <div class="idea"><h3>Splitting rocks</h3>
+        <p>Rocks drift in from the rim. A shot splits a large one into two medium ones, a medium one into two small ones, and shatters a small one. The smaller the rock, the faster it flies and the more it is worth: 20 points for a large one, 50 for a medium one, 100 for a small one, 520 for a large rock cleared to the last piece. Touch one and you lose a rocket; you have three.</p>
         <a class="detail" href="game.html#rocks">Rocks, in detail</a></div>
-      <div class="idea"><h3>Waves your watch sizes for itself</h3>
-        <p>Clear the screen and the next wave comes, with one large rock more: one in the first wave, up to eight, and faster ones up to the fifth. The game times its own frames: if your watch lost time keeping up with a wave, the next one brings no more rocks, or one fewer, so the waves stop growing where your watch still keeps up. The count starts afresh with every game.</p>
+      <div class="idea"><h3>Waves</h3>
+        <p>Clear the screen and the next wave of rocks comes, with one large rock more: one in the first wave, up to eight, and faster ones up to the fifth. The game times its own frames: if your watch lost time keeping up with a wave, the next one brings no more rocks, or one fewer, so the waves stop growing where your watch still keeps up. The count starts afresh with every game.</p>
         <a class="detail" href="game.html#waves">Waves, in detail</a></div>
-      <div class="idea"><h3>The shield <span class="tag premium">Premium</span></h3>
-        <p>Premium's shield goes up by itself when a rock is about to hit, looking 0.2 s ahead, so it is not wasted on a rock that would pass wide. It holds for 1 or 2 s and then recharges, or stays up for good, and a rock that meets it bounces off. Lite has no shield: a touch costs a rocket.</p>
+      <div class="idea"><h3>The shield <span class="tag premium">Premium only</span></h3>
+        <p>The shield goes up by itself when a rock is about to hit, looking 0.2 s ahead, so it is not wasted on a rock that would pass wide. It holds for 1 or 2 s and then recharges, or stays up for good, and a rock that meets it bounces off. Lite has no shield: a touch costs a rocket.</p>
         <a class="detail" href="game.html#shield">The shield, in detail</a></div>
-      <div class="idea"><h3>Auto mode's assists <span class="tag premium">Premium</span></h3>
-        <p><i>Auto mode</i> holds four assists: <i>Auto-shield</i>, on as Premium comes, and <i>Auto-rotate</i>, <i>Auto-shoot</i> and <i>Auto-thrust</i>, for you to switch on. Auto-rotate aims ahead of the rock that would reach you first, turning no faster than a held button; Auto-shoot fires when a shot would hit; Auto-thrust kicks out of the way, with an orange flame. The three step aside while you steer.</p>
+      <div class="idea"><h3>Auto mode's assists <span class="tag premium">Premium only</span></h3>
+        <p><i>Auto mode</i> holds four assists: <i>Auto-shield</i>, on by default, and <i>Auto-rotate</i>, <i>Auto-shoot</i> and <i>Auto-thrust</i>, for you to switch on. Auto-rotate aims ahead of the rock that would reach you first, turning no faster than a held button; Auto-shoot fires when a shot would hit; Auto-thrust kicks out of the way, with an orange flame. The three step aside while you steer.</p>
         <a class="detail" href="game.html#assists">The assists, in detail</a></div>
       <div class="idea"><h3>Three ways to play</h3>
-        <p>Lite plays on the buttons, layout A. Premium adds layouts B, C and D, each a preset whose buttons you can change, and two more control modes: <i>Tilt and tap</i>, rolling the watch to turn, tipping it away to thrust and tapping the screen to fire; and <i>Touch</i>, dragging sideways to turn like a dial and swiping up to kick, on watches with a touch screen.</p>
+        <p>Lite plays on the buttons, with a fixed layout. Premium adds three more button layouts, all four presets whose buttons you can change, and two more control modes: <i>Tilt and tap</i>, rolling the watch to turn, tipping it away to thrust and tapping the screen to fire; and <i>Touch</i>, dragging sideways to turn like a dial and swiping up to kick, on watches with a touch screen.</p>
         <a class="detail" href="game.html#controls">The three ways, in detail</a></div>
       <div class="idea"><h3>The best score</h3>
         <p>The game keeps your best score on the watch and shows it when a game is over; Lite and Premium each keep their own. To start it over, open the menu, <i>Settings</i>, <i>Reset best score</i>, and confirm: from the title or game-over screen the best goes back to 0; from a paused game, that game's score becomes the best, and raises it as you play on.</p>
@@ -377,7 +376,9 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <h2 id="more-h">More</h2>
     <ul class="more">
       <li><a href="game.html">How the game works</a><span>The rocket, the rocks, the waves, the shield and the assists, with the game's own numbers.</span></li>
+      <li><a href="simulator.html">Simulator</a><span>The game in your browser, with every setting, and its behavioural reference.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/controls.md">Controls</a><span>The layouts, the long presses, <i>Fire</i>, the hot keys, tilt and tap, and touch, in full.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/settings.md">Settings</a><span>Every setting, its values and defaults, on the watch and on the phone.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/how-it-works.md">How it works</a><span>How the game works inside, with the code's most interesting parts.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/design/DESIGN.md">The design</a><span>Every rule and constant of the game, and how it is built.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/devices.md">Devices</a><span>The watches it runs on, and the ones it could.</span></li>
