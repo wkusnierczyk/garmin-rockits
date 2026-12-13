@@ -94,6 +94,7 @@ to stop), and a setting for each of these and more. Both are built from this rep
 
 ## Documentation
 
+- [How the game works](https://wkusnierczyk.github.io/garmin-rockits/game.html): for players, the rocket, the rocks, the waves, the shield and the assists, with the game's numbers
 - [`design/DESIGN.md`](design/DESIGN.md): the design, which governs the game
 - [`docs/development.md`](docs/development.md): building, testing, the checks and the instruments
 - [`docs/how-it-works.md`](docs/how-it-works.md): how the game works inside, with the code's most interesting parts
