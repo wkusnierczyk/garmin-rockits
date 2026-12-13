@@ -183,7 +183,7 @@ class PremiumConfigTest {
             Test.assertEqual(with("headings", v).headings, headings[v]);
             Test.assertEqual(with("recharge", v).recharge, recharges[v]);
             Test.assertEqual(with("drag", v).tau, drags[v]);
-            Test.assertEqual(with("astHits", v).rockHits, hits[v]);
+            Test.assertEqual(with("rockHits", v).rockHits, hits[v]);
         }
         var ranges = [0.5, 1.0, 1.5, 2.0];
         var shields = [0, 1, 2, Config.PERMANENT];

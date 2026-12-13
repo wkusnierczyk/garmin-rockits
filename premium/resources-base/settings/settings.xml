@@ -286,11 +286,11 @@
             <listEntry value="1">@Strings.ValueOff</listEntry>
         </settingConfig>
     </setting>
-    <setting propertyKey="@Properties.astHits" title="@Strings.SettingAstHits">
+    <setting propertyKey="@Properties.rockHits" title="@Strings.SettingRockHits">
         <settingConfig type="list">
-            <listEntry value="0">@Strings.AstHitsPassThrough</listEntry>
-            <listEntry value="1">@Strings.AstHitsBounce</listEntry>
-            <listEntry value="2">@Strings.AstHitsSplit</listEntry>
+            <listEntry value="0">@Strings.RockHitsPassThrough</listEntry>
+            <listEntry value="1">@Strings.RockHitsBounce</listEntry>
+            <listEntry value="2">@Strings.RockHitsSplit</listEntry>
         </settingConfig>
     </setting>
     <setting propertyKey="@Properties.difficulty" title="@Strings.SettingDifficulty">
