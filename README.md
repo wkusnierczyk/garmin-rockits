@@ -3,7 +3,7 @@
 [![build](https://github.com/wkusnierczyk/garmin-rockits/actions/workflows/build.yml/badge.svg)](https://github.com/wkusnierczyk/garmin-rockits/actions/workflows/build.yml)
 
 A rock-shooting arcade game for round Garmin watches, a rocket among rocks: a Connect IQ device app,
-vector lines on black, played on the watch's five buttons, and in Premium by tilt or by touch too.
+vector lines on black, played on the watch's buttons, and in Premium by tilt or by touch too.
 
 See it on [the game's site](https://wkusnierczyk.github.io/garmin-rockits/). It is coming to the
 Connect IQ store in two editions, the free Lite and the paid Premium (see [Editions](#editions) and
@@ -16,7 +16,7 @@ paid [Premium](https://apps.garmin.com/apps/PREMIUM-APP-ID)". -->
 ![Rockits on four watches: a game in play, the rocket in the middle among rocks, the score at the top and the spare rockets at the bottom; the title screen; wave 4 being announced; and the game-over screen with the best score](store/lite/graphics/RockitsHero-small.png)
 
 > **Note**  
-> Rockits is part of a [collection of unconventional Garmin watch faces and apps](https://github.com/wkusnierczyk/garmin-apps), its first app, where it is tracked under the [Rockits milestone](https://github.com/wkusnierczyk/garmin-apps/milestone/31). It has been developed for fun, as a proof of concept, and as a learning experience.
+> Rockits is part of a [collection of unconventional Garmin watch faces and apps](https://github.com/wkusnierczyk/garmin-apps), its first app, where it is tracked as [`wkusnierczyk/garmin-apps#66`](https://github.com/wkusnierczyk/garmin-apps/issues/66). It has been developed for fun, as a proof of concept, and as a learning experience.
 > It is shared _as is_ as an open source project, with no commitment to long term maintenance and further feature development.
 >
 > Please use [issues](https://github.com/wkusnierczyk/garmin-rockits/issues) to provide bug reports, feature requests or any other comments.
@@ -75,7 +75,8 @@ Rockits comes in two editions, built from one source tree as two store apps:
 
 Lite keeps Premium's whole settings menu, with the settings it does not offer locked
 ([Settings](#settings)). The decisions behind the editions are in
-[`design/DESIGN.md`](design/DESIGN.md), 2 and 17.
+[`design/DESIGN.md`](design/DESIGN.md), [2](design/DESIGN.md#2-tiers) and
+[17](design/DESIGN.md#17-build-variants-repositories-and-gating).
 
 ## Features
 
@@ -131,8 +132,8 @@ Lite plays layout A. Premium has three control modes, on the watch under *Settin
   to brake; tap to fire. The buttons keep the layout. Not offered on a watch without a touch screen.
 
 The watch's own hot keys come before the game. If holding DOWN or START, or pressing two buttons
-together, does something else on your watch (Do Not Disturb, the controls menu, the lock), turn
-that hot key off while you play, or, in Premium, set *Fire* to *Continuous*, which needs no hold. The
+together, does something else on your watch (Do Not Disturb, the controls menu, the lock, the touch
+screen), turn that hot key off while you play, or, in Premium, set *Fire* to *Continuous*, which needs no hold. The
 touch screen is off during a game, except in tilt and tap and Touch mode.
 
 Hold UP for the menu, in a game (*Resume*, *Restart*, *Settings*, *About*, *Quit*) and on the title
@@ -143,16 +144,19 @@ the hot keys and the two other modes in full: [Controls](docs/controls.md).
 
 Every setting can be changed on the watch: hold UP for the menu, then *Settings*. In Premium,
 installed from the store, they are also in the Connect IQ app on the phone. The table lists them in
-the watch's order, with the values the watch shows.
+the watch's order, with the values the watch shows. The controls' rows are in a submenu under
+*Control mode*, the one for the mode chosen: *Buttons* (in buttons and Touch mode) holds *Button
+layout* and *Customise layout A* (named for the current layout), with a row for each button and
+*Reset to defaults*; *Tilt and tap* holds *Nose up*, *Level button* and *Fire button*.
 
 | Setting | Values | Default | Lite plays |
 |:--|:--|:--|:--|
 | Control mode | Buttons, Tilt and tap, Touch | Buttons | Buttons |
-| Button layout | A, B, C, D | A | A |
-| Customise layout: UP, START, DOWN, BACK | Turn left, Turn right, Thrust, Fire; *Reset to defaults* | the layout's, in [Controls](#controls) | layout A's |
-| Nose up (tilt and tap) | Brake, Fire | Brake | no tilt |
-| Level button (tilt and tap) | UP, START, DOWN, BACK | START | no tilt |
-| Fire button (tilt and tap) | UP, START, DOWN, BACK | DOWN | no tilt |
+| Buttons ▸ Button layout | A, B, C, D | A | A |
+| Buttons ▸ Customise layout A ▸ UP, START, DOWN, BACK | Turn left, Turn right, Thrust, Fire; *Reset to defaults* | the layout's, in [Controls](#controls) | layout A's |
+| Tilt and tap ▸ Nose up | Brake, Fire | Brake | no tilt |
+| Tilt and tap ▸ Level button | UP, START, DOWN, BACK | START | no tilt |
+| Tilt and tap ▸ Fire button | UP, START, DOWN, BACK | DOWN | no tilt |
 | Thrust | Off, Kick on tap | Kick on tap | Kick on tap |
 | Kick fires | On short release, On press | On short release | On short release |
 | Heading steps | 16, 32, 64 | 32 | 32 |
@@ -171,7 +175,7 @@ the watch's order, with the values the watch shows.
 | Rock against rock | Pass through, Bounce, Split | Bounce | Pass through |
 | Later waves | More rocks, More and faster | More and faster | More and faster |
 | Drag | None, Light, Arcade | Arcade | Arcade |
-| Reset best score | asks *Reset the best score?* | | yes |
+| Reset best score | asks *Reset the best score?* | | works, as in Premium |
 
 * **Lite** has the same menu: every setting is a locked row whose value reads Premium's default
   followed by `· Premium` (`32 · Premium`; *Auto-shield* reads `Off · Premium`, as Lite plays), and
@@ -180,7 +184,8 @@ the watch's order, with the values the watch shows.
   four assists while *Auto mode* is off, *Shield recharge* and *Shield bounce* while there is no
   shield (*Shield recharge* with a permanent one too), *Thrust* and *Kick fires* in tilt and tap
   mode. *Control mode* offers tilt and tap only on a watch with an accelerometer, and Touch only on
-  one with a touch screen.
+  one with a touch screen, and is not shown on a watch with neither. *Shake restarts wave* is not
+  shown on a watch without an accelerometer.
 * **The phone's list** is flat: it has every setting, each layout's buttons (*Layout A: UP*) with a
   *reset* each, and the tilt and tap buttons (*Tilt: level button*). How a change there and one on
   the watch differ: [Controls](docs/controls.md#changing-a-layout).
@@ -209,8 +214,8 @@ Once published, install Rockits from the Connect IQ store, for example through t
 the phone. Rockits Premium is a separate app in the store; it installs alongside Lite and takes
 nothing over from it, its best score included. The store publishes a version only after its review,
 which takes some days.
-<!-- STORE: once published, link both listings here too, as Heartrate Time's README does: "Install
-Rockits from the [Connect IQ store](https://apps.garmin.com/apps/LITE-APP-ID) ... Rockits Premium is a
+<!-- STORE: once published, drop "Once published," and link both listings here too, as Heartrate
+Time's README does: "Install Rockits from the [Connect IQ store](https://apps.garmin.com/apps/LITE-APP-ID) ... Rockits Premium is a
 [separate app](https://apps.garmin.com/apps/PREMIUM-APP-ID) in the store". -->
 
 To try a build from a checkout, or the development build, **sideload** it, with the watch connected

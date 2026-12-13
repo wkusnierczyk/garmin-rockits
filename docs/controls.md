@@ -4,7 +4,8 @@ How Rockits is played, in full: the button layouts and how Premium's change, wha
 the *Fire* setting, the watch's own hot keys, and Premium's two other control modes, *Tilt and tap*
 and *Touch*. The layouts' table and a summary are in the README's
 [Controls](../README.md#controls); the rules behind them are in
-[`design/DESIGN.md`](../design/DESIGN.md), 6 (input) and 11 (tilt steering).
+[`design/DESIGN.md`](../design/DESIGN.md), [6](../design/DESIGN.md#6-input) (input) and
+[11](../design/DESIGN.md#11-tilt-steering) (tilt steering).
 
 ## Contents
 
@@ -45,7 +46,7 @@ Each action is always on exactly one button, so a layout is never without fire:
 What a button does with a long press is the button's, whatever action it has:
 
 * **UP**: a long UP always opens the menu, so on UP a turn is a step a press and fire has no
-  autofire. Thrust on UP (layouts B and C) kicks when a short tap is let go, so that a long press can
+  autofire. Thrust on UP (layouts B and C, as they come) kicks when a short tap is let go, so that a long press can
   open the menu instead; Premium's *Kick fires* can make it kick on the press, taken back if the menu
   opens.
 * **START**: a turn on START is a step a press too, since a long START is the watch's own on many
