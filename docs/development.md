@@ -164,6 +164,14 @@ The same goes to the log, `GARMIN/Apps/LOGS/RockitsDev.TXT` (and `.BAK`, what ca
 
 These are the hardware probes of `design/DESIGN.md`, 18.3. Photograph the page for each.
 
+The first run, for 0.1.0 (#7), was on the owner's `epix2pro47mm` alone (SDK 9.3.0; the fēnix 7X
+was not run), and its results are in the design, 18.3, as *(proved)*. Answered: 1, the input; 2 for
+ordinary play; 3's tilt directions, from play rather than from the page; 6, the touch probe; and the
+menu by long UP and by touch, layout A (called C then), the button-action picker (8, a layout's
+buttons) and Touch mode overall with its turn speed (9). Still to answer (#84): 2's *Worst case*
+(#11), 3's numbers and the shake, 4, 5, 7, 8's level and fire buttons and Lite's locked rows, 9's
+single behaviours, and every step on a second watch.
+
 1. *Input*: press each button briefly; hold UP until the menu opens; press START and DOWN together.
    Does every button give `press`, `release` and `key`, in which order, and does holding UP give
    `press` at once or only on release?
@@ -210,7 +218,7 @@ These are the hardware probes of `design/DESIGN.md`, 18.3. Photograph the page f
    screen. Does a short UP there do nothing? In a game, does the pause menu read *Resume*, *Restart*,
    *Settings*, *About*, then this build's rows and *Quit*, and does *About* open the build page? Does
    *Settings* end with *Reset best score*, with no *About*?
-7. *The pickers*, with the *Edition* row at Premium: *Settings*, *Buttons*, *Customise layout A*,
+8. *The pickers*, with the *Edition* row at Premium: *Settings*, *Buttons*, *Customise layout A*,
    UP. Does a list open, titled *UP*, with the four actions, the focus on UP's own, each sub-label
    fitting on one line (*This button*, *Now on START*, *Now on BACK*, *Now on DOWN*)? Scroll it:
    nothing should change. BACK: is UP's row unchanged? Open it again and press START on *Fire*: does
@@ -218,7 +226,7 @@ These are the hardware probes of `design/DESIGN.md`, 18.3. Photograph the page f
    they were? Then in tilt and tap mode, *Fire button*: do the buttons read *Nothing*, *Level
    button*, *This one*, *Nothing*, and does START on START swap the two buttons' rows? Last, with the
    *Edition* row at Lite: does select on UP open nothing?
-8. *Touch mode* (`design/DESIGN.md`, 6.6, #75), with the *Edition* row at Premium and touch on on
+9. *Touch mode* (`design/DESIGN.md`, 6.6, #75), with the *Edition* row at Premium and touch on on
    the watch (LIGHT + BACK): *Settings*, *Control mode* to *Touch*; is the submenu below it
    *Buttons*, with the layout? Start a game:
    1. Drag a finger slowly sideways across the screen and back: does the ship turn with the finger,
