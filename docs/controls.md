@@ -2,8 +2,8 @@
 
 How Rockits is played, in full: the button layouts and how Premium's change, what a long press does,
 the *Fire* setting, the watch's own hot keys, and Premium's two other control modes, *Tilt and tap*
-and *Touch*. The layouts' table and a summary are in the README's
-[Controls](../README.md#controls); the rules behind them are in
+and *Touch*. A summary is in the README's [Controls](../README.md#controls), the settings in
+[Settings](settings.md); the rules behind them are in
 [`design/DESIGN.md`](../design/DESIGN.md), [6](../design/DESIGN.md#6-input) (input) and
 [11](../design/DESIGN.md#11-tilt-steering) (tilt steering).
 
@@ -21,9 +21,16 @@ and *Touch*. The layouts' table and a summary are in the README's
 ## Buttons
 
 Lite plays on the buttons of layout A, fixed. Premium has four layouts, A (its default), B, C and D,
-in the README's [table](../README.md#controls), and on the watch *Settings*, *Control mode* picks
-*Buttons*, with the submenu *Buttons* under it: *Button layout*, and *Customise layout* for the
-current layout's four buttons. LIGHT is always the watch's own.
+in the table below. On the watch *Settings*, *Control mode* picks *Buttons*, with the submenu
+*Buttons* under it: *Button layout*, and *Customise layout* for the current layout's four buttons.
+LIGHT is always the watch's own.
+
+| Button | Layout A (Lite, and Premium's default) | Layout B (Premium) | Layout C (Premium) | Layout D (Premium) |
+|:--|:--|:--|:--|:--|
+| UP | turns anticlockwise; hold for the menu | thrust: a tap kicks the ship forward; hold for the menu | the same as in B | turns clockwise, a step a press; hold for the menu |
+| START | turns clockwise, a step a press | turns clockwise, a step a press | fires; hold to keep firing | the same as in C |
+| DOWN | fires; hold to keep firing | turns anticlockwise; hold to keep turning | the same as in B | the same as in B |
+| BACK | thrust: kicks the ship forward | fires; hold to keep firing | turns clockwise; hold to keep turning | the same as in A |
 
 ## Changing a layout
 

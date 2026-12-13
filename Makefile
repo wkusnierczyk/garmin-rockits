@@ -114,7 +114,7 @@ BUILD_FLAGS  := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" $(if $(RELEASE),
 TEST_FLAGS   := -w -y "$(DEV_KEY)" -d $(DEVICE) -f "$(JUNGLES)" --unit-test
 EXPORT_FLAGS := -e -r -w -y "$(DEV_KEY)" -f "$(JUNGLES)"
 
-.PHONY: all build sim run test sideload export mip check-mip device-table check-device-table gate golden check-golden icons check-icons graphics preview \
+.PHONY: all build sim run test sideload export mip check-mip device-table check-device-table gate golden check-golden simulator-page check-simulator icons check-icons graphics preview \
         check check-manifests check-settings check-touch check-lite check-store check-bundle check-release test-release \
         test-sideload check-snippets test-snippets clean help check-help
 
@@ -248,6 +248,16 @@ golden:
 ## Check that the golden values are what the simulator gives (needs Chrome)
 check-golden:
 	@python3 tools/make-golden.py --check
+
+# The product site publishes the simulator as docs/simulator.html, a copy of design/simulator's (#100).
+## Copy the simulator to docs/simulator.html, where the product site publishes it
+simulator-page:
+	@cp design/simulator/rockits.html docs/simulator.html
+
+## Check that docs/simulator.html is the simulator in design/simulator, unchanged
+check-simulator:
+	@cmp -s design/simulator/rockits.html docs/simulator.html || { \
+	  echo "docs/simulator.html differs from design/simulator/rockits.html: run make simulator-page."; exit 1; }
 
 # The launcher icons: each product's size, and the mapping in monkey.jungle, come from the device
 # definitions by garmin-graphics-generator, with tools/launcher_icon.py drawing.
@@ -422,7 +432,7 @@ test-snippets:
 
 # Every check that needs no SDK, so it runs on a bare clone.
 ## Run the consistency checks: the manifests, the settings, the explainer's snippets, the tests of the tools, and the help
-check: check-manifests check-settings check-touch check-snippets test-sideload test-release test-snippets check-help
+check: check-manifests check-settings check-touch check-snippets check-simulator test-sideload test-release test-snippets check-help
 
 ## Remove build output
 clean:
