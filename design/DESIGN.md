@@ -1,7 +1,7 @@
 # Rockits. Design
 
 Status: Ready to build  
-Version: 1.42 (`docs/controls.md`, the controls in full for players, which the README's *Controls* summarises: the README in Heartrate Time's shape, §4.3, §6.1, #87; 1.41: `docs/game.html`, how the game works for players, on the product site, and `docs/performance.md` no longer "to come", §4.3, #89; 1.40: the watch's frames measured and published, `docs/performance.md` and the product page's *Performance* note: on the owner's `epix2pro47mm`, SDK 9.3.0, `67eaadf`, play at about 17.5 frames a second, a 57 ms median interval, and the development build's *Worst case*, 32 rocks with Premium's default *Bounce*, the run's settings not recorded, at about 3.5, update 168 ms and draw 110 ms at the median, *(proved)*; the timer's 20 fps is the target, kept apart from what is measured, and the 18 fps criteria go; why the interval runs over the timer's 50 ms is unconfirmed, since part of a frame is untimed; cheaper frames with many rocks are #86's; §1.1, §3.2, §3.3, §8.4, §9.4, §18.3, §18.4, §18.5, §19, §20, #11; 1.39: the 0.1.0 watch run's results recorded *(proved)*, on the owner's `epix2pro47mm` alone (SDK 9.3.0; the fēnix 7X was not run): the buttons' events, `onKey` at the release and `onMenu` about 0.6 s (555 to 622 ms) into a long UP, short UP taps 65 to 200 ms; play at about 17.5 frames a second (a 57 ms median interval against the timer's 50, update 8 ms and draw 16 ms), 80 of 763 KB, about 6 % of the battery an hour; the sign of tilt's pitch, tipping 12 o'clock away thrusting; the menu by long UP and by touch, layout A (called C then), the button-action picker, the thicker flame, one rock in wave 1, Auto-shield, and Touch mode overall with its turn speed, each seen on the watch; still open: the *Worst case* frames (#11), the screen staying lit through a long game, the accelerometer's sample rate and the shake's thresholds, touch in buttons play and Touch mode's single behaviours, the level and fire buttons' picker, two-button chords other than the hot keys, and a second watch (#84); §3.3, §4.2, §6.1, §6.2, §6.5, §6.6, §8.3, §10, §11.2, §12.3, §15.2, §16.3, §18.3, §18.4, §19, A.4, #7, #84; 1.38: the Touch control mode, Premium's third: a drag turns the ship as the finger moves sideways, a screen's width half a turn, in heading steps; after 0.06 R of travel a gesture is a turn or a slide, and a slide's swipe up kicks and swipe down takes a kick's speed off, at the lift; a tap fires; the buttons keep the layout; a swipe to the right, which comes as `onBack` with no BACK press, does nothing in play; the probe's results recorded *(proved)*; §2, §3.1, §6.1, §6.2, §6.6, §13, §16.1, §16.3, §17.2, §18.3, A.4, #75; 1.37: the flame is a thick line along the ship's axis behind the flat back, 0.4 of the hull's radius wide, from A to A + L radii behind the centre, A 0.95 or further on a small screen so that a dark row shows past the back's stroke, a filled bar since the simulator rounds a thick line's ends, L flickering from 0.8 to 1.0, times (0.75 + 0.45·thrust) under tilt, so that it is seen on a small screen, §11.1, §15.2, §15.5, #79; 1.36: a button's action, and the level or fire button's button, is picked on the watch rather than stepped: select opens a picker, a `Menu2` listing every choice with where it is now, and START on one swaps once, so that no choice passed on the way swaps too; every other row still steps; Lite's rows stay locked, §6.2, §16.3, #76; 1.35: the development build's touch probe: a pause-menu row keeps touch on in play whatever the control mode, and the delegate logs every touch event and every meaning the firmware makes of one, with a *Touch* page of counts and of the time from the finger landing to the swipe; the store builds' delegate takes the same callbacks, for an empty probe, and answers each as `BehaviorDelegate`'s own, §4.3, §6.1, §6.6, §17.1, §18.3, #75; 1.34: waves start at one large rock, min(wave, cap), and the watch sets the cap from its own frames: a wave that lost over 2 % of its time to the clamp holds the next to its count, over 5 % one fewer; per game, every edition, §4.2, §8.3, §8.4, §18, A.5, #73; 1.33: *Shield* is *Auto-shield*, the fourth assist under *Auto mode*: Auto mode off means no shield, and its row, with *Shield recharge* and *Shield bounce*, is hidden on the watch; Premium's Auto mode on by default, Auto-shield 2 s and the other three assists off, so that Premium plays as before; *Shield recharge* is hidden on the watch with a permanent shield too, where it does nothing; Lite shows Auto mode on and the four assists off, locked, §2, §10, §13, §16.1, §16.2, §16.3, A.9, #70; 1.32: the level and fire buttons of tilt and tap mode swap, as a layout's buttons do: each offers all four buttons on the watch, and a choice the other has swaps the two; set to the same one on the phone, the one changed there keeps it and the other takes the button it gave up, against a record of the last read, `tiltSeen`, fire keeping it with no record or both changed, §6.2, §16.1, §16.3, #69; 1.31: *About* leaves the Settings menu and is a row of the long UP's menu on every screen, the pause menu included: Resume, Restart, Settings, About, Quit in play, §2, §4.3, §14, §16.3, §16.4, #67; 1.30: a layout always gives each action to exactly one button: on the watch a button's new choice swaps with the button that had it, and a layout the phone set with an action on two buttons is made whole as the game reads the settings, the button the phone changed keeping its action, and stored, §6.2, §16.1, §16.3; 1.29: *Fire*, single or continuous: in Premium a press can switch continuous fire on and the next off, so that firing needs no hold; Lite single, its row locked, §2, §6.1, §6.2, §6.4, §11.1, §16.1, §16.3, A.9; 1.28: the design catches up with the code, #61: trig calls by event in play, §4.1; no allocation per frame, for memory, since Monkey C counts references, §4.1, §18.4, and the simulator's timer option reads *Jitter and long frames*; the source layout as it is, §4.3; the menu's long press about 0.6 s on the epix Pro, §6.1, §6.5, A.4, §19; auto-thrust waits more than 0.35 s, §13.3; the aim solver's near-linear bound 1e-6 in the simulator as on the watch, B.4, A.7; 1.27: Auto mode, and the watch's menu hides the rows that cannot act, Lite showing Auto mode on and the shield off; *Shot range* reads `× radius`, §2, §10, §13, §16.1, §16.3, A.9; 1.26: `docs/how-it-works.md`, the code explained, its snippets held to the code by `make check-snippets`, §4.3, §17.4; 1.25: layout D: UP and DOWN turn, START fires, BACK kicks, a fourth preset, §6.2, §16.1, §16.3; 1.24: every round watch with the five buttons, an AMOLED or 64-colour MIP screen and Connect IQ 5.2.0 or newer, 51 products, §3; 1.23: the originality review gate passed, §15.5; 1.22: a long UP opens the menu on the title and game-over screens too, and a reset of the best score there makes it 0; 1.21: the product page, `docs/index.html`, in the source layout; 1.20: a reset of the best score keeps the game in progress)  
+Version: 1.44 (rocks go by their own name in the simulator, the code and this document: the Premium properties `rocks` and `rockHits` and the string ids `SettingRocks`, `SettingRockHits` and `RockHits*`, the simulator's `makeRock`, `splitRock`, `capRock`, `rockCollisions`, `G.rocks` and setting keys `rocks` and `rockHits`, its saved settings under a new key, `rockits-settings-v5`, so that none stored under the old names is read, and §8, A.5, §9.3 and §9.4 headed *Rocks and waves*, *Ship vs rock* and *Rock against rock*; the genre example for the store text says rock-shooting (§15.5), and the passages on the trademark keep the original's name; the link to §9.5 from §5 mended; no behaviour changes; throughout, #102; 1.42: `docs/controls.md`, the controls in full for players, which the README's *Controls* summarises: the README in Heartrate Time's shape, §4.3, §6.1, #87; 1.41: `docs/game.html`, how the game works for players, on the product site, and `docs/performance.md` no longer "to come", §4.3, #89; 1.40: the watch's frames measured and published, `docs/performance.md` and the product page's *Performance* note: on the owner's `epix2pro47mm`, SDK 9.3.0, `67eaadf`, play at about 17.5 frames a second, a 57 ms median interval, and the development build's *Worst case*, 32 rocks with Premium's default *Bounce*, the run's settings not recorded, at about 3.5, update 168 ms and draw 110 ms at the median, *(proved)*; the timer's 20 fps is the target, kept apart from what is measured, and the 18 fps criteria go; why the interval runs over the timer's 50 ms is unconfirmed, since part of a frame is untimed; cheaper frames with many rocks are #86's; §1.1, §3.2, §3.3, §8.4, §9.4, §18.3, §18.4, §18.5, §19, §20, #11; 1.39: the 0.1.0 watch run's results recorded *(proved)*, on the owner's `epix2pro47mm` alone (SDK 9.3.0; the fēnix 7X was not run): the buttons' events, `onKey` at the release and `onMenu` about 0.6 s (555 to 622 ms) into a long UP, short UP taps 65 to 200 ms; play at about 17.5 frames a second (a 57 ms median interval against the timer's 50, update 8 ms and draw 16 ms), 80 of 763 KB, about 6 % of the battery an hour; the sign of tilt's pitch, tipping 12 o'clock away thrusting; the menu by long UP and by touch, layout A (called C then), the button-action picker, the thicker flame, one rock in wave 1, Auto-shield, and Touch mode overall with its turn speed, each seen on the watch; still open: the *Worst case* frames (#11), the screen staying lit through a long game, the accelerometer's sample rate and the shake's thresholds, touch in buttons play and Touch mode's single behaviours, the level and fire buttons' picker, two-button chords other than the hot keys, and a second watch (#84); §3.3, §4.2, §6.1, §6.2, §6.5, §6.6, §8.3, §10, §11.2, §12.3, §15.2, §16.3, §18.3, §18.4, §19, A.4, #7, #84; 1.38: the Touch control mode, Premium's third: a drag turns the ship as the finger moves sideways, a screen's width half a turn, in heading steps; after 0.06 R of travel a gesture is a turn or a slide, and a slide's swipe up kicks and swipe down takes a kick's speed off, at the lift; a tap fires; the buttons keep the layout; a swipe to the right, which comes as `onBack` with no BACK press, does nothing in play; the probe's results recorded *(proved)*; §2, §3.1, §6.1, §6.2, §6.6, §13, §16.1, §16.3, §17.2, §18.3, A.4, #75; 1.37: the flame is a thick line along the ship's axis behind the flat back, 0.4 of the hull's radius wide, from A to A + L radii behind the centre, A 0.95 or further on a small screen so that a dark row shows past the back's stroke, a filled bar since the simulator rounds a thick line's ends, L flickering from 0.8 to 1.0, times (0.75 + 0.45·thrust) under tilt, so that it is seen on a small screen, §11.1, §15.2, §15.5, #79; 1.36: a button's action, and the level or fire button's button, is picked on the watch rather than stepped: select opens a picker, a `Menu2` listing every choice with where it is now, and START on one swaps once, so that no choice passed on the way swaps too; every other row still steps; Lite's rows stay locked, §6.2, §16.3, #76; 1.35: the development build's touch probe: a pause-menu row keeps touch on in play whatever the control mode, and the delegate logs every touch event and every meaning the firmware makes of one, with a *Touch* page of counts and of the time from the finger landing to the swipe; the store builds' delegate takes the same callbacks, for an empty probe, and answers each as `BehaviorDelegate`'s own, §4.3, §6.1, §6.6, §17.1, §18.3, #75; 1.34: waves start at one large rock, min(wave, cap), and the watch sets the cap from its own frames: a wave that lost over 2 % of its time to the clamp holds the next to its count, over 5 % one fewer; per game, every edition, §4.2, §8.3, §8.4, §18, A.5, #73; 1.33: *Shield* is *Auto-shield*, the fourth assist under *Auto mode*: Auto mode off means no shield, and its row, with *Shield recharge* and *Shield bounce*, is hidden on the watch; Premium's Auto mode on by default, Auto-shield 2 s and the other three assists off, so that Premium plays as before; *Shield recharge* is hidden on the watch with a permanent shield too, where it does nothing; Lite shows Auto mode on and the four assists off, locked, §2, §10, §13, §16.1, §16.2, §16.3, A.9, #70; 1.32: the level and fire buttons of tilt and tap mode swap, as a layout's buttons do: each offers all four buttons on the watch, and a choice the other has swaps the two; set to the same one on the phone, the one changed there keeps it and the other takes the button it gave up, against a record of the last read, `tiltSeen`, fire keeping it with no record or both changed, §6.2, §16.1, §16.3, #69; 1.31: *About* leaves the Settings menu and is a row of the long UP's menu on every screen, the pause menu included: Resume, Restart, Settings, About, Quit in play, §2, §4.3, §14, §16.3, §16.4, #67; 1.30: a layout always gives each action to exactly one button: on the watch a button's new choice swaps with the button that had it, and a layout the phone set with an action on two buttons is made whole as the game reads the settings, the button the phone changed keeping its action, and stored, §6.2, §16.1, §16.3; 1.29: *Fire*, single or continuous: in Premium a press can switch continuous fire on and the next off, so that firing needs no hold; Lite single, its row locked, §2, §6.1, §6.2, §6.4, §11.1, §16.1, §16.3, A.9; 1.28: the design catches up with the code, #61: trig calls by event in play, §4.1; no allocation per frame, for memory, since Monkey C counts references, §4.1, §18.4, and the simulator's timer option reads *Jitter and long frames*; the source layout as it is, §4.3; the menu's long press about 0.6 s on the epix Pro, §6.1, §6.5, A.4, §19; auto-thrust waits more than 0.35 s, §13.3; the aim solver's near-linear bound 1e-6 in the simulator as on the watch, B.4, A.7; 1.27: Auto mode, and the watch's menu hides the rows that cannot act, Lite showing Auto mode on and the shield off; *Shot range* reads `× radius`, §2, §10, §13, §16.1, §16.3, A.9; 1.26: `docs/how-it-works.md`, the code explained, its snippets held to the code by `make check-snippets`, §4.3, §17.4; 1.25: layout D: UP and DOWN turn, START fires, BACK kicks, a fourth preset, §6.2, §16.1, §16.3; 1.24: every round watch with the five buttons, an AMOLED or 64-colour MIP screen and Connect IQ 5.2.0 or newer, 51 products, §3; 1.23: the originality review gate passed, §15.5; 1.22: a long UP opens the menu on the title and game-over screens too, and a reset of the best score there makes it 0; 1.21: the product page, `docs/index.html`, in the source layout; 1.20: a reset of the best score keeps the game in progress)  
 Date: 2026-12-13  
 Owner: Wacek  
 Platform: Garmin Connect IQ device app, Monkey C  
@@ -21,7 +21,7 @@ The name is **Rockits**, a rocket among rocks (owner, 2026-12-11; it was "Wrist 
 5. [World model](#5-world-model)
 6. [Input](#6-input)
 7. [Ship physics](#7-ship-physics)
-8. [Asteroids and waves](#8-asteroids-and-waves)
+8. [Rocks and waves](#8-rocks-and-waves)
 9. [Collisions](#9-collisions)
 10. [Shield](#10-shield)
 11. [Tilt steering](#11-tilt-steering)
@@ -39,7 +39,7 @@ The name is **Rockits**, a rocket among rocks (owner, 2026-12-11; it was "Wrist 
 
 ## 1. Overview
 
-A vector-style rock-shooting game for round Garmin watches. The ship sits at the centre, rotates in fixed heading steps, fires bullets and moves by impulse "kicks". Asteroids drift in from the rim, split when shot, and wrap around the round screen antipodally.
+A vector-style rock-shooting game for round Garmin watches. The ship sits at the centre, rotates in fixed heading steps, fires bullets and moves by impulse "kicks". Rocks drift in from the rim, split when shot, and wrap around the round screen antipodally.
 
 The design was developed and tuned in a browser simulator (`design/simulator/rockits.html`, which began as a copy of the published version 8 and has since moved on: the name, the ship and its flame, and the fixes of the first build; the repository's copy is the reference). That simulator models the Connect IQ timer loop, the firmware input events and every mechanic in this document. **The constants in this document are authoritative.** The simulator is the behavioural reference: when this document is silent, match the simulator.
 
@@ -66,8 +66,8 @@ Two separate store listings with separate app IDs. Garmin's monetization has no 
 | Controls | Layout A fixed, buttons only | Three control modes: buttons, with layouts A, B, C and D, each a preset the player can change; tilt and tap, with a level and a fire button; touch, where a drag turns, swipes up and down kick and brake and a tap fires, the buttons keeping their layout |
 | Thrust | Kick on tap, arcade drag | Kick timing, all three drag modes, thrust can be turned off |
 | Weapons | Range 1.5 R, single fire (a hold on DOWN autofires) | Range ½, 1, 1.5 or 2 R, optional self-hit, single or continuous fire |
-| Waves | More asteroids and faster | Same, plus shake to restart the wave |
-| Asteroid vs asteroid | Pass through (as in the arcade original) | Pass through, bounce or split |
+| Waves | More rocks and faster | Same, plus shake to restart the wave |
+| Rock against rock | Pass through (as in the arcade original) | Pass through, bounce or split |
 | Ship protection | None, contact kills | Auto-shield, an assist under Auto mode, with duration, recharge and bounce settings |
 | Assists | None | Auto mode, on by default, and under it auto-shoot, auto-rotate, auto-thrust and auto-shield |
 | Settings | None of its own. The on-watch Settings menu lists Premium's settings as inert rows marked `· Premium`, with *Reset best score* live; no phone settings (§16.3) | Phone settings and the same on-watch Settings menu, live |
@@ -161,7 +161,7 @@ source/
   Layouts.mc             the button layouts' presets and the player's changes to them (§6.2)
   Touch.mc               the touch screen on or off, and the one place that switches it (§6.6)
   Game.mc                state machine, update(dt), waves, scoring, lives
-  World.mc               pools for asteroids, bullets, particles
+  World.mc               pools for rocks, bullets, particles
   Config.mc              Lite's fixed values, as the game plays by them (A.9)
   Render.mc              vector drawing, HUD, overlays
   ShipShape.mc           the ship's outline and its flame (§15.2)
@@ -240,21 +240,21 @@ lim = 1 + margin
 if |p| > lim:  p ← −p · (0.995 · lim / |p|)
 ```
 
-The 0.995 factor puts the object just inside the limit on the far side, so it cannot flip back on the next frame. Margins: ship `SHIP_R`, asteroid its own radius `r` (it disappears fully before reappearing), bullet 0.
+The 0.995 factor puts the object just inside the limit on the far side, so it cannot flip back on the next frame. Margins: ship `SHIP_R`, rock its own radius `r` (it disappears fully before reappearing), bullet 0.
 
-One consequence: every straight line through the centre is a closed loop of length 2 R. A bullet fired from the centre with 2 R range returns to the centre, which matters for [self-hit](#95-own-bullets).
+One consequence: every straight line through the centre is a closed loop of length 2 R. A bullet fired from the centre with 2 R range returns to the centre, which matters for [self-hit](#95-own-bullets-premium-option).
 
 ### 5.3 Pools
 
 | Pool | Capacity | Fields |
 |---|---|---|
-| Asteroids | 32 | x, y, vx, vy, size, rot, spin, ghost, shape seed, dead flag |
+| Rocks | 32 | x, y, vx, vy, size, rot, spin, ghost, shape seed, dead flag |
 | Bullets | 4 | x, y, px, py (previous position), vx, vy, life, age, wrapped flag |
 | Particles | 48 | x, y, vx, vy, life, max life |
 
-The asteroid arrays have 48 slots. A frame's fragments sit past the live asteroids until the end of the frame, while the asteroids they came from still hold their slots.
+The rock arrays have 48 slots. A frame's fragments sit past the live rocks until the end of the frame, while the rocks they came from still hold their slots.
 
-32 live asteroids is a hard bound: a wave has at most 8 large asteroids, and each large one can produce at most 4 small ones. Splits conserve that bound in every collision mode.
+32 live rocks is a hard bound: a wave has at most 8 large rocks, and each large one can produce at most 4 small ones. Splits conserve that bound in every collision mode.
 
 ## 6. Input
 
@@ -434,7 +434,7 @@ Collisions are tested once per frame, so a fast pair can pass through each other
 
 At speedMul = 1 the left side is 0.098. Every velocity change in the game (kicks, tilt thrust, all bounces) is followed by the relevant speed cap, and the wave speed ramp is capped by the same inequality (§8.3).
 
-## 8. Asteroids and waves
+## 8. Rocks and waves
 
 ### 8.1 Sizes
 
@@ -444,17 +444,17 @@ At speedMul = 1 the left side is 0.098. Every velocity change in the game (kicks
 | Medium | 0.10 | 0.17 to 0.27 | 50 | 1 |
 | Small | 0.055 | 0.26 to 0.38 | 100 | 4 |
 
-Speeds are multiplied by the wave's `speedMul`. Inverse masses apply to shield bounces relative to the ship (§10.4). Asteroid-to-asteroid collisions use mass ∝ r² instead (§9.4).
+Speeds are multiplied by the wave's `speedMul`. Inverse masses apply to shield bounces relative to the ship (§10.4). Rock-to-rock collisions use mass ∝ r² instead (§9.4).
 
 ### 8.2 Shape and spawn
 
-- Outline: 11 vertices at radius r × uniform(0.72, 1.05), with a random starting rotation and a spin of uniform(−1, 1) rad/s. Generate from a per-asteroid seed rather than storing vertex arrays.
+- Outline: 11 vertices at radius r × uniform(0.72, 1.05), with a random starting rotation and a spin of uniform(−1, 1) rad/s. Generate from a per-rock seed rather than storing vertex arrays.
 - Spawn: at a random rim angle, at distance 1 + 0.95·r (just outside the screen), moving toward a random point at distance 0.1 to 0.6 from the centre.
 - Split: two children of the next size at the parent's position, each heading off at the parent's direction ± uniform(0.4, 1.0) rad, at a speed from the child's range times speedMul. Children get `ghost` = 0.4 s (§9.4).
 
 ### 8.3 Waves
 
-- A wave has min(wave, cap) large asteroids: wave 1 one, each wave one more, up to eight from wave 8 on, where `cap` is what the watch keeps up with, eight (`Rocks.WAVE_MAX`) until its frames say otherwise (§8.4). A gentler start (owner, 2026-12-12, #73); until 1.34 it was min(2 + wave, 8), three rocks in wave 1. Seen on the owner's `epix2pro47mm`, SDK 9.3.0: wave 1 starts at one rock (`67eaadf`, 2026-12-13, *(proved)*, #7).
+- A wave has min(wave, cap) large rocks: wave 1 one, each wave one more, up to eight from wave 8 on, where `cap` is what the watch keeps up with, eight (`Rocks.WAVE_MAX`) until its frames say otherwise (§8.4). A gentler start (owner, 2026-12-12, #73); until 1.34 it was min(2 + wave, 8), three rocks in wave 1. Seen on the owner's `epix2pro47mm`, SDK 9.3.0: wave 1 starts at one rock (`67eaadf`, 2026-12-13, *(proved)*, #7).
 - When the field is clear, the next wave starts after 1.2 s. The first wave starts 0.5 s into a new game.
 - "WAVE n" shows for 1.4 s.
 - Speed ramp ("More and faster", the default and the Lite behaviour): `speedMul = min(1 + 0.1·(wave − 1), SPEED_CAP)`, where
@@ -465,7 +465,7 @@ SPEED_CAP = ((SHIP_R + r_small)/DT_CLAMP − VMAX − 0.03) / v_small_max ≈ 1.
 
   This is reached at wave 5. Beyond it, difficulty can only grow through things that do not affect per-frame motion: the count, which grows to wave 8, is the only such lever in v1.
 
-- "More asteroids" (premium option) keeps speedMul = 1.
+- "More rocks" (premium option) keeps speedMul = 1.
 - The score at the start of each wave is stored as `waveScore`, for the shake restart (§12).
 
 ### 8.4 The cap the watch sets
@@ -500,37 +500,37 @@ Every object collides as a circle. The drawn outlines are never tested.
 
 | Test | Radius |
 |---|---|
-| Bullet vs asteroid | r + `BULLET_R` (full r, so a shot through a notch in the outline still counts) |
-| Ship hull vs asteroid | `SHIP_R` + 0.9·r (0.9·r is roughly the average outline, which forgives near-misses at the spikes) |
-| Shield vs asteroid | `SHIELD_R` + 0.9·r |
-| Asteroid vs asteroid | r₁ + r₂ |
+| Bullet vs rock | r + `BULLET_R` (full r, so a shot through a notch in the outline still counts) |
+| Ship hull vs rock | `SHIP_R` + 0.9·r (0.9·r is roughly the average outline, which forgives near-misses at the spikes) |
+| Shield vs rock | `SHIELD_R` + 0.9·r |
+| Rock vs rock | r₁ + r₂ |
 | Own bullet vs ship | `SHIP_R` + `BULLET_R`, or `SHIELD_R` + `BULLET_R` when shielded |
 
 All tests compare squared distances; no square roots are needed until a contact is found.
 
 ### 9.2 Bullets are swept
 
-A bullet moves about 0.065 R per frame at 20 fps (more when fired from a moving ship), which exceeds a small asteroid's radius. A point test would let bullets pass through. Test the segment from the bullet's previous to current position against each asteroid (point-to-segment distance, Appendix B.1). On the frame a bullet wraps, the segment spans the screen, so use a point test for that frame.
+A bullet moves about 0.065 R per frame at 20 fps (more when fired from a moving ship), which exceeds a small rock's radius. A point test would let bullets pass through. Test the segment from the bullet's previous to current position against each rock (point-to-segment distance, Appendix B.1). On the frame a bullet wraps, the segment spans the screen, so use a point test for that frame.
 
-### 9.3 Ship vs asteroid
+### 9.3 Ship vs rock
 
-Point test once per frame, which the speed cap makes safe (§7.4). If the shield is not active and the ship is not invulnerable: split the asteroid (no score), explode the ship, lose a life, enter the Dying state.
+Point test once per frame, which the speed cap makes safe (§7.4). If the shield is not active and the ship is not invulnerable: split the rock (no score), explode the ship, lose a life, enter the Dying state.
 
-### 9.4 Asteroid vs asteroid (premium)
+### 9.4 Rock against rock (premium)
 
 | Mode | Behaviour |
 |---|---|
 | Pass through (Lite, and premium option) | No test. Matches the arcade original. |
-| Bounce (premium default) | Elastic impulse along the contact normal with mass ∝ r². A large asteroid is about ten times a small one. |
-| Split | Apply the bounce impulse, then split every medium or large asteroid in the pair. Small ones only bounce. No score. |
+| Bounce (premium default) | Elastic impulse along the contact normal with mass ∝ r². A large rock is about ten times a small one. |
+| Split | Apply the bounce impulse, then split every medium or large rock in the pair. Small ones only bounce. No score. |
 
 Details:
 
 - Only closing pairs (normal relative speed < 0) receive an impulse. Overlapping pairs are always separated, each moved in proportion to its inverse mass.
 - Speeds are capped at the size's maximum times speedMul after each bounce. This keeps the tunnelling budget and is the one place energy is not conserved.
-- Asteroids with `ghost` > 0 are skipped. Sibling fragments start overlapping; without the 0.4 s grace period they would collide at once and, in split mode, cascade on the first frame.
+- Rocks with `ghost` > 0 are skipped. Sibling fragments start overlapping; without the 0.4 s grace period they would collide at once and, in split mode, cascade on the first frame.
 - In split mode the impulse comes first, so fragments fly off in the post-collision direction.
-- Cost: all pairs, O(n²). The worst case is 32 asteroids, which is 496 pair tests per frame, about 10,000 per second. Measured on the owner's `epix2pro47mm` (SDK 9.3.0, `67eaadf`, 2026-12-13, #11), at Premium, whose default is *Bounce*, the run's settings not recorded: the update's median is 10 ms in play and 168 ms in *Worst case* with 32 rocks, about 17 times *(proved)* (§18.3). The rocks on the screen in play were not recorded; from 8 rocks to 32 the pairs grow from 28 to 496, about 18 times, so the figures are consistent with the pairs dominating the update at many rocks, but do not show it: the update is timed as a whole. Too slow there: cutting the pairs' cost, a cheap reject of far-apart pairs or a 4×4 grid testing only neighbouring cells, is #86's.
+- Cost: all pairs, O(n²). The worst case is 32 rocks, which is 496 pair tests per frame, about 10,000 per second. Measured on the owner's `epix2pro47mm` (SDK 9.3.0, `67eaadf`, 2026-12-13, #11), at Premium, whose default is *Bounce*, the run's settings not recorded: the update's median is 10 ms in play and 168 ms in *Worst case* with 32 rocks, about 17 times *(proved)* (§18.3). The rocks on the screen in play were not recorded; from 8 rocks to 32 the pairs grow from 28 to 496, about 18 times, so the figures are consistent with the pairs dominating the update at many rocks, but do not show it: the update is timed as a whole. Too slow there: cutting the pairs' cost, a cheap reject of far-apart pairs or a 4×4 grid testing only neighbouring cells, is #86's.
 
 ### 9.5 Own bullets (premium option)
 
@@ -566,13 +566,13 @@ A collision while recharging kills. Respawn and a new game reset the shield to r
 
 ### 10.3 Triggers
 
-The shield triggers itself. Each frame, for every asteroid not shot in that frame, solve the time t at which the relative motion first reaches the shield contact distance `SHIELD_R` + 0.9·r ([contactTime](#b2-contacttime)). If any t < `SHIELD_LOOKAHEAD` = 0.2 s, activate. The lookahead must be longer than `DT_CLAMP`, or a fast contact can land between two frames before the shield is up. Because the test uses relative velocity, rocks that will pass wide or are moving away do not waste the shield. With self-hit on, armed own bullets are included.
+The shield triggers itself. Each frame, for every rock not shot in that frame, solve the time t at which the relative motion first reaches the shield contact distance `SHIELD_R` + 0.9·r ([contactTime](#b2-contacttime)). If any t < `SHIELD_LOOKAHEAD` = 0.2 s, activate. The lookahead must be longer than `DT_CLAMP`, or a fast contact can land between two frames before the shield is up. Because the test uses relative velocity, rocks that will pass wide or are moving away do not waste the shield. With self-hit on, armed own bullets are included.
 
 There was a second trigger, both rotate buttons pressed together, until 1.12. In layout B those are DOWN and START, which lock the watch (§6.1), so it was dropped with its setting (#22).
 
 ### 10.4 Bounce
 
-Elastic impulse along the contact normal n (from ship to asteroid), restitution 1:
+Elastic impulse along the contact normal n (from ship to rock), restitution 1:
 
 ```
 vn = (v_ast − v_ship) · n               only if vn < 0 (closing)
@@ -587,7 +587,7 @@ then cap both speeds; separate the overlap in proportion to inverse mass
 | Rigid ship | 1 | 0 |
 | By mass | 0 (large), 1 (medium), 4 (small) | 1 |
 
-Head-on results for closing speed u, by mass: small asteroid +1.6u and ship 0.4u; medium both u (normal components swap); large 0 and ship 2u. A ship that cannot move (thrust off, button steering) always behaves as rigid.
+Head-on results for closing speed u, by mass: small rock +1.6u and ship 0.4u; medium both u (normal components swap); large 0 and ship 2u. A ship that cannot move (thrust off, button steering) always behaves as rigid.
 
 ### 10.5 Feedback
 
@@ -642,7 +642,7 @@ Counting alternating peaks, not peak force, is what separates a shake from a har
 
 ### 12.2 Restart semantics
 
-- Clear asteroids, bullets and particles. Recentre the ship with zero velocity.
+- Clear rocks, bullets and particles. Recentre the ship with zero velocity.
 - Restore the score to `waveScore`, so reshuffling cannot farm points.
 - Lives lost during the wave stay lost.
 - Respawn the same wave number at the same speedMul with new random spawn points.
@@ -665,21 +665,21 @@ Premium only. Four independent assists, auto-shoot, auto-rotate, auto-thrust and
 Each frame, if at least `AUTOFIRE` has passed since the last auto-shot and fewer than 4 bullets are in flight:
 
 1. Simulate a bullet fired now along the heading, including the ship's velocity, with lifetime range/`BULLET_V`.
-2. For each asteroid, find the closest approach of that bullet within its lifetime ([predictHit](#b3-predicthit)). It counts if the gap is within 0.85·r + `BULLET_R`.
-3. Skip asteroids that a bullet already in flight is predicted to hit.
+2. For each rock, find the closest approach of that bullet within its lifetime ([predictHit](#b3-predicthit)). It counts if the gap is within 0.85·r + `BULLET_R`.
+3. Skip rocks that a bullet already in flight is predicted to hit.
 4. Fire at the first remaining match.
 
 ### 13.2 Auto-rotate
 
-1. Pick the asteroid with the earliest hull contact within 2.5 s (contact distance `SHIP_R` + 0.9·r + 0.03).
-2. Solve the lead angle |p + u·t| = B·t for the earliest positive t, where p and u are the asteroid's position and velocity relative to the ship and B = `BULLET_V` ([aimSolution](#b4-aimsolution)).
+1. Pick the rock with the earliest hull contact within 2.5 s (contact distance `SHIP_R` + 0.9·r + 0.03).
+2. Solve the lead angle |p + u·t| = B·t for the earliest positive t, where p and u are the rock's position and velocity relative to the ship and B = `BULLET_V` ([aimSolution](#b4-aimsolution)).
 3. Round to the nearest heading step and turn toward it the short way round, at the same rate as a held rotate button. Turning at manual speed keeps the assist from playing the game for you.
 
 ### 13.3 Auto-thrust
 
 Only when the ship can move, the shield is not active, and more than 0.35 s have passed since the last automatic kick:
 
-1. Find the asteroid with the earliest hull contact within 0.9 s (margin 0.02).
+1. Find the rock with the earliest hull contact within 0.9 s (margin 0.02).
 2. Compare the closest-approach gap over the next 2 s with the current velocity and with one forward kick added ([missDistance](#b5-missdistance)).
 3. Kick only if the gap widens by more than 0.01 R. The ship can only kick forward, so this is the whole decision. The kick's flame is orange instead of red (§15.2).
 
@@ -699,14 +699,14 @@ Title and Over have a menu of their own, which the diagram leaves out: hold UP f
 
 | State | Behaviour |
 |---|---|
-| Title | Demo asteroids drift. START or tap starts a game. Long-press UP opens the menu, and starts no game. BACK is not consumed, so the app exits. Shows the build (LITE, PREMIUM, or DEV with the switch's current edition). |
+| Title | Demo rocks drift. START or tap starts a game. Long-press UP opens the menu, and starts no game. BACK is not consumed, so the app exits. Shows the build (LITE, PREMIUM, or DEV with the switch's current edition). |
 | Play | Full input and simulation. Long-press UP opens the menu. |
-| Dying | 1.6 s explosion. Asteroids keep moving. Inputs are ignored. Then respawn at the centre with 2.5 s of invulnerability (the ship blinks), or go to Over. |
+| Dying | 1.6 s explosion. Rocks keep moving. Inputs are ignored. Then respawn at the centre with 2.5 s of invulnerability (the ship blinks), or go to Over. |
 | Over | Shows the score and the high score. START or tap plays again, long-press UP opens the menu, BACK exits. |
 | Menu | Menu2 pushed over the game; the timer is stopped. In play, the pause menu, titled *Paused*: Resume, Restart, Settings, About, Quit, in every build (the development build's rows before Quit; *About* since #67, owner, 2026-12-12). BACK resumes. On the title and game-over screens, where START starts a game, titled with the app's name (*Rockits*, *Rockits Premium*): Settings, About, Quit (owner, 2026-12-12, #46); BACK goes back to that screen. One `PauseMenu`, whose rows follow whether a game is in progress. *About* is in this menu on every screen and nowhere else: it is not a setting, so it is not in the Settings menu (#67). |
 
 - A new game: score 0, 3 lives, wave 0, ship at the centre heading up, 1.5 s invulnerability.
-- Scoring: 20, 50 and 100 points for large, medium and small asteroids shot by the player. Collision splits score nothing.
+- Scoring: 20, 50 and 100 points for large, medium and small rocks shot by the player. Collision splits score nothing.
 - High score: stored with `Application.Storage` under its own key, per app. A game counts however it ends: the last life lost, Restart, or the app left; once, as it ends, so only a game in progress is counted. Lite, Premium and the development build are separate apps, so each keeps its own.
 - Resetting the high score (owner, 2026-12-12, #40): *Reset best score* on the watch's Settings menu, in every edition, Lite included, asks *Reset the best score?* (a `WatchUi.Confirmation`); yes starts the best over all games again, and no leaves it. The game in progress is not reset: from the pause menu, on yes that game's score becomes the best, stored and in the game, so that it is 0 only when the game has none yet, and it rises as the game goes on, as for any record (owner, 2026-12-12). With no game in progress, from the title or game-over screen's menu (#46), yes makes the best 0: the game over was counted as it ended and does not come back as the best, at the next game or when the app is left (only a game in progress is counted). The row shows the record as it stands, the game's score once it beats the stored best, the stored best with no game in progress. A shake's roll-back of the score (§12.2) can leave the best above the score the game ends with, the peak the reset stored; no more can be gained that way. The phone has no such row: the high score is in the app's storage on the watch, which the phone's settings do not reach.
 - Quit pops the root view, which exits the app.
@@ -719,7 +719,7 @@ Vector lines on black. Line width W/190 on AMOLED (about 2.4 px at 454) and 2 px
 
 | Element | AMOLED | MIP |
 |---|---|---|
-| Asteroids | #E6EFFF | white |
+| Rocks | #E6EFFF | white |
 | Ship | white | cyan |
 | Flame, the player's kick or tilt | #FF5A4A | red (#FF0000) |
 | Flame, the autopilot's kick | #FFB24A | orange (#FFAA00) |
@@ -735,7 +735,7 @@ The palette is a `jsonData` resource: the AMOLED one in `resources/`, the MIP on
 - **Ship:** a space shuttle seen from above, in outline only (owner, 2026-12-11): a slim body and swept wings, ending with the tail on one flat line, the polygon in [Appendix A.2](#a2-ship). The body is no slimmer because the hull is only some 25 pixels wide, 17 on the smaller MIP screens, and its two sides would run together. Whatever the shape, keep it within the hull circle `SHIP_R` and keep the nose at 1.2·`SHIP_R`, so collisions and bullet spawning are unaffected. The spare-lives icons use the same shape.
 - **Flame:** a thick line along the ship's axis, behind the flat back: 0.4 wide, about 5 px on the 416 px epix Pro, which is wider than the line width of §15.1 on every product (2.6 px on the 218 px MIP screens, against their 2 px pen), so the width needs no floor; from A to A + L behind the centre, with L flickering from 0.8 to 1.0 (0.9 nominal), times (0.75 + 0.45·thrust) when driven by tilt. A is 0.95, or further where a small screen would leave too little room: A = max(0.95, 0.67 + (pen/2 + 2 px) / hull radius), so that 2 px separate the flame from the edge of the back's stroke at 0.67; the stroke's anti-aliasing and the fill's rounding take about one, and one row stays dark at every heading (1.06 on the 218 px MIP screens, 0.95 from 360 px up). The watch draws it as a filled bar of four corners (`fillPolygon`), not as a line of that pen width: *(proved)* the Connect IQ simulator (SDK 9.3.0, `epix2pro47mm`, anti-aliasing on) draws a `drawLine` after `setPenWidth(5)` with round ends, which lengthened the flame by half its width at each end and joined it to the back. Red when the player kicks or thrusts, orange when the autopilot kicks (§13.3), so that the assist shows (owner, 2026-12-11). It was a 2 px line across the back until the owner found it barely seen on the watch (owner, 2026-12-12, #79); the thick flame is seen on the owner's `epix2pro47mm`, SDK 9.3.0 (`67eaadf`, 2026-12-13, *(proved)*, #7).
 - **Bullets:** filled circles of radius max(1.5 px, `BULLET_R`·s).
-- **Particles:** small squares fading over 0.3 to 1.0 s. Bursts: 5 + 2·size per asteroid destroyed, 18 for the ship, 3 for each shield or bullet impact.
+- **Particles:** small squares fading over 0.3 to 1.0 s. Bursts: 5 + 2·size per rock destroyed, 18 for the ship, 3 for each shield or bullet impact.
 
 ### 15.3 HUD
 
@@ -769,11 +769,11 @@ Copyright protects a game's expression (its artwork, animation, sounds and overa
 | HUD | Our own layout (§15.3). Use device fonts or our own; do not imitate the original's score font. |
 | Colour | Keep the palettes in §15.1. |
 
-**Already original, keep as is:** rock outlines generated per asteroid from a seed (§8.2), never a fixed set of shapes; antipodal wrap on a round screen; kick thrust; the shield; tilt steering; the autopilot; shake to restart.
+**Already original, keep as is:** rock outlines generated from each rock's own seed (§8.2), never a fixed set of shapes; antipodal wrap on a round screen; kick thrust; the shield; tilt steering; the autopilot; shake to restart.
 
 **Must not use:** the original's sound effects or recreations of them; its flying-saucer enemies (any future enemy gets its own design); its fixed rock outlines; its screenshots, artwork or logo anywhere, store listing included.
 
-**Store description:** describing the genre, for example "an asteroid-shooting arcade game for your wrist", is fine. Do not present the app as *Asteroids* or as a version of it.
+**Store description:** describing the genre, for example "a rock-shooting arcade game for your wrist", is fine. Do not present the app as *Asteroids* or as a version of it.
 
 **Review gate before M2:** put screenshots of the title screen, gameplay and icon side by side with the original and check each row of the tables above. Record the outcome in the repository. This is general guidance, not legal advice; a short review by an IP lawyer before the commercial release is recommended.
 
@@ -781,7 +781,7 @@ Copyright protects a game's expression (its artwork, animation, sounds and overa
 
 | Element | Found |
 |---|---|
-| Name and title treatment | *Rockits*; the title screen's ROCKITS in the device font, in the accent colour, with the build label above. No "Asteroids" in any name, string, icon, store title or store text. The browser simulator's labels say *Rocks* too (*Rocks*, *Rock against rock*, *More rocks*). Internal identifiers still say it, which no player sees: the property key `asteroids` (the *Rocks* setting), the string id `SettingAsteroids`, the simulator's setting keys and function names, and names in the tests and `tools/make-golden.py`; left as they are, for the owner to decide (renaming the key resets that setting once) |
+| Name and title treatment | *Rockits*; the title screen's ROCKITS in the device font, in the accent colour, with the build label above. No "Asteroids" in any name, string, icon, store title or store text. The browser simulator's labels say *Rocks* too (*Rocks*, *Rock against rock*, *More rocks*). Internal identifiers, which no player sees, say *rock* too, the word's abbreviation included: the property keys `rocks` and `rockHits` (the *Rocks* and *Rock against rock* settings), the string ids `SettingRocks`, `SettingRockHits` and `RockHits*`, the simulator's setting keys, `G.rocks` and function names (`makeRock`, `splitRock`, `capRock`, `rockCollisions`), and the tests and `tools/make-golden.py` with them (owner, 2026-12-13, #102; nothing had shipped, so no stored setting was lost) |
 | Ship silhouette | The shuttle outline of A.2, not a notched triangle; the spare-lives icons are the same outline |
 | Flame | A thick line along the axis behind the flat back, red, orange for the autopilot; not a V or a triangle (#79; it was a straight line across the back when the gate passed) |
 | Rock outlines | Eleven vertices per rock from its seed (8.2): every capture shows a different set of irregular outlines, no fixed shapes |
@@ -845,8 +845,8 @@ This table is the schema. `tools/check-settings.py` reads it and holds the prope
 | shield | off, 1 s, 2 s, permanent | 2 s | *Auto-shield*; autoMode on, else no shield and hidden on the watch |
 | recharge | 2, 4, 8 s | 4 s | a timed shield (autoMode on, shield 1 s or 2 s), else hidden on the watch |
 | bounce | rigid, mass | mass | a shield (autoMode on, shield not off), else hidden on the watch |
-| asteroids | on, off | on | |
-| astHits | pass, bounce, split | bounce | asteroids on |
+| rocks | on, off | on | |
+| rockHits | pass, bounce, split | bounce | rocks on |
 | difficulty | count, speed | speed | |
 | drag | none, light, arcade | arcade | ship can move |
 
@@ -854,7 +854,7 @@ This table is the schema. `tools/check-settings.py` reads it and holds the prope
 
 - Changing the heading count remaps the current heading: h ← round(h·N_new/N_old) mod N_new.
 - Changing the shield settings, Auto mode among them, resets the shield to ready.
-- Turning asteroids off clears the field and stops waves. Turning them back on starts a wave after 0.5 s.
+- Turning rocks off clears the field and stops waves. Turning them back on starts a wave after 0.5 s.
 - When the ship can no longer move (thrust off and button steering), zero its velocity and recentre it.
 
 ### 16.3 The on-watch menu in each edition
@@ -936,7 +936,7 @@ With the development build's switch on Lite, the game reads no Premium settings,
 | `Edition.hasAccelerometer()`, `Edition.hasTouchScreen()` | `true`, so that Lite shows the rows locked | what the watch has (§3.1) |
 | Settings rows | locked (§16.3) | live |
 
-Shared and ungated: the game loop, input bindings, kick thrust, drag, wrap, waves, their cap (§8.4) and speed ramp, ship, bullet and asteroid collisions, scoring, rendering, the pause menu, the Settings menu shell, About and the high score.
+Shared and ungated: the game loop, input bindings, kick thrust, drag, wrap, waves, their cap (§8.4) and speed ramp, ship, bullet and rock collisions, scoring, rendering, the pause menu, the Settings menu shell, About and the high score.
 
 The arrangement fails closed:
 
@@ -1009,7 +1009,7 @@ Coverage of the pure core:
 
 - wrap: crossing, margin, no double flip on the next frame
 - `segHit`, `contactTime`, `predictHit`, `aimSolution`, `missDistance` (Appendix B)
-- impulse: momentum and the head-on Δv table in §10.4; asteroid-asteroid with masses r²
+- impulse: momentum and the head-on Δv table in §10.4; rock against rock, with masses r²
 - kick: cap, Newtonian deadband, press-then-undo restores velocity exactly
 - drag: frame-rate independence (one 0.1 s step equals two 0.05 s steps)
 - speed ramp and `SPEED_CAP` value; the waves' curve, min(wave, cap)
@@ -1033,7 +1033,7 @@ Milestone M0 builds the first version of the development build's instruments (§
 
 1. Every input event with timestamps: press, release, `onKey`, `onMenu`, for each button, short and long presses, and two-button chords.
 2. Timer intervals over a minute at 50 ms, idle and with a full redraw.
-3. Frame cost: time for 32 asteroid outlines, the HUD and 4 bullets.
+3. Frame cost: time for 32 rock outlines, the HUD and 4 bullets.
 4. Accelerometer samples: axis orientation at known tilts, shaking, flicking, normal wrist play.
 5. Backlight behaviour while the app holds it on.
 6. Touch in play (#75), with the *Touch probe* row on: every touch event a device app gets during a game, `onSwipe` (direction), `onFlick` (direction, distance, speed, end point), `onDrag` (start, moves, stop, with coordinates; the moves logged at most every 50 ms, all counted), `onTap`, `onHold` and `onRelease` (coordinates), and every meaning the firmware makes of a gesture, `onBack`, `onMenu`, `onSelect`, `onNextPage`, `onPreviousPage`, `onNextMode`, `onPreviousMode`, each with its time, all of them only while the row is on (with it off, `onBack` and `onMenu` alone, as before); a meaning that follows a key's press is the key's and counted apart. The *Touch* page counts them since *Clear figures*, says whether touch is on as the watch reports it (`getTouchEventsConfiguration`, API 5.2.0), and gives the time from a drag's start, the finger landing, to the same touch's first `onSwipe` and first `onBack` (median and worst); the log has those, and the times to the first `onFlick`, `onSelect` and `onNextPage` or `onPreviousPage`, each with its own figures. An answer is timed only from the touch it belongs to: while the finger is down or within 100 ms of its lifting, and within 2 s of its landing, never from an older touch. It is to answer, on the owner's `epix2pro47mm`: which gestures reach the game in play, and whether a swipe to the right arrives as `onBack` (§6.1) and no `onSwipe`; how long after the finger lands a swipe is recognised; whether `onDrag` comes often enough to steer by; and whether swipes and taps are told apart at the speed of play. The owner's script is in `docs/development.md`, *What to find out on the watch*; the results, from the owner's photographs of the *Touch* page and the device log (2026-12-12, `epix2pro47mm`, 20cee5a, SDK 9.3.0), *(proved)*: right swipes 0 of 10 to `onSwipe`, all 10 as `onBack`; left, up and down swipes 12, 10 and 11, each after its page meaning; 21 flicks for the 20 fast swipes; from the finger landing to the swipe 150 ms median, 1,235 ms worst (31 swipes), to a swipe's back 131 ms median; every swipe and swipe's back 6 to 8 ms after the drag's stop; 43 drags with 242 moves, a move every 41 to 44 ms; 5 taps, each `onSelect` then `onTap`; 1 hold of 2. They are in §6.1 and decided the Touch control mode (§6.6).
@@ -1069,7 +1069,7 @@ Sideload with `make sideload` (`tools/sideload.sh`), each edition, and check on 
 
 - BACK never exits during play; it exits from the title and game-over screens.
 - Long-press UP opens the menu and never kicks the ship as it does. It opens the menu on the owner's `epix2pro47mm`, firmware 28.08, SDK 9.3.0 (2026-12-12, `cf34a15`, *(proved)*).
-- Worst-case play (32 asteroids, *Worst case*): measure its frames and record them in §18.3 and `docs/performance.md`. The first draft asked for 18 fps or better; on the owner's `epix2pro47mm` it runs at about 3.5 fps with Premium's default *Bounce*, the run's settings not recorded (2026-12-13, *(proved)*, #11), slower than real time. The waves' cap (§8.4) keeps real play from it, and making it cheaper is #86's. *Split* with every assist on was not measured.
+- Worst-case play (32 rocks, *Worst case*): measure its frames and record them in §18.3 and `docs/performance.md`. The first draft asked for 18 fps or better; on the owner's `epix2pro47mm` it runs at about 3.5 fps with Premium's default *Bounce*, the run's settings not recorded (2026-12-13, *(proved)*, #11), slower than real time. The waves' cap (§8.4) keeps real play from it, and making it cheaper is #86's. *Split* with every assist on was not measured.
 - Late waves keep real time (§8.4): the development build's *Instruments*, *Frames*, show the wave cap and the time the last wave lost to the clamp (read with the page off while playing, §8.4); where the cap settles on each of the owner's watches is recorded here and in `docs/performance.md`.
 - No visible stutter over a 5-minute session.
 - Lite's locked rows and Premium's live ones both read correctly on the watch (§16.3).
@@ -1088,7 +1088,7 @@ The playbook's rule for every project (`reference/performance.md`, *Every face: 
 | Two- and three-button touch watches | Open | §3.1 admits them, but nothing in §6 lets them kick or turn both ways. Left out until there are touch controls. |
 | Long-press UP event sequence | Settled on the epix Pro; the fēnix 7X not run | On the epix Pro the UP press arrives at once and `onMenu` after about 0.6 s (555 to 622 ms), and short taps last 65 to 200 ms (§6.1, *(proved)*, #7), so both kick-timing modes work as written (§6.5). Only the epix Pro was tested for 0.1.0 (#84). |
 | Two-button chords | Settled | DOWN + START locks the watch, so the shield chord is gone (§6.1, §10.3); it is also turning with DOWN while firing with START, in layouts C and D. Rotating while firing on other buttons is still to be measured: the 0.1.0 run did not (#84). |
-| Monkey C performance | Measured on the epix Pro; #86 | Per-frame drawing cost and O(n²) asteroid collisions. On the owner's `epix2pro47mm`: about 17.5 fps in play, about 3.5 in *Worst case*, where the update's median is 168 ms (§18.3, *(proved)*, #11), consistent with the rock pairs dominating it (§9.4); what makes up the rest of the interval in play is not timed (§8.4). The waves' cap (§8.4) keeps a slow watch at real time, with fewer rocks; cheaper pairs and drawing are #86's. |
+| Monkey C performance | Measured on the epix Pro; #86 | Per-frame drawing cost and O(n²) rock collisions. On the owner's `epix2pro47mm`: about 17.5 fps in play, about 3.5 in *Worst case*, where the update's median is 168 ms (§18.3, *(proved)*, #11), consistent with the rock pairs dominating it (§9.4); what makes up the rest of the interval in play is not timed (§8.4). The waves' cap (§8.4) keeps a slow watch at real time, with fewer rocks; cheaper pairs and drawing are #86's. |
 | Accelerometer axes and thresholds | Axes settled; thresholds open | x across the face and y along it, both signs *(proved)* on the epix Pro (§11.2, #30, #7). The shake's thresholds and how often `getInfo()` has a new sample are still to measure: the 0.1.0 run logged no samples (#84). |
 | Screen lit through a long game | Open | `Attention.backlight` throws after about a minute on a screen with burn-in protection, and the watch's own timeout applies then (§4.2); whether that keeps the screen lit through play was not checked in the 0.1.0 run (#84). |
 | VAT on sales | Open | Check the first sales report. |
@@ -1104,9 +1104,9 @@ Tracking follows the playbook (`reference/tracking.md`): the label taxonomy, a r
 | Milestone | Scope | Done when |
 |---|---|---|
 | M0. Settle and probe | The questions in §20.1. The development build's first instruments (§18.3) | Answers recorded; event sequences, timer jitter, frame cost and sensor axes recorded for each of the owner's watches |
-| M1. Lite core | The repository in the §4.3 layout from the first commit, all three jungles and manifests (Premium empty), the `Makefile`, tracking, `build.yml` on GitHub-hosted runners; loop, ship (rotate, fire, kick), asteroids, splitting, waves and speed ramp, collisions, lives, score, pause menu, Settings menu with locked rows and About, high score; `make golden` | Playable on the watch at real speed, the waves' cap holding where the frames do not (§8.4); unit tests and goldens pass; CI green with its log read once |
+| M1. Lite core | The repository in the §4.3 layout from the first commit, all three jungles and manifests (Premium empty), the `Makefile`, tracking, `build.yml` on GitHub-hosted runners; loop, ship (rotate, fire, kick), rocks, splitting, waves and speed ramp, collisions, lives, score, pause menu, Settings menu with locked rows and About, high score; `make golden` | Playable on the watch at real speed, the waves' cap holding where the frames do not (§8.4); unit tests and goldens pass; CI green with its log read once |
 | M2. Lite release | MIP palette and the display-type verdict, the product list, the title, launcher icons, store texts and imagery, `release.yml` and the `release` environment | §15.5 review gate passed; Lite published; `docs/performance.md` |
-| M3. Premium subsystems | In order of risk: settings infrastructure (§16), shield, asteroid physics, tilt, shake, autopilot, self-hit. Lite frozen | Each subsystem passes its tests, its goldens and its device checklist items |
+| M3. Premium subsystems | In order of risk: settings infrastructure (§16), shield, rock physics, tilt, shake, autopilot, self-hit. Lite frozen | Each subsystem passes its tests, its goldens and its device checklist items |
 | M4. Premium release | Premium's icon with its mark, cover, store texts and imagery; priced at its first upload | Premium published |
 
 ### 20.1 Settle with the owner first
@@ -1166,7 +1166,7 @@ All distances in R (screen radius), speeds in R/s, times in seconds unless marke
 | `BRAKE` | 0.18 R/s off the speed a swipe down, a kick's (§6.6) |
 | Menu long press | about 0.6 s (firmware; 555 to 622 ms measured on the owner's epix Pro, the logs of 2026-12-11 and 2026-12-12, §6.1) |
 
-### A.5 Asteroids and waves
+### A.5 Rocks and waves
 
 | Name | Value |
 |---|---|
@@ -1220,7 +1220,7 @@ All distances in R (screen radius), speeds in R/s, times in seconds unless marke
 
 ### A.9 Lite fixed values
 
-layout A, steer buttons, thrust kick, kickTiming release, headings 32, shake off, fireMode single, range 1.5, selfShoot off, autoMode on, autoShoot off, autoRotate off, autoThrust off, shield off (*Auto-shield*), asteroids on, astHits pass, difficulty speed, drag arcade. Auto mode on is what Lite's menu shows, Premium's default (§16.3); with every assist off, Auto-shield included, and no autopilot or shield in Lite, no assist acts.
+layout A, steer buttons, thrust kick, kickTiming release, headings 32, shake off, fireMode single, range 1.5, selfShoot off, autoMode on, autoShoot off, autoRotate off, autoThrust off, shield off (*Auto-shield*), rocks on, rockHits pass, difficulty speed, drag arcade. Auto mode on is what Lite's menu shows, Premium's default (§16.3); with every assist off, Auto-shield included, and no autopilot or shield in Lite, no assist acts.
 
 ## 22. Appendix B. Algorithms
 
@@ -1252,7 +1252,7 @@ contactTime(p, v, R):
 
 ### B.3 predictHit
 
-Does a bullet at q with velocity w pass through asteroid a within its life?
+Does a bullet at q with velocity w pass through rock a within its life?
 
 ```
 predictHit(q, w, life, a):
@@ -1292,7 +1292,7 @@ missDistance(a, s):
 
 ### B.6 Impulse
 
-Used for shield bounce and asteroid-asteroid bounce.
+Used for shield bounce and the bounce of rock against rock.
 
 ```
 n = (b.pos − a.pos)/|b.pos − a.pos|

@@ -40,8 +40,8 @@
     <property id="shield" type="number">2</property>
     <property id="recharge" type="number">1</property>
     <property id="bounce" type="number">1</property>
-    <property id="asteroids" type="number">0</property>
-    <property id="astHits" type="number">1</property>
+    <property id="rocks" type="number">0</property>
+    <property id="rockHits" type="number">1</property>
     <property id="difficulty" type="number">1</property>
     <property id="drag" type="number">2</property>
 </properties>
