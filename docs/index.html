@@ -182,7 +182,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <h2 id="plays-h">How it plays</h2>
     <div class="ideas">
       <div class="idea"><h3>The rocket and the kick</h3>
-        <p>Your rocket starts in the middle of the screen, nose up. It turns in steps, 32 to a whole turn, fires from its nose, and moves by kicks: each press of thrust gives it a push along its heading, with a short flame, and it glides and slows. Kicks add up the way arrows do, so to stop you turn round and kick against your drift.</p>
+        <p>Your rocket starts in the middle of the screen, nose up. It turns in steps, 32 to a whole turn (16 or 64 in Premium, if you choose), fires from its nose, and moves by kicks: each press of thrust gives it a push along its heading, with a short flame, and it glides and slows. Kicks add up the way arrows do, so to stop you turn round and kick against your drift.</p>
         <p>The game has no sound: a kick and a lost rocket are felt through the watch's vibration instead.</p>
         <a class="detail" href="game.html#moving">Moving, in detail</a></div>
       <div class="idea"><h3>The round screen wraps</h3>
@@ -202,7 +202,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <a class="detail" href="game.html#assists">The assists, in detail</a></div>
       <div class="idea"><h3>Three ways to play</h3>
         <p>Lite plays on the buttons, layout A. Premium adds layouts B, C and D, each a preset whose buttons you can change, and two more control modes: <i>Tilt and tap</i>, rolling the watch to turn, tipping it away to thrust and tapping the screen to fire; and <i>Touch</i>, dragging sideways to turn like a dial and swiping up to kick, on watches with a touch screen.</p>
-        <a class="detail" href="#controls">Every layout, under Controls</a></div>
+        <a class="detail" href="game.html#controls">The three ways, in detail</a></div>
       <div class="idea"><h3>The best score</h3>
         <p>The game keeps your best score on the watch and shows it when a game is over; Lite and Premium each keep their own. To start it over, open the menu, <i>Settings</i>, <i>Reset best score</i>, and confirm: from the title or game-over screen the best goes back to 0; from a paused game, that game's score becomes the best, and raises it as you play on.</p>
         <a class="detail" href="game.html#shake">The best score, in detail</a></div>
@@ -229,6 +229,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
       <p><b>The watch's own hot keys come first.</b> A game cannot turn them off. If holding DOWN or START, or pressing two buttons together, does something else on your watch (Do Not Disturb, the controls menu, the lock, the touch screen), turn that hot key off in the watch's settings while you play: layout A's autofire needs a long DOWN that does nothing else, and those of Premium's layouts C and D a long START; or, in Premium, set <i>Fire</i> to <i>Continuous</i>. If DOWN and START together lock your watch, turning with DOWN while firing with START in layouts C and D locks it too.</p>
       <p class="muted">The touch screen is off during a game, except in Premium's tilt and tap mode, which fires by a tap, and its touch mode, which steers by the screen.</p>
     </div>
+    <p>The layouts, the long presses, <i>Fire</i>, the hot keys, tilt and tap, and touch, in full: <a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/controls.md">Controls</a>.</p>
   </section>
 
   <section id="editions" aria-labelledby="editions-h">
@@ -282,7 +283,9 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
          epix2pro47mm. Here they are copies as lossless WebP (cwebp -lossless -z 9), since *.png is in
          Git LFS, which Pages does not serve. make graphics does not write them: convert them again
          after it. RockitsMip.webp is the same first scene on a fenix7x, from make preview DEVICE=fenix7x
-         (.dev/scratchpad/preview/frame-01-lite-in-play.png), converted the same way.
+         (.dev/scratchpad/preview/frame-01-lite-in-play.png, 430 x 600), scaled to 400 px wide,
+         twice its shown width (magick -filter Lanczos -resize 400x), then cwebp -q 90 -m 6 -alpha_q 100:
+         lossy, since the scaled watch body compresses poorly without loss (99 KB against 29).
          preview.jpg, the link preview (game.html's too): three raw 416 x 416 captures as dials on
          1200 x 630, background #0b0e13, dials 379 px across at x 212.5, 600.5 and 988.5, a 2.5 px
          #474e57 edge and an #262a30 bezel round a black screen 352 px across, each capture 338 px
@@ -307,7 +310,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
       </div>
       <h3>On a MIP screen</h3>
       <div class="shots">
-        <figure class="shot"><img src="images/RockitsMip.webp" width="430" height="600" alt="Rockits Lite in play on a fēnix 7X, a 64-colour MIP screen: the score 1240, the rocket in cyan with its red flame, a yellow shot and white rocks"><figcaption>On a fēnix 7X, a 64-colour MIP screen</figcaption></figure>
+        <figure class="shot"><img src="images/RockitsMip.webp" width="400" height="558" alt="Rockits Lite in play on a fēnix 7X, a 64-colour MIP screen: the score 1240, the rocket in cyan with its red flame, a yellow shot and white rocks"><figcaption>On a fēnix 7X, a 64-colour MIP screen</figcaption></figure>
       </div>
     </div>
   </section>
@@ -335,7 +338,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <tbody>
           <tr><th scope="row">In play</th><td>about 17.5 frames a second; 19 frames in 20 come at 11.6 a second or faster</td></tr>
           <tr><th scope="row">32 rocks at once</th><td>about 3.5 frames a second, in a test scene of the development build; a real game holds fewer, since the waves stop growing where the watch slows</td></tr>
-          <tr><th scope="row">Memory</th><td>95 of the 763 KB the watch gives the game</td></tr>
+          <tr><th scope="row">Memory</th><td>95 of the 763 KB the watch gives the game, in the development build, instruments included; the store builds' code is smaller</td></tr>
           <tr><th scope="row">Battery</th><td>roughly 6 % an hour of play, from a short first run</td></tr>
         </tbody>
       </table>
@@ -347,6 +350,8 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <h2 id="more-h">More</h2>
     <ul class="more">
       <li><a href="game.html">How the game works</a><span>The rocket, the rocks, the waves, the shield and the assists, with the game's own numbers.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/controls.md">Controls</a><span>The layouts, the long presses, <i>Fire</i>, the hot keys, tilt and tap, and touch, in full.</span></li>
+      <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/how-it-works.md">How it works</a><span>How the game works inside, with the code's most interesting parts.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/design/DESIGN.md">The design</a><span>Every rule and constant of the game, and how it is built.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/devices.md">Devices</a><span>The watches it runs on, and the ones it could.</span></li>
       <li><a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/performance.md">Performance</a><span>How fast it runs on a watch, its memory and battery, measured.</span></li>
