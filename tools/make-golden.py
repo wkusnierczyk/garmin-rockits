@@ -85,7 +85,7 @@ PROBE = '''
   burst = () => {};
   buzz = () => {};
   log = () => {};
-  makeAsteroid = (size, x, y, vx, vy) => {
+  makeRock = (size, x, y, vx, vy) => {
     draw();
     return { size, r: SIZES[size].r, x, y, vx, vy, rot: rnd(0, 6.283), spin: rnd(-1, 1), shape: [] };
   };

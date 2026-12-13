@@ -130,7 +130,7 @@
     <string id="SettingBounce">Shield bounce</string>
     <string id="BounceRigidShip">Rigid ship</string>
     <string id="BounceByMass">By mass</string>
-    <string id="SettingAsteroids">Rocks</string>
+    <string id="SettingRocks">Rocks</string>
     <string id="SettingAstHits">Rock against rock</string>
     <string id="AstHitsPassThrough">Pass through</string>
     <string id="AstHitsBounce">Bounce</string>

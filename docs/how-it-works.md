@@ -573,7 +573,7 @@ live rocks is a hard bound in every mode.
 ### Rock against rock, in Premium
 
 Lite's rocks pass through each other, as in the arcade original. Premium can make them bounce, or bounce
-and split ([design 9.4](../design/DESIGN.md#94-asteroid-vs-asteroid-premium)), in
+and split ([design 9.4](../design/DESIGN.md#94-rock-against-rock-premium)), in
 [`premium/source/RockPhysics.mc`](../premium/source/RockPhysics.mc). Every pair is tried in every
 frame: with 32 rocks, 496 pairs. That makes it the heaviest loop in the game, and its inner loop is
 written for it. `RockPhysics.collide`:

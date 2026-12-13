@@ -98,7 +98,7 @@ class PremiumConfigTest {
             Test.assertEqual(with("fireMode", v).continuousFire, on);
             Test.assertEqual(with("selfShoot", v).selfShoot, on);
             Test.assertEqual(with("bounce", v).bounceByMass, on);
-            Test.assertEqual(with("asteroids", v).rocks, !on);
+            Test.assertEqual(with("rocks", v).rocks, !on);
             Test.assertEqual(with("difficulty", v).ramped, on);
         }
         return true;

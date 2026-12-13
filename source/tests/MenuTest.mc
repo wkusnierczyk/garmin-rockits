@@ -98,7 +98,7 @@ class MenuTest {
         }
         Test.assertEqual(text(SettingsMenu.itemFor(SettingRows.indexOf("autoMode"), false).getSubLabel()), "On · Premium");
         Test.assertEqual(text(SettingsMenu.itemFor(SettingRows.indexOf("shield"), false).getLabel()), "Auto-shield");
-        Check.equal(main[auto + 5], SettingRows.indexOf("asteroids"), "no recharge or bounce: Rocks next");
+        Check.equal(main[auto + 5], SettingRows.indexOf("rocks"), "no recharge or bounce: Rocks next");
         Test.assert(main.indexOf(SettingRows.indexOf("recharge")) < 0 && main.indexOf(SettingRows.indexOf("bounce")) < 0);
         Test.assert(main.indexOf(SettingRows.indexOf("thrust")) > 0 && main.indexOf(SettingRows.indexOf("kickTiming")) > 0);
         // Fire, with the weapons' rows before Shot range, never hidden: Single, as Lite plays (6.4, #60).
