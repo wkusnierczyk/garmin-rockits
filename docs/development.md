@@ -164,13 +164,13 @@ The same goes to the log, `GARMIN/Apps/LOGS/RockitsDev.TXT` (and `.BAK`, what ca
 
 These are the hardware probes of `design/DESIGN.md`, 18.3. Photograph the page for each.
 
-The first run, for 0.1.0 (#7), was on the owner's `epix2pro47mm` alone (SDK 9.3.0; the fēnix 7X
-was not run), and its results are in the design, 18.3, as *(proved)*. Answered: 1, the input; 2 for
-ordinary play; 3's tilt directions, from play rather than from the page; 6, the touch probe; and the
-menu by long UP and by touch, layout A (called C then), the button-action picker (8, a layout's
-buttons) and Touch mode overall with its turn speed (9). Still to answer (#84): 2's *Worst case*
-(#11), 3's numbers and the shake, 4, 5, 7, 8's level and fire buttons and Lite's locked rows, 9's
-single behaviours, and every step on a second watch.
+The first run, for 0.1.0 (#7), was on the owner's `epix2pro47mm` alone (SDK 9.3.0; the fēnix 7X was
+not run), and its results are in the design, 18.3, as *(proved)*. Answered: 1, the input; 2,
+ordinary play and *Worst case* (#11, [`performance.md`](performance.md)); 3's tilt directions, from
+play rather than from the page; 6, the touch probe; and the menu by long UP and by touch, layout A
+(called C then), the button-action picker (8, a layout's buttons) and Touch mode overall with its
+turn speed (9). Still to answer (#84): 3's numbers and the shake, 4, 5, 7, 8's level and fire
+buttons and Lite's locked rows, 9's single behaviours, and every step on a second watch.
 
 1. *Input*: press each button briefly; hold UP until the menu opens; press START and DOWN together.
    Does every button give `press`, `release` and `key`, in which order, and does holding UP give

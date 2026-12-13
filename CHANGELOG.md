@@ -37,6 +37,8 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
   with a 64-colour MIP screen (`docs/devices.md`).
 - A development build with both editions, a switch between them, and instruments.
 - A product page, the game's site: https://wkusnierczyk.github.io/garmin-rockits/.
+- Performance on the owner's epix Pro (Gen 2), measured and published: about 17.5 frames a second
+  in play, memory and battery (`docs/performance.md`, and a note on the product page).
 - Premium: *Auto mode*; the assists act only while it is on, and keep their own settings while it
   is off.
 - The watch's Settings menu hides the rows that cannot act and brings them back in their place: the

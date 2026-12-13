@@ -49,7 +49,7 @@ them. Keep these in mind; the sections below keep coming back to them.
 |---|---|
 | The watchdog | The virtual machine stops an app whose single call runs more than a set number of bytecode instructions: 240,000 on most watches, 120,000 on the Forerunner 255 and 255S. A frame of the game is two calls, the timer's, which updates the game, and the view's `onUpdate`, which draws it; each is counted on its own, and the busiest of each has to fit. |
 | Memory | A device app gets 512 KB or more on every listed watch, code included. |
-| The timer | `Timer.Timer` fires every 50 ms at best, and it jitters. The game runs at 20 frames a second, and no two frames need be the same length. |
+| The timer | `Timer.Timer` fires every 50 ms at best, and it jitters. The game asks for 20 frames a second, gets about 17.5 in play on an epix Pro (Gen 2) ([performance](performance.md)), and no two frames need be the same length. |
 | Floating point | Monkey C's `Float` is 32 bits: about seven significant digits, which matters when the watch is compared with a simulator that counts in 64-bit doubles. |
 | Input | Five buttons, each with firmware behaviour of its own: the firmware turns a long press of UP into an `onMenu` event, a long START opens the watch's own controls, some combinations are the watch's hot keys, and LIGHT never reaches the app. |
 
@@ -129,7 +129,7 @@ burn-in protection throws after about a minute, and the game stops asking.
 
 `requestUpdate` asks the system to call the view's `onUpdate`, where `Render.draw` clears the screen
 and draws everything again, on every screen: there is no dirty-rectangle bookkeeping. On AMOLED the
-full redraw at 20 frames a second is clean; on the 64-colour MIP screens the slow pixels leave visible
+full redraw at the timer's rate is clean; on the 64-colour MIP screens the slow pixels leave visible
 trails, which the high-contrast palette keeps playable ([design 3.2](../design/DESIGN.md#32-display-classes)).
 
 ### The update order
