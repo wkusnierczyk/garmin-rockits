@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Rockits works</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="How Rockits plays, for players: the rocket's kicks and drag, the round screen that wraps, shots and their range, rocks and their scores, waves and how your watch sets their size, and Premium's shield, assists and rock physics, with the game's own numbers.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Rockits">
+<meta property="og:title" content="How Rockits works">
+<meta property="og:description" content="The rocket, the rocks, the waves, the shield and the assists of Rockits, an arcade game for round Garmin watches, with the game's own numbers.">
+<meta property="og:url" content="https://wkusnierczyk.github.io/garmin-rockits/game.html">
+<meta property="og:image" content="https://wkusnierczyk.github.io/garmin-rockits/images/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rockits on three round watch screens: a game in play with the rocket firing at rocks, the title screen, and Premium's shield round the rocket">
+<style>
+/* The product page's style (index.html), copied as it is, then this page's own rules below. */
+/* The game draws with the watch's own fonts, so the page bundles none: the reader's system fonts,
+   narrow ones for the headings. Nothing is fetched from elsewhere. */
+
+/* The game's AMOLED palette (design/DESIGN.md, 15.1): white lines on black, the accent 79E2EE, the cyan of
+   the title. The page's accent is a darker cyan on the light page, so that it reads as text. */
+:root {
+  --bg: #ffffff; --surface: #f5f7f9; --fg: #12161b; --muted: #56616d; --line: #d9dfe5;
+  --accent: #0b6f7c; --accent-soft: #dff4f6;
+  --screen: #000000; --bezel: #262a30; --bezel-edge: #474e57;
+  --display: "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b0e12; --surface: #13181e; --fg: #e6edf3; --muted: #97a3b0; --line: #252c34;
+  --accent: #79e2ee; --accent-soft: #102a2e; --bezel: #262a30; --bezel-edge: #444b54; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0b0e12; --surface: #13181e; --fg: #e6edf3; --muted: #97a3b0; --line: #252c34;
+  --accent: #79e2ee; --accent-soft: #102a2e; --bezel: #262a30; --bezel-edge: #444b54; color-scheme: dark }
+
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--fg); font: 17px/1.55 var(--body); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px; overflow-x: clip; }
+main { max-width: 1120px; margin: 0 auto; display: grid; gap: 72px; }
+section { display: grid; gap: 18px; min-width: 0; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-weight: 600; font-size: clamp(44px, 8vw, 84px); line-height: .95; letter-spacing: -.01em; }
+h2 { font-weight: 600; font-size: clamp(28px, 3.8vw, 38px); line-height: 1.05; }
+h3 { font-weight: 600; font-size: 22px; line-height: 1.2; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 600 15px/1.2 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 20px; line-height: 1.5; }
+.muted { color: var(--muted); }
+a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+code, kbd { font: 600 .92em var(--display); letter-spacing: .04em; }
+
+/* Header: the words beside two watch screens, stacked on a phone. */
+header { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px 48px; align-items: center; }
+@media (max-width: 860px) { header { grid-template-columns: minmax(0, 1fr); } }
+.intro { display: grid; gap: 18px; min-width: 0; }
+.rule { height: 4px; border-radius: 2px; background: var(--accent); max-width: 120px; }
+.screens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; min-width: 0; }
+.screens figure, .shot { margin: 0; display: grid; gap: 12px; justify-items: center; align-content: start; min-width: 0; }
+.screens figcaption { font: 500 15px/1.35 var(--display); color: var(--muted); text-align: center; letter-spacing: .02em; }
+.screens figcaption b { color: var(--fg); font-weight: 600; }
+.dial { width: min(calc(100% - 24px), 250px); aspect-ratio: 1; border-radius: 50%; background: var(--screen); box-sizing: border-box; padding: 2%;
+  box-shadow: 0 0 0 8px var(--bezel), 0 0 0 10px var(--bezel-edge); margin: 12px; }
+.dial img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.links a, .links .soon { font: 600 16px/1.2 var(--display); letter-spacing: .03em; padding: 10px 16px; border-radius: 4px; text-decoration: none;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.links small { display: block; font: 500 13px/1.3 var(--display); color: var(--muted); letter-spacing: .04em; }
+.links a.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.links a.primary small { color: var(--bg); opacity: .75; }
+.links a:hover { border-color: var(--accent); }
+/* A store listing not yet published: no link, a dashed border. */
+.links .soon { border-style: dashed; color: var(--muted); }
+nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 15px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+nav a { text-decoration: none; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+nav a:hover { color: var(--fg); border-color: var(--fg); }
+
+/* How it plays */
+.ideas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; }
+@media (max-width: 760px) { .ideas { grid-template-columns: minmax(0, 1fr); } }
+.idea { display: grid; gap: 8px; align-content: start; border-top: 2px solid var(--fg); padding-top: 14px; min-width: 0; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.4; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); }
+th { font: 600 15px var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tbody th { text-transform: none; letter-spacing: .04em; font-size: 16px; color: var(--fg); }
+.buttons { max-width: 720px; }
+
+/* Notes: the watch's hot keys, your data */
+.note { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 4px;
+  padding: 16px 18px; display: grid; gap: 10px; max-width: 760px; }
+
+/* Editions */
+.editions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+@media (max-width: 680px) { .editions { grid-template-columns: minmax(0, 1fr); } }
+.edition { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.edition .price { font: 600 15px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+
+/* Gallery: the game's own captures, in small dials. */
+.gallery { display: grid; gap: 14px; }
+.shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 860px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.shot .dial { width: min(calc(100% - 24px), 190px); }
+.shot figcaption { font-size: 15px; line-height: 1.4; color: var(--muted); text-align: center; }
+
+.more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px 32px; padding: 0; margin: 0; list-style: none; }
+.more li { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 2px; }
+.more a { font: 600 18px var(--display); letter-spacing: .02em; }
+.more span { font-size: 15px; color: var(--muted); }
+
+footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 6px; }
+
+/* This page's own: the editions a section is about, the diagrams, short lists. */
+header.page { grid-template-columns: minmax(0, 1fr); }
+header.page .intro { max-width: 760px; }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
+.tag { font: 600 13px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px 4px; border-radius: 3px;
+  border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.tag.premium { color: var(--accent); border-color: var(--accent); }
+h3 .tag { margin-left: 8px; vertical-align: 3px; }
+.facts { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 65ch; }
+.with-figure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 24px 48px; align-items: start; }
+@media (max-width: 820px) { .with-figure { grid-template-columns: minmax(0, 1fr); } }
+.text { display: grid; gap: 14px; min-width: 0; align-content: start; }
+.diagram { margin: 0; display: grid; gap: 10px; min-width: 0; max-width: 360px; }
+.diagram.wide { max-width: 640px; }
+.diagram svg { display: block; width: 100%; height: auto; }
+.diagram figcaption { font-size: 15px; line-height: 1.45; color: var(--muted); }
+.numbers { max-width: 760px; }
+.numbers td { font-variant-numeric: tabular-nums; }
+
+/* The diagrams draw a watch's screen, which is black in both themes, in the game's own colours
+   (design/DESIGN.md, 15.1); only the bezel follows the page's theme. */
+.bezel { fill: var(--bezel); }
+.bezel-edge { fill: var(--bezel-edge); }
+.screen { fill: #000; }
+.rock { fill: none; stroke: #e6efff; stroke-width: 2; stroke-linejoin: round; }
+.rock.dim { stroke: #7d8a99; }
+.ship { fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.trail { fill: none; stroke: #7d8a99; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.move { fill: none; stroke: #7d8a99; stroke-width: 1.5; }
+.accent-line { fill: none; stroke: #79e2ee; stroke-width: 1.5; stroke-dasharray: 2 4; }
+.meet { fill: none; stroke: #79e2ee; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.accent-dot { fill: #79e2ee; }
+.bullet { fill: #fff; }
+.spark { fill: #e6efff; }
+.shot-path { fill: none; stroke: #79e2ee; stroke-width: 3; stroke-dasharray: 0 6; stroke-linecap: round; }
+.rock-path { fill: none; stroke: #7d8a99; stroke-width: 2; stroke-dasharray: 8 5; }
+</style>
+</head>
+<body>
+
+<main>
+  <header class="page">
+    <div class="intro">
+      <div class="eyebrow">Rockits, for players</div>
+      <h1>How the game works</h1>
+      <div class="rule" aria-hidden="true"></div>
+      <p class="lede">What happens on the screen, and why: how the rocket moves, how far a shot goes, what a rock does when it is hit, how the waves grow, and what Premium's shield and assists do for you. Every number here is the game's own.</p>
+      <p class="muted">Distances are in screen radii, a radius being the distance from the centre of the screen to its rim, so the game plays the same on every watch, whatever its size. Speeds are in radii a second.</p>
+      <div class="links">
+        <a class="primary" href="index.html">Rockits<small>the product page</small></a>
+        <a href="index.html#editions">Editions<small>Lite and Premium</small></a>
+      </div>
+      <nav aria-label="On this page"><a href="#screen">The screen</a><a href="#moving">Moving</a><a href="#shooting">Shooting</a><a href="#rocks">Rocks</a><a href="#waves">Waves</a><a href="#shield">Shield</a><a href="#assists">Assists</a><a href="#rock-against-rock">Rock against rock</a><a href="#controls">Controls</a><a href="#shake">Shake and best score</a></nav>
+    </div>
+  </header>
+
+  <section id="screen" aria-labelledby="screen-h">
+    <div class="head"><h2 id="screen-h">The screen and the rocket</h2><span class="tag">Lite and Premium</span></div>
+    <div class="with-figure">
+      <div class="text">
+        <p>Your rocket starts in the middle of the round screen, nose up. The score is at the top, your spare rockets in a row at the bottom.</p>
+        <h3>The round screen wraps</h3>
+        <p>A round screen has no corners to wrap into, so whatever crosses the rim comes back at the point opposite, moving the same way at the same speed. A rock leaves the screen completely before it comes back, and so does the rocket; a shot comes back the moment it crosses the rim. Every straight line through the centre is a loop, two radii long.</p>
+      </div>
+      <figure class="diagram">
+        <svg viewBox="0 0 260 260" role="img" aria-labelledby="wrap-t" aria-describedby="wrap-d">
+          <title id="wrap-t">The round screen wraps</title>
+          <desc id="wrap-d">A round watch screen with the rocket in the middle. At the upper right, a rock has almost left the screen; a moment later it comes in at the lower left, the point opposite, still moving up and to the right. A dotted line through the centre joins the two points.</desc>
+          <defs>
+            <marker id="wrap-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7d8a99"/></marker>
+            <clipPath id="wrap-clip"><circle cx="130" cy="130" r="110"/></clipPath>
+          </defs>
+          <circle class="bezel-edge" cx="130" cy="130" r="128"/>
+          <circle class="bezel" cx="130" cy="130" r="126"/>
+          <circle class="screen" cx="130" cy="130" r="110"/>
+          <line class="accent-line" x1="220.1" y1="66.9" x2="39.9" y2="193.1"/>
+          <circle class="accent-dot" cx="220.1" cy="66.9" r="3"/>
+          <circle class="accent-dot" cx="39.9" cy="193.1" r="3"/>
+          <line class="trail" x1="168.6" y1="89.3" x2="213.6" y2="67.5"/>
+          <line class="move" x1="49" y1="190" x2="89" y2="170.6" marker-end="url(#wrap-arrow)"/>
+          <g clip-path="url(#wrap-clip)">
+            <polygon class="rock" transform="translate(231.6 58.8)" points="10.1,10.9 2.5,14.3 -7.3,17.6 -14.0,9.7 -17.7,0.6 -14.5,-8.6 -7.1,-14.2 2.0,-17.9 10.7,-13.2 17.4,-5.7 17.0,4.4"/>
+            <polygon class="rock" transform="translate(33.3 197.7)" points="10.1,10.9 2.5,14.3 -7.3,17.6 -14.0,9.7 -17.7,0.6 -14.5,-8.6 -7.1,-14.2 2.0,-17.9 10.7,-13.2 17.4,-5.7 17.0,4.4"/>
+          </g>
+          <polygon class="ship" transform="translate(130 130) scale(13)" points="0,-1.2 0.27,-0.75 0.3,-0.05 0.74,0.67 -0.74,0.67 -0.3,-0.05 -0.27,-0.75"/>
+        </svg>
+        <figcaption>Two moments, drawn together: a rock almost gone at the upper right, and the same rock a moment later, coming in at the lower left, the point opposite, still moving up and to the right. Not to scale: the rocket is drawn twice its size.</figcaption>
+      </figure>
+    </div>
+    <div class="ideas">
+      <div class="idea"><h3>Three rockets</h3>
+        <p>Touching a rock costs a rocket. It explodes, the watch gives a long buzz, and the rock it touched is smashed as if shot, for no points. The rocks keep moving through the explosion, which lasts 1.6 s; then your next rocket appears in the centre, at rest, and blinks for 2.5 s, while rocks pass through it harmlessly. A new game starts with 1.5 s of the same. When the last rocket is lost, the game is over.</p></div>
+      <div class="idea"><h3>What counts as a touch</h3>
+        <p>Hits are worked out on circles, not on the drawn outlines. The rocket's circle has a radius of 0.06 radii. A rock touches it only within nine tenths of its own radius, so brushing a spike is forgiven; a shot hits anywhere within a rock's full radius, so one through a notch in the outline still counts.</p></div>
+    </div>
+  </section>
+
+  <section id="moving" aria-labelledby="moving-h">
+    <div class="head"><h2 id="moving-h">Moving</h2><span class="tag">Lite and Premium</span></div>
+    <div class="ideas">
+      <div class="idea"><h3>Turning in steps</h3>
+        <p>The rocket points in one of 32 headings, 11.25° apart, so a press always turns it the same amount and an aim can be repeated. A press turns one step at once. Held on DOWN or BACK, a turn button keeps turning after 0.15 s, a whole turn every 2 s; on UP and START a press is one step however long, since a long UP opens the menu and a long START is the watch's own on many watches.</p>
+        <p><span class="tag premium">Premium</span> <i>Heading steps</i>: 16 (22.5° apart), 32 or 64 (5.6° apart). A whole turn still takes 2 s.</p></div>
+      <div class="idea"><h3>The kick</h3>
+        <p>Thrust is a kick, not an engine: each one adds 0.18 radii a second along the heading, at once, with a short flame and a short buzz, so that you feel it. Kicks add up the way arrows do: a kick against the way you are drifting slows you down.</p>
+        <p>With thrust on UP (Premium's layouts B and C), a tap kicks as you let go, so that a long press can open the menu instead. <span class="tag premium">Premium</span> <i>Kick fires</i> can kick on the press, taken back if the menu opens. <i>Thrust</i> off keeps the rocket fixed in the centre, for a game of turning and shooting alone.</p></div>
+      <div class="idea"><h3>Drag</h3>
+        <p>Between kicks the rocket glides and slows. With <i>Arcade</i> drag, Lite's and Premium's default, it loses half its speed about every second, and a single kick from rest carries it about a quarter of a radius before it stops.</p>
+        <p><span class="tag premium">Premium</span> <i>Drag</i> also offers <i>Light</i>, which halves the speed every 2.8 s and glides 0.72 radii a kick, and <i>None</i>, where the rocket drifts until you kick against it. With no drag, kicks in fixed headings rarely cancel exactly, so a kick that leaves the rocket slower than half a kick stops it.</p></div>
+      <div class="idea"><h3>The speed limit, and braking</h3>
+        <p>However many kicks, the rocket never goes faster than 0.6 radii a second: a little over three kicks, a screen's width in about 3.3 s. The limit makes sure the rocket and a rock can never pass through each other between two frames.</p>
+        <p>There is no brake button: you turn round and kick. <span class="tag premium">Premium</span> Tilt and tap mode brakes as you tip the top of the watch towards you, and Touch mode on a swipe down, which takes one kick's speed off. Both stop at zero and keep the direction, so the rocket can come to a full stop.</p></div>
+    </div>
+  </section>
+
+  <section id="shooting" aria-labelledby="shooting-h">
+    <div class="head"><h2 id="shooting-h">Shooting</h2><span class="tag">Lite and Premium</span></div>
+    <div class="ideas">
+      <div class="idea"><h3>Range and lifetime</h3>
+        <p>Shots leave the nose at 1.3 radii a second, plus the rocket's own speed: fired while moving, a shot goes faster forward and keeps your sideways drift. A shot flies 1.5 radii and is gone, in 1.15 s. From the centre, that takes it to the rim and back in from the opposite rim, half a radius towards the centre.</p>
+        <p><span class="tag premium">Premium</span> <i>Shot range</i>: 0.5 (0.38 s), 1 (0.77 s), 1.5 or 2 radii (1.54 s).</p></div>
+      <div class="idea"><h3>How many, how often</h3>
+        <p>At most four shots fly at once. A press fires at once, unless four are in flight, and presses can come as close as 0.08 s apart. Held, the fire button fires every 0.22 s, except on UP, whose long press opens the menu instead.</p>
+        <p><span class="tag premium">Premium</span> <i>Fire</i>: <i>Single</i>, as above, or <i>Continuous</i>, where a press starts firing every 0.22 s and the next press stops it, so firing needs no hold. It stops by itself when the rocket is lost, the menu opens or the wave is shaken.</p></div>
+      <div class="idea"><h3>Shots wrap</h3>
+        <p>A shot that crosses the rim comes back from the opposite side and can hit a rock there. With a range of 2 radii, a shot fired from a rocket at rest in the centre comes back exactly to the centre.</p>
+        <p><span class="tag premium">Premium</span> <i>Own bullets hit ship</i>, off as it comes, makes that matter: your shot can hit you from 0.12 s after it leaves. A shield that is up absorbs it.</p></div>
+    </div>
+  </section>
+
+  <section id="rocks" aria-labelledby="rocks-h">
+    <div class="head"><h2 id="rocks-h">Rocks</h2><span class="tag">Lite and Premium</span></div>
+    <p>Every rock has an outline of its own, eleven points at slightly different distances from its centre, and spins slowly as it drifts. It comes in from just outside the rim, aimed at a point between 0.1 and 0.6 radii from the centre: never quite at the centre, never far off.</p>
+    <div class="table-wrap numbers">
+      <table>
+        <thead><tr><th scope="col">Size</th><th scope="col">Across</th><th scope="col">Speed</th><th scope="col">One radius in</th><th scope="col">Points</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Large</th><td>0.34 (17 %)</td><td>0.10 to 0.17</td><td>6 to 10 s</td><td>20</td></tr>
+          <tr><th scope="row">Medium</th><td>0.20 (10 %)</td><td>0.17 to 0.27</td><td>3.7 to 5.9 s</td><td>50</td></tr>
+          <tr><th scope="row">Small</th><td>0.11 (5.5 %)</td><td>0.26 to 0.38</td><td>2.6 to 3.8 s</td><td>100</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Across: in radii, and as a share of the screen's width. Speeds: in radii a second, in the first wave; later waves multiply them, up to 1.37 times. One radius in: how long a rock takes to cover a radius at those speeds.</p>
+    <div class="with-figure">
+      <div class="text">
+        <h3>What a hit does</h3>
+        <p>A shot splits a large rock into two medium ones, a medium one into two small ones, and shatters a small one. The two pieces start where the rock was and fly off on either side of its path, each turned 23 to 57° from it, at a speed of their own size. So the smaller the rock, the faster it moves: the last pieces are the hardest to hit, and worth the most. A large rock cleared to the last piece is worth 520 points: 20, two times 50 and four times 100.</p>
+        <p>Only your shots score. A rock smashed by the rocket, or split by another rock in Premium, splits the same way and scores nothing.</p>
+      </div>
+      <figure class="diagram wide">
+        <svg viewBox="0 0 560 230" role="img" aria-labelledby="split-t" aria-describedby="split-d">
+          <title id="split-t">A rock splitting</title>
+          <desc id="split-d">From left to right: a large rock, the two medium rocks it splits into, the four small rocks those split into, and the small rocks shattering into specks. The rocks are drawn to scale against each other.</desc>
+          <defs>
+            <marker id="split-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7d8a99"/></marker>
+          </defs>
+          <rect class="screen" x="0" y="0" width="560" height="230" rx="14"/>
+          <polygon class="rock" transform="translate(70 115)" points="30.5,-2.3 25.2,13.6 15.1,27.4 -2.1,31.4 -15.0,20.2 -23.0,8.7 -33.1,-7.1 -19.4,-19.3 -5.9,-26.5 12.3,-33.5 23.7,-17.9"/>
+          <line class="move" x1="110" y1="100" x2="188" y2="68" marker-end="url(#split-arrow)"/>
+          <line class="move" x1="110" y1="130" x2="188" y2="162" marker-end="url(#split-arrow)"/>
+          <polygon class="rock" transform="translate(220 60)" points="-13.5,13.8 -19.1,4.4 -19.4,-7.0 -11.8,-15.3 -1.7,-20.4 6.8,-12.9 15.2,-8.6 20.6,1.2 15.1,11.0 7.4,19.0 -3.0,14.8"/>
+          <polygon class="rock" transform="translate(220 170)" points="3.9,16.4 -5.1,14.4 -15.9,12.3 -14.4,1.3 -15.7,-8.2 -10.1,-17.7 0.8,-14.9 10.6,-14.7 17.2,-6.8 14.4,2.9 12.2,11.7"/>
+          <line class="move" x1="248" y1="52" x2="340" y2="33" marker-end="url(#split-arrow)"/>
+          <line class="move" x1="248" y1="68" x2="340" y2="85" marker-end="url(#split-arrow)"/>
+          <line class="move" x1="248" y1="162" x2="340" y2="145" marker-end="url(#split-arrow)"/>
+          <line class="move" x1="248" y1="178" x2="340" y2="197" marker-end="url(#split-arrow)"/>
+          <polygon class="rock" transform="translate(360 30)" points="9.0,-5.3 10.2,0.4 7.9,5.5 3.3,8.0 -1.9,10.6 -7.4,7.9 -9.5,2.4 -9.3,-3.1 -5.5,-6.8 -0.8,-7.9 4.2,-8.3"/>
+          <polygon class="rock" transform="translate(360 88)" points="-2.2,-8.1 2.4,-7.6 8.9,-7.4 8.5,-1.0 7.5,3.6 5.4,8.8 -0.2,9.2 -6.2,9.2 -8.1,3.5 -11.2,-1.9 -6.7,-6.1"/>
+          <polygon class="rock" transform="translate(360 142)" points="-5.2,-10.1 1.1,-11.1 5.1,-6.4 9.5,-3.3 9.2,2.3 6.8,7.2 1.6,8.2 -3.2,8.0 -7.8,5.5 -8.7,0.4 -8.3,-4.8"/>
+          <polygon class="rock" transform="translate(360 200)" points="-10.7,2.6 -8.1,-2.8 -7.1,-9.1 -0.8,-8.6 4.8,-9.2 7.2,-4.1 10.7,0.5 6.9,4.9 3.9,9.7 -2.0,10.4 -7.4,7.7"/>
+          <g>
+            <line class="move" x1="378" y1="30" x2="452" y2="30" marker-end="url(#split-arrow)"/>
+            <line class="move" x1="378" y1="88" x2="452" y2="88" marker-end="url(#split-arrow)"/>
+            <line class="move" x1="378" y1="142" x2="452" y2="142" marker-end="url(#split-arrow)"/>
+            <line class="move" x1="378" y1="200" x2="452" y2="200" marker-end="url(#split-arrow)"/>
+          </g>
+          <g class="spark">
+            <rect x="476" y="22" width="3" height="3"/><rect x="489" y="31" width="3" height="3" opacity=".7"/><rect x="480" y="38" width="3" height="3" opacity=".5"/><rect x="497" y="20" width="3" height="3" opacity=".6"/><rect x="503" y="34" width="3" height="3" opacity=".35"/>
+            <rect x="476" y="84" width="3" height="3" opacity=".8"/><rect x="490" y="78" width="3" height="3"/><rect x="484" y="95" width="3" height="3" opacity=".5"/><rect x="500" y="90" width="3" height="3" opacity=".4"/><rect x="507" y="80" width="3" height="3" opacity=".6"/>
+            <rect x="478" y="134" width="3" height="3"/><rect x="492" y="144" width="3" height="3" opacity=".6"/><rect x="483" y="150" width="3" height="3" opacity=".4"/><rect x="501" y="135" width="3" height="3" opacity=".7"/><rect x="506" y="147" width="3" height="3" opacity=".35"/>
+            <rect x="477" y="196" width="3" height="3" opacity=".7"/><rect x="489" y="190" width="3" height="3"/><rect x="485" y="207" width="3" height="3" opacity=".5"/><rect x="499" y="200" width="3" height="3" opacity=".6"/><rect x="508" y="192" width="3" height="3" opacity=".35"/>
+          </g>
+        </svg>
+        <figcaption>One large rock (20 points) splits into two medium ones (50 each), each of those into two small ones (100 each), and a small one shatters. The rocks are to scale against each other.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="waves" aria-labelledby="waves-h">
+    <div class="head"><h2 id="waves-h">Waves</h2><span class="tag">Lite and Premium</span></div>
+    <div class="with-figure">
+      <div class="text">
+        <p>Clear the screen and the next wave comes 1.2 s later, announced as <i>WAVE n</i> for 1.4 s. The first wave starts half a second into a game.</p>
+        <p>Each wave brings one large rock more than the last, from one in the first wave up to eight, and its rocks are a tenth faster, up to the fifth wave. Speed stops growing there: any faster, and a small rock and the rocket could pass through each other between two frames. From the fifth wave on, only the count grows. Eight large rocks can become 32 small ones.</p>
+        <p><span class="tag premium">Premium</span> <i>Later waves</i> at <i>More rocks</i> keeps every wave at the first wave's speed, and <i>Rocks</i> off clears the field altogether, for flying about.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Wave</th><th scope="col">Large rocks</th><th scope="col">Speed</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">1</th><td>1</td><td>× 1.0</td></tr>
+            <tr><th scope="row">2</th><td>2</td><td>× 1.1</td></tr>
+            <tr><th scope="row">3</th><td>3</td><td>× 1.2</td></tr>
+            <tr><th scope="row">4</th><td>4</td><td>× 1.3</td></tr>
+            <tr><th scope="row">5</th><td>5</td><td>× 1.37</td></tr>
+            <tr><th scope="row">6, 7</th><td>6, 7</td><td>× 1.37</td></tr>
+            <tr><th scope="row">8 and on</th><td>8</td><td>× 1.37</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <h3>How your watch sets the limit</h3>
+    <p>Some watches draw more slowly than others, and more rocks mean more to draw. The game moves on by the time each frame took, but never by more than a tenth of a second at once, so a frame that takes longer makes the game itself run slow. The game therefore watches its own frames, and when a wave ends it works out how much of the wave's time was lost that way:</p>
+    <ul class="facts">
+      <li>2 % or less, a slowdown no one notices: the waves go on growing.</li>
+      <li>Over 2 %: the next wave has no more rocks than this one.</li>
+      <li>Over 5 %, where the game starts to feel sluggish: the next wave has one rock fewer, never fewer than one.</li>
+    </ul>
+    <p>So the count settles where your watch keeps up, and a fast watch gets all eight. The limit starts afresh with every game, in Lite and Premium alike; nothing is stored. The waves still get faster up to the fifth, whatever the count.</p>
+    <p>How fast the game runs on a measured watch, and where its waves stood, is on the <a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/performance.md">Performance</a> page.</p>
+  </section>
+
+  <section id="shield" aria-labelledby="shield-h">
+    <div class="head"><h2 id="shield-h">The shield</h2><span class="tag premium">Premium</span></div>
+    <p>Lite has no shield: a touch costs a rocket. Premium's shield is <i>Auto-shield</i>, an assist that goes up by itself, never by a button, and only with <i>Auto mode</i> on, as Premium comes.</p>
+    <div class="ideas">
+      <div class="idea"><h3>When it goes up</h3>
+        <p>The game looks 0.2 s ahead: if a rock, moving as it is, would touch the shield by then, given how the rocket is moving too, the shield goes up. A rock that will pass wide, or is moving away, does not set it off, so the shield is not wasted. With <i>Own bullets hit ship</i> on, your own shots set it off too. The shield is a ring 0.095 radii from the centre of the rocket, a little wider than the rocket's own circle, so it meets a rock first.</p></div>
+      <div class="idea"><h3>How long it lasts</h3>
+        <p><i>Auto-shield</i>: <i>Off</i>, <i>1 s</i>, <i>2 s</i> (as it comes) or <i>Permanent</i>. A timed shield then recharges, for the time <i>Shield recharge</i> sets: 2, 4 (as it comes) or 8 s, shown as a dim arc filling round the rocket. The ring flickers in its last 0.4 s. A rock that touches the rocket while the shield recharges costs a rocket. A new rocket starts with the shield ready.</p></div>
+      <div class="idea"><h3>The bounce</h3>
+        <p>A rock that meets the shield bounces off, neither shot nor scored. <i>Shield bounce</i> sets who moves:</p>
+        <ul class="facts">
+          <li><i>By mass</i>, as it comes: the rocket weighs as much as a medium rock, or four small ones, and a large rock cannot be moved. Head on, a large rock does not budge and throws the rocket back; a medium rock and the rocket trade speeds; a small rock flies off at 1.6 times the speed they met at, the rocket taking 0.4 of it.</li>
+          <li><i>Rigid ship</i>: the rocket keeps its course and the rock bounces off it as off a wall.</li>
+        </ul>
+        <p>A rocket that cannot move, with <i>Thrust</i> off, is always rigid. After a bounce, neither goes faster than its limit.</p></div>
+    </div>
+  </section>
+
+  <section id="assists" aria-labelledby="assists-h">
+    <div class="head"><h2 id="assists-h">The assists</h2><span class="tag premium">Premium</span></div>
+    <p><i>Auto mode</i>, on as Premium comes, holds four assists: <i>Auto-shield</i> (above, on for 2 s as it comes), and <i>Auto-shoot</i>, <i>Auto-rotate</i> and <i>Auto-thrust</i>, each off as it comes. With <i>Auto mode</i> off none of the four acts, the shield included, and each keeps its own setting for when it is back on. Lite has none.</p>
+    <div class="with-figure">
+      <div class="text">
+        <h3>Auto-rotate</h3>
+        <p>Auto-rotate turns the rocket towards the rock that would reach it first, looking up to 2.5 s ahead: not the nearest rock, which may be moving away. It aims ahead of the rock, at the point where a shot fired now would meet it, from the rock's motion and the shot's speed, and takes the heading step nearest that point. It turns the short way round, as fast as a held turn button, so it plays no better than you could. It does not fire.</p>
+      </div>
+      <figure class="diagram">
+        <svg viewBox="0 0 260 260" role="img" aria-labelledby="aim-t" aria-describedby="aim-d">
+          <title id="aim-t">Where auto-rotate aims</title>
+          <desc id="aim-d">The rocket in the middle of the screen. Up and to the right, a rock heads towards it, its path drawn as a grey dashed line. A dashed ring a little way along that path marks where a shot fired now would meet the rock, and the rocket points there, a cyan dotted line with two shots running from its nose to the ring. Lower left, a nearer rock drifts away, and is not the one aimed at.</desc>
+          <defs>
+            <marker id="aim-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7d8a99"/></marker>
+          </defs>
+          <circle class="bezel-edge" cx="130" cy="130" r="128"/>
+          <circle class="bezel" cx="130" cy="130" r="126"/>
+          <circle class="screen" cx="130" cy="130" r="110"/>
+          <line class="rock-path" x1="208.3" y1="90.8" x2="154" y2="130.4" marker-end="url(#aim-arrow)"/>
+          <circle class="meet" cx="200.5" cy="96.5" r="11"/>
+          <line class="shot-path" x1="144.6" y1="123.9" x2="190.3" y2="105"/>
+          <circle class="bullet" cx="160.5" cy="117.4" r="2"/>
+          <circle class="bullet" cx="175.7" cy="111.1" r="2"/>
+          <polygon class="rock" transform="translate(218 83.8)" points="0.6,-8.3 5.6,-7.4 9.8,-3.6 8.2,1.8 5.9,5.9 1.8,8.6 -3.8,10.0 -6.8,5.0 -10.6,0.7 -9.0,-5.0 -4.0,-7.4"/>
+          <polygon class="rock dim" transform="translate(93.7 160.8)" points="1.6,10.2 -4.1,9.5 -7.0,4.7 -8.0,0.1 -7.9,-4.9 -3.8,-8.0 1.4,-10.8 6.7,-8.0 9.6,-3.0 9.6,2.6 6.9,7.7"/>
+          <line class="move" x1="82" y1="169.6" x2="62" y2="184.6" marker-end="url(#aim-arrow)"/>
+          <polygon class="ship" transform="translate(130 130) rotate(67.5) scale(13)" points="0,-1.2 0.27,-0.75 0.3,-0.05 0.74,0.67 -0.74,0.67 -0.3,-0.05 -0.27,-0.75"/>
+        </svg>
+        <figcaption>The rock at the upper right is coming in along the grey dashes, so auto-rotate aims ahead of it, at the ring where a shot, along the cyan dots, would meet it; the nearer rock at the lower left is moving away, and is left alone. Not to scale: the rocket is drawn twice its size.</figcaption>
+      </figure>
+    </div>
+    <div class="ideas">
+      <div class="idea"><h3>Auto-shoot</h3>
+        <p>Auto-shoot fires when a shot fired now would hit a rock, passing within 85 % of its radius, that no shot already in flight is going to hit. It fires at most every 0.22 s, and never more than four shots in flight. It does not turn: with Auto-rotate as well, the rocket aims and fires by itself; alone, it fires whenever you line up a hit.</p></div>
+      <div class="idea"><h3>Auto-thrust</h3>
+        <p>Auto-thrust kicks to get out of the way. When a rock would reach the rocket within 0.9 s, it compares how close the rock would pass over the next 2 s with and without a kick forward, and kicks only if the kick widens the gap: at most every 0.35 s, never while the shield is up, and only when the rocket can move. Its flame is orange, yours red. The rocket only kicks forward, so with Auto-rotate pointing it at the rock, Auto-thrust mostly holds back.</p></div>
+      <div class="idea"><h3>They step aside when you steer</h3>
+        <p>Auto-rotate, Auto-shoot and Auto-thrust pause while you steer: while you hold a turn button, roll the watch past its dead zone in tilt and tap, or drag to turn in Touch mode. Let go and they carry on. The shield does not step aside.</p></div>
+    </div>
+  </section>
+
+  <section id="rock-against-rock" aria-labelledby="rar-h">
+    <div class="head"><h2 id="rar-h">Rock against rock</h2><span class="tag premium">Premium</span></div>
+    <p>In Lite, rocks pass through each other. Premium's <i>Rock against rock</i> chooses:</p>
+    <ul class="facts">
+      <li><i>Pass through</i>, as in Lite.</li>
+      <li><i>Bounce</i>, as it comes: rocks that meet bounce off each other by mass, which goes with a rock's area, so a large rock weighs about ten small ones and hardly notices one.</li>
+      <li><i>Split</i>: they bounce, then each medium or large rock of the pair splits as if shot, the pieces flying off the way the bounce sent them; small ones only bounce. A crowded wave can set off a chain.</li>
+    </ul>
+    <p>None of it scores. The two pieces of a fresh split pass through other rocks for 0.4 s, since they start on top of each other, and no rock goes faster than its size's limit after a bounce.</p>
+  </section>
+
+  <section id="controls" aria-labelledby="controls-h">
+    <div class="head"><h2 id="controls-h">Three ways to play</h2><span class="tag">Lite and Premium</span></div>
+    <p>Lite plays on the buttons, layout A: UP and START turn, DOWN fires, BACK kicks. In every mode, a long press of UP, about 0.6 s, opens the menu: in a game <i>Resume</i>, <i>Restart</i>, <i>Settings</i>, <i>About</i>, <i>Quit</i>; on the title and game-over screens <i>Settings</i>, <i>About</i>, <i>Quit</i>.</p>
+    <p><span class="tag premium">Premium</span> <i>Control mode</i> offers three:</p>
+    <div class="ideas">
+      <div class="idea"><h3>Buttons</h3>
+        <p>Layouts A, B, C and D, each a preset whose buttons you can change, on the watch or the phone. Each action is always on exactly one button: giving a button an action swaps it with the button that had it.</p></div>
+      <div class="idea"><h3>Tilt and tap</h3>
+        <p>Roll the watch to turn: nothing within 4° of level, full speed from 22°, a whole turn in 1.6 s. Tip its top away to thrust, smoothly rather than in kicks; tip it towards you to brake, or to fire (<i>Nose up</i>). Tap the screen to fire. The level button, START as it comes, takes the watch's position as level, as each new game does; the fire button, DOWN, fires.</p></div>
+      <div class="idea"><h3>Touch</h3>
+        <p>Drag sideways to turn, like a dial: a drag across the whole screen turns the rocket half way round. Swipe up to kick, down to brake, a kick's speed off. Tap to fire. The buttons keep their layout, so you can mix the two. On watches with a touch screen.</p></div>
+    </div>
+    <p>Every layout's buttons are in the tables under <a href="index.html#controls">Controls</a> on the product page, with the watch's own hot keys, which come before the game's.</p>
+  </section>
+
+  <section id="shake" aria-labelledby="shake-h">
+    <h2 id="shake-h">Shaking the watch, and the best score</h2>
+    <div class="ideas">
+      <div class="idea"><h3>Shake for new rocks <span class="tag premium">Premium</span></h3>
+        <p>Shake the watch and the wave starts again with its rocks in new places: the field cleared, the rocket back in the centre at rest, and the score back to what it was when the wave began, so a reshuffle earns nothing. Lost rockets stay lost, and the rocket is safe for 1.5 s. A shake is three hard swings, back and forth, within 0.8 s: a single flick of the wrist, however hard, is not one. Another shake counts only 2 s later, and none while the rocket explodes or for a second after a new one appears. <i>Shake restarts wave</i>, on as it comes, turns it off.</p></div>
+      <div class="idea"><h3>The best score <span class="tag">Lite and Premium</span></h3>
+        <p>The game keeps your best score on the watch, and shows it as <i>Best</i> when a game is over. Lite and Premium each keep their own. A game counts however it ends: the last rocket lost, <i>Restart</i>, or leaving the app. To start it over: the menu, <i>Settings</i>, <i>Reset best score</i>, and confirm. From the title or game-over screen the best goes back to 0; from a paused game, that game's score becomes the best, and raises it as you play on.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span><a href="index.html">Rockits</a>, an arcade game for round Garmin watches. Shared as is, as an open-source project. <a href="https://github.com/wkusnierczyk/garmin-rockits">wkusnierczyk/garmin-rockits</a> on GitHub · <a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/LICENSE">MIT License</a></span>
+  </footer>
+</main>
+
+</body>
+</html>
