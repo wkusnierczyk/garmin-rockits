@@ -56,9 +56,9 @@ comment in `docs/index.html` says (it also says how `preview.jpg`, the link prev
 
 The product page's *On the wrist* video, `docs/images/RockitsWrist.mp4` with its poster
 `RockitsWrist.webp`, is made outside the repository: a video model draws a wrist with a black watch
-screen, and the browser simulator's frames are tracked and composited onto it, as the Garmin
-playbook's promo-video method describes. It ships silent, H.264 at CRF 26; nothing regenerates it, so
-it shows the game as it was when made (0.1.0).
+screen, and the browser simulator's frames are composited onto it, following the watch through the
+clip (OpenCV's ECC alignment on the bezel ring, every frame against one reference frame). It ships
+silent, H.264 at CRF 26; nothing regenerates it, so it shows the game as it was when made (0.1.0).
 
 ## Releases
 

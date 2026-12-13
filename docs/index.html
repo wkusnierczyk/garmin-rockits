@@ -121,7 +121,7 @@ tbody th { text-transform: none; letter-spacing: .04em; font-size: 16px; color: 
 /* On the wrist: the landscape promo clip. */
 .wrist { margin: 0; display: grid; gap: 8px; }
 .wrist video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--screen); }
-.wrist figcaption { font-size: 15px; line-height: 1.4; color: var(--muted); }
+.wrist figcaption { text-align: left; }
 
 /* Gallery: the store's watch renders, unframed. */
 .gallery { display: grid; gap: 14px; }
@@ -131,7 +131,7 @@ tbody th { text-transform: none; letter-spacing: .04em; font-size: 16px; color: 
 /* The renders come on white (the MIP one transparent, over a white stand): a white card with rounded
    corners, so that they read as cards on the dark page too. */
 .shot img { display: block; width: 100%; max-width: 200px; height: auto; justify-self: center; background: #ffffff; border-radius: 10px; }
-.shot figcaption { font-size: 15px; line-height: 1.4; color: var(--muted); text-align: center; }
+.shot figcaption, .wrist figcaption { font-size: 15px; line-height: 1.4; color: var(--muted); text-align: center; }
 
 .more { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px 32px; padding: 0; margin: 0; list-style: none; }
 .more li { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 2px; }
@@ -183,7 +183,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <h2 id="wrist-h">On the wrist</h2>
     <figure class="wrist">
       <video src="images/RockitsWrist.mp4" poster="images/RockitsWrist.webp" width="1280" height="720" muted loop playsinline controls preload="metadata" aria-describedby="wrist-cap"></video>
-      <figcaption id="wrist-cap">At a tram stop, Lite on the buttons clears wave 2 and wave 3 comes in; then between sets in the gym, Premium in Touch mode, a fingertip on the edge of the glass, clears wave 4 and wave 5 comes in.</figcaption>
+      <figcaption id="wrist-cap">At a tram stop, Lite on the buttons clears wave 2 and wave 3 comes in; then between sets in the gym, Premium in touch mode, a fingertip on the edge of the glass, clears wave 4 and wave 5 comes in.</figcaption>
     </figure>
     <script>
       (function () {
