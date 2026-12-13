@@ -4,7 +4,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: instrument bench. The device sits on the left with its button legend; settings and telemetry form a side rail; everything stacks on phones. */
+/* Layout: instrument bench. The device sits on the left with its button legend; settings and telemetry form a side rail; everything stacks on phones.
+   The players' preview (#108): <html data-preview>, which make simulator-page sets in docs/simulator.html, shows the for-players parts and hides the for-design ones. */
 :root {
   --bg: #e7eaec;
   --panel: #f5f6f7;
@@ -20,19 +21,20 @@
   --btn: #555c62;
   --btn-hi: #9aa2a9;
   --press: #4fc3d1;
+  --alert: #c8322b;
   --font-ui: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0e1113; --panel: #161a1d; --ink: #e2e7eb; --muted: #8b96a0; --line: #283036;
-    --accent: #52c4d2; --accent-ink: #06141a; --ok: #63c486; --hot: #e48d55;
+    --accent: #52c4d2; --accent-ink: #06141a; --ok: #63c486; --hot: #e48d55; --alert: #ff6b5e;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0e1113; --panel: #161a1d; --ink: #e2e7eb; --muted: #8b96a0; --line: #283036;
-  --accent: #52c4d2; --accent-ink: #06141a; --ok: #63c486; --hot: #e48d55;
+  --accent: #52c4d2; --accent-ink: #06141a; --ok: #63c486; --hot: #e48d55; --alert: #ff6b5e;
   color-scheme: dark;
 }
 
@@ -46,8 +48,20 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 
 .bench { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
 @media (max-width: 880px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+html:not([data-preview]) .for-players, html[data-preview] .for-design { display: none; }
 
-.stage { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding-inline: 16px; padding-block: 34px 18px; display: grid; justify-items: center; gap: 22px; }
+/* The watch stays in sight while the settings scroll (#108): beside the rail the whole stage sticks, scrolling
+   on its own if it is taller than the window; stacked, only the watch sticks, smaller, with the rest scrolling under it. */
+.stage { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding-inline: 16px; padding-block: 34px 18px; display: grid; justify-items: center; gap: 22px;
+  position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+.stage-info { width: 100%; box-sizing: border-box; display: grid; justify-items: center; gap: 22px; }
+@media (max-width: 880px) {
+  .stage { display: contents; }
+  .dock { position: sticky; top: 0; z-index: 2; display: grid; justify-items: center; padding-block: 24px 30px; background: var(--bg); border-bottom: 1px solid var(--line); margin-inline: -16px; }
+  .dock .watch { --size: min(210px, 52vw, 32vh); }
+  .dock .hw { transform: rotate(var(--a)) translateY(calc(var(--size) / -2 - 1px)) scale(0.72); }
+  .stage-info { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; }
+}
 .device { position: relative; padding-inline: 118px; }
 @media (max-width: 640px) { .device { padding-inline: 0; } .blabel { display: none; } }
 
@@ -143,6 +157,8 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 .group summary::after { content: "−"; color: var(--muted); font-size: 16px; }
 .group:not([open]) summary::after { content: "+"; }
 .group summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.group.featured, .group.featured:first-child { border: 2px solid var(--alert); border-radius: 12px; padding: 10px 12px 12px; }
+.group.featured + .group { border-top: 0; }
 .group-body { display: grid; gap: 12px; padding-top: 10px; }
 .field.off { opacity: 0.45; }
 .field.off label { cursor: not-allowed; }
@@ -167,36 +183,43 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 <div class="page">
   <header>
     <h1>Rockits</h1>
-    <p>A browser model of the Connect IQ prototype: a 50&nbsp;ms timer loop, circle collisions, antipodal wrap, impulse thrust, and optional tilt and touch controls. Play with <kbd>←</kbd> <kbd>→</kbd> to turn, <kbd>↑</kbd> to thrust and <kbd>Space</kbd> to shoot. Each key presses whichever bezel button holds that action in the current layout. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press the physical buttons directly, and holding up for one second opens the menu. In Touch mode the mouse is the finger on the screen: drag sideways to turn, drag up or down and let go to kick or brake, click to fire.</p>
+    <p class="for-design">A browser model of the Connect IQ prototype: a 50&nbsp;ms timer loop, circle collisions, antipodal wrap, impulse thrust, and optional tilt and touch controls. Play with <kbd>←</kbd> <kbd>→</kbd> to turn, <kbd>↑</kbd> to thrust and <kbd>Space</kbd> to shoot. Each key presses whichever bezel button holds that action in the current layout. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press the physical buttons directly, and holding up for one second opens the menu. In Touch mode the mouse is the finger on the screen: drag sideways to turn, drag up or down and let go to kick or brake, click to fire.</p>
+    <p class="for-players">Rockits on a simulated watch, with the settings the game has. Press START to play: Auto mode is on, so the ship aims, shoots, dodges and raises its shield by itself, and steps aside whenever you steer. Click the watch's buttons, or use the keys: <kbd>←</kbd> <kbd>→</kbd> turn, <kbd>↑</kbd> thrusts and <kbd>Space</kbd> fires, on whichever buttons have those actions. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press LIGHT, UP, DOWN, START and BACK, and holding <kbd>W</kbd> opens the menu, as holding UP does on the watch. In Touch mode the mouse is your finger: drag sideways to turn, drag up or down and let go to thrust or brake, click to fire.</p>
   </header>
 
   <div class="bench">
     <section class="stage" aria-label="Simulated watch">
-      <div class="device" id="device">
-        <div class="watch" id="watch">
-          <div class="screen" id="screen"><canvas id="cv" width="454" height="454" aria-label="Game screen"></canvas></div>
+      <div class="dock">
+        <div class="device" id="device">
+          <div class="watch" id="watch">
+            <div class="screen" id="screen"><canvas id="cv" width="454" height="454" aria-label="Game screen"></canvas></div>
+          </div>
         </div>
       </div>
-      <table class="legend" id="legend" aria-label="Current button bindings">
-        <thead><tr><th>Button</th><th>Key</th><th>In game</th></tr></thead>
-        <tbody></tbody>
-      </table>
-      <p class="hint keyhint" id="keyhint"></p>
-      <div class="sensor-row">
-        <button type="button" class="tool" id="btn-shake">Shake watch <kbd>X</kbd></button>
-        <button type="button" class="tool" id="btn-flick">Wrist flick</button>
-        <p class="hint">Emulated accelerometer. A shake needs 3 alternating peaks above 1.5&nbsp;g within 0.8&nbsp;s. A single flick has one, so it is rejected.</p>
-      </div>
-      <div class="tiltbox" id="tiltbox" hidden>
-        <div class="tiltpad" id="tiltpad" role="slider" aria-label="Wrist tilt" tabindex="-1">
-          <div class="ax ax-x"></div><div class="ax ax-y"></div><div class="dz"></div>
-          <span class="tl t-top" id="tilt-up">pitch up · brake</span>
-          <span class="tl t-bot">pitch down · thrust</span>
-          <span class="tl t-l">roll ↺</span>
-          <span class="tl t-r">roll ↻</span>
-          <div class="dot" id="tiltdot"></div>
+      <div class="stage-info">
+        <table class="legend" id="legend" aria-label="Current button bindings">
+          <thead><tr><th>Button</th><th>Key</th><th>In game</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="hint keyhint" id="keyhint"></p>
+        <div class="sensor-row">
+          <button type="button" class="tool" id="btn-shake">Shake watch <kbd>X</kbd></button>
+          <button type="button" class="tool for-design" id="btn-flick">Wrist flick</button>
+          <p class="hint for-players">Shakes the watch: with <i>Shake restarts wave</i> on, the wave starts again.</p>
+          <p class="hint for-design">Emulated accelerometer. A shake needs 3 alternating peaks above 1.5&nbsp;g within 0.8&nbsp;s. A single flick has one, so it is rejected.</p>
         </div>
-        <p class="hint">Emulated wrist. Drag to tilt, release to go flat. A game's start and the level button take the attitude then as level. The dashed circle is the deadzone. The dot shows the filtered attitude the game sees.</p>
+        <div class="tiltbox" id="tiltbox" hidden>
+          <div class="tiltpad" id="tiltpad" role="slider" aria-label="Wrist tilt" tabindex="-1">
+            <div class="ax ax-x"></div><div class="ax ax-y"></div><div class="dz"></div>
+            <span class="tl t-top" id="tilt-up">pitch up · brake</span>
+            <span class="tl t-bot">pitch down · thrust</span>
+            <span class="tl t-l">roll ↺</span>
+            <span class="tl t-r">roll ↻</span>
+            <div class="dot" id="tiltdot"></div>
+          </div>
+          <p class="hint for-players">Drag on the pad to tilt the watch, and let go to hold it flat. The dot shows the tilt the game sees; inside the dashed circle a tilt does nothing. Starting a game, and the level button, take the way the watch is held as level.</p>
+          <p class="hint for-design">Emulated wrist. Drag to tilt, release to go flat. A game's start and the level button take the attitude then as level. The dashed circle is the deadzone. The dot shows the filtered attitude the game sees.</p>
+        </div>
       </div>
     </section>
 
@@ -204,7 +227,7 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
       <section class="card" aria-labelledby="h-set">
         <h2 id="h-set">Settings</h2>
         <div class="field tier">
-          <span id="lbl-tier">Build</span>
+          <span id="lbl-tier"><span class="for-design">Build</span><span class="for-players">Edition</span></span>
           <div class="seg" role="radiogroup" aria-labelledby="lbl-tier">
             <input type="radio" name="tier" id="set-tier-lite" value="lite"><label for="set-tier-lite">Lite</label>
             <input type="radio" name="tier" id="set-tier-premium" value="premium"><label for="set-tier-premium">Premium</label>
@@ -213,7 +236,7 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
         </div>
         <div id="settings" style="display:grid;gap:12px"></div>
       </section>
-      <section class="card" aria-labelledby="h-tel">
+      <section class="card for-design" aria-labelledby="h-tel">
         <h2 id="h-tel">Telemetry</h2>
         <dl class="stats">
           <div><dt>Frames</dt><dd id="st-fps">–</dd></div>
@@ -229,7 +252,7 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
         <div class="check" id="st-tunnel"></div>
         <p class="hint">Distances are in screen radii (R). The tunnelling check compares the worst closing distance per frame between ship and small rock with the sum of their radii.</p>
       </section>
-      <section class="card" aria-labelledby="h-log">
+      <section class="card for-design" aria-labelledby="h-log">
         <h2 id="h-log">Firmware events</h2>
         <ol class="log" id="log"></ol>
       </section>
@@ -240,6 +263,12 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 <script>
 (() => {
 'use strict';
+
+// The players' preview (#108): docs/simulator.html, which make simulator-page writes from this file with
+// <html data-preview>, and make check-simulator holds to it. It shows the settings the watch has, Auto mode
+// first with every assist on, layout A alone as Buttons, and none of the simulator's own knobs, panels or log.
+// It saves under keys of its own. The game's behaviour is the same in both.
+const PREVIEW = document.documentElement.hasAttribute('data-preview');
 
 // ---------- settings ----------
 // The layouts' presets (6.2, #28; D, #55): each button's action by default, one of four choices (turn ↺,
@@ -264,16 +293,20 @@ for (const [L, p] of Object.entries(PRESETS)) {
   for (const b of Object.keys(p)) DEFAULTS[presetKey(L, b)] = p[b];
   DEFAULTS[L.toLowerCase() + 'Reset'] = 'keep';
 }
+// The preview starts with every assist on, so that a visitor sees the game play itself; the game's own
+// defaults (16.1) are the ones above (#108).
+if (PREVIEW) Object.assign(DEFAULTS, { autoMode: 'on', autoShoot: 'on', autoRotate: 'on', autoThrust: 'on' });
 const S = Object.assign({}, DEFAULTS);
 // Stored by name: a key added later is absent from what was stored, and so takes its default.
 // v5: two settings' keys renamed, and nothing an earlier version stored is read, so no stale key
 // lingers (#102); v4: Auto mode on by default, with the shield under it (#70); v3: two control
 // modes, four choices a button (#37); v2: presets (#28)
-const STORE_KEY = 'rockits-settings-v5';
+const STORE_KEY = PREVIEW ? 'rockits-preview-settings-v1' : 'rockits-settings-v5';
 try {
   const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
   if (saved) Object.assign(S, saved);
 } catch (e) {}
+if (PREVIEW) S.layout = 'A'; // the preview has one layout
 // A value no choice has reads as the default, as on the watch; level and fire never on one button.
 for (const L of Object.keys(PRESETS)) for (const b of Object.keys(PRESET_BUTTONS)) {
   if (!CHOICES.some(([v]) => v === S[presetKey(L, b)])) S[presetKey(L, b)] = PRESETS[L][b];
@@ -314,7 +347,7 @@ const LITE = {
   rocks: 'on', rockHits: 'pass', difficulty: 'speed', drag: 'arcade',
 };
 for (const b of Object.keys(PRESETS.A)) LITE[presetKey('A', b)] = PRESETS.A[b];
-const TIER_KEY = 'rockits-tier-v1';
+const TIER_KEY = PREVIEW ? 'rockits-preview-tier-v1' : 'rockits-tier-v1';
 let tier = 'premium', P = null; // P holds the premium choices while the lite values are applied
 function saveSettings() {
   const out = Object.assign({}, S);
@@ -370,6 +403,32 @@ const SCHEMA = [
   { key: 'jitter', label: 'Timer', opts: [['off', 'Steady 50 ms'], ['on', 'Jitter and long frames'], ['slow', 'Slow watch: and 2 ms a rock']], sim: true },
   { key: 'hitboxes', label: 'Hitboxes', opts: [['off', 'Hidden'], ['on', 'Shown']], sim: true },
 ];
+
+// The preview's settings (#108): the watch's, by its names and values (docs/settings.md), Auto mode first
+// and outlined, layout A's buttons as Buttons; no simulator knob. Each row is the design's, so it acts the same.
+const OFF_ON = [['off', 'Off'], ['on', 'On']];
+const DESIGN_ROW = Object.fromEntries(SCHEMA.filter(f => f.key).map(f => [f.key, f]));
+const row = (key, over) => Object.assign({}, DESIGN_ROW[key], over);
+const PLAYER_SCHEMA = [
+  { group: 'Auto mode', featured: true, hint: 'Auto mode flies the ship with you. Auto-shoot fires when a shot will hit, Auto-rotate turns to the nearest threat, Auto-thrust kicks the ship out of the way, and Auto-shield raises the shield before a rock hits. Each steps aside while you steer. On the watch only Auto-shield is on at first; here every assist is, so that you can watch the game play itself. With Auto mode off you play alone, with no shield.' },
+  row('autoMode', { opts: OFF_ON }), row('autoShoot', { opts: OFF_ON }), row('autoRotate', { opts: OFF_ON }), row('autoThrust', { opts: OFF_ON }),
+  row('shield'), row('recharge'), row('bounce'),
+  { group: 'Controls', hint: 'Play with the buttons, by tilting the watch, or by touching the screen. With Thrust off the ship stays put and only turns. Kick fires sets when thrust on UP kicks: at the release of a short press, or at once on the press. Heading steps is how many ways the ship can point.' },
+  row('steer'), row('thrust'), row('kickTiming', { opts: [['release', 'On short release'], ['press', 'On press']] }), row('headings'),
+  row('shake', { label: 'Shake restarts wave', opts: OFF_ON }),
+  { group: 'Buttons', hint: 'Give each button one of four actions. Each action is on one button: picking one swaps it with the button that had it. Holding UP opens the menu; holding DOWN or BACK keeps turning or firing.' },
+  ...Object.keys(PRESET_BUTTONS).map(b => row(presetKey('A', b), { label: b, opts: [['ROT_L', 'Turn left'], ['ROT_R', 'Turn right'], ['KICK', 'Thrust'], ['FIRE', 'Fire']] })),
+  row('aReset', { label: 'Reset to defaults' }),
+  { group: 'Tilt and tap', hint: 'Tilt the watch sideways to turn and tip it forward to thrust; tipping it back brakes, or with Nose up at Fire, fires. The level button takes the way you hold the watch as level, the fire button fires, and the other two do nothing. Here, tilt with the pad under the watch.' },
+  row('noseUp'), row('tiltLevel'), row('tiltFire'),
+  { group: 'Touch', hint: 'Touch steers by the screen, and the buttons keep their actions. Drag sideways to turn, a drag across the screen half a turn; drag up and let go to thrust, down to brake; tap to fire. Here the mouse is your finger.' },
+  { group: 'Weapons', hint: 'Single fires a shot a press, and holding the button keeps firing. Continuous: one press starts firing, the next stops it. Shot range is how far a shot flies, in screen radii. A shot that leaves the screen comes back on the other side, so with Own bullets hit ship on, your own can hit you.' },
+  row('fireMode'), row('range', { opts: [['0.5', '0.5 × radius'], ['1', '1 × radius'], ['1.5', '1.5 × radius'], ['2', '2 × radius']] }), row('selfShoot'),
+  { group: 'World', hint: 'With Rocks off the space is empty, to practise flying. Later waves bring more rocks, or more and faster ones. Drag slows the ship: with None it glides on, with Arcade it stops soonest.' },
+  row('rocks', { opts: [['on', 'On'], ['off', 'Off']] }), row('rockHits', { opts: [['pass', 'Pass through'], ['bounce', 'Bounce'], ['split', 'Split']] }), row('difficulty'),
+  row('drag', { opts: [['none', 'None'], ['light', 'Light'], ['arcade', 'Arcade']] }),
+];
+const FIELDS = PREVIEW ? PLAYER_SCHEMA : SCHEMA;
 
 // ---------- constants (units: screen radius R, seconds) ----------
 const KICK = 0.18, VMAX = 0.6, SHIP_R = 0.06;
@@ -478,10 +537,11 @@ const logEl = document.getElementById('log');
 const settingsEl = document.getElementById('settings');
 const fieldEls = {}, groupBodies = {};
 let groupBody = settingsEl;
-for (const f of SCHEMA) {
+for (const f of FIELDS) {
   if (f.group) {
     const d = document.createElement('details');
     d.className = 'group'; d.open = true;
+    if (f.featured) d.classList.add('featured');
     const sm = document.createElement('summary'); sm.textContent = f.group;
     const body = document.createElement('div'); body.className = 'group-body';
     if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; body.append(p); }
@@ -546,12 +606,16 @@ for (const v of ['lite', 'premium']) {
 
 function refreshSettingsUI() {
   document.getElementById('set-tier-' + tier).checked = true;
-  document.getElementById('tierhint').textContent = tier === 'lite'
-    ? 'Lite has no settings: layout A, kick thrust, arcade drag, faster waves, rocks pass through each other, no shield, assists, tilt or shake. Device knobs stay open for testing.'
-    : 'Premium unlocks every setting below. Your choices are kept while you try Lite.';
+  document.getElementById('tierhint').textContent = PREVIEW
+    ? (tier === 'lite'
+      ? 'Lite, the free edition, plays with the settings shown, and they cannot be changed: rocks pass through each other, and there are no assists, shield, tilt, touch or shake.'
+      : 'Premium, the paid edition, lets you change every setting below. Your choices are kept while you try Lite.')
+    : tier === 'lite'
+      ? 'Lite has no settings: layout A, kick thrust, arcade drag, faster waves, rocks pass through each other, no shield, assists, tilt or shake. Device knobs stay open for testing.'
+      : 'Premium unlocks every setting below. Your choices are kept while you try Lite.';
   document.getElementById('tiltbox').hidden = S.steer !== 'tilt';
   document.getElementById('tilt-up').textContent = 'pitch up · ' + (S.noseUp === 'fire' ? 'fire' : 'brake');
-  for (const f of SCHEMA) {
+  for (const f of FIELDS) {
     if (!f.key) continue;
     const off = (tier === 'lite' && !f.sim) || (f.needs === 'buttons' && S.steer === 'tilt') || (f.needs === 'tilt' && S.steer !== 'tilt') || (f.needs === 'kick' && S.thrust !== 'kick') || (f.needs === 'move' && !moving()) || (f.needs === 'timed' && !timedShield()) || (f.needs === 'shield' && shieldOf() === 'off') || (f.needs === 'rocks' && S.rocks === 'off');
     fieldEls[f.key].classList.toggle('off', off);
@@ -561,9 +625,9 @@ function refreshSettingsUI() {
   }
   layoutHint.textContent = S.steer === 'tilt'
     ? 'Tilt and tap: ' + S.tiltLevel + ' levels, ' + S.tiltFire + ' fires, the other two do nothing. Change them under Tilt and tap.'
-    : (touchMode() ? 'Touch, and the buttons by layout ' : 'Layout ') + S.layout + ': ' + Object.keys(PRESET_BUTTONS)
+    : (PREVIEW ? (touchMode() ? 'Touch, and the buttons: ' : '') : (touchMode() ? 'Touch, and the buttons by layout ' : 'Layout ') + S.layout + ': ') + Object.keys(PRESET_BUTTONS)
       .map(b => b + ' ' + ({ ROT_L: 'turns ↺', ROT_R: 'turns ↻', FIRE: 'fires', KICK: 'thrusts' })[S[presetKey(S.layout, b)]])
-      .join(', ') + '. Change them under Layout buttons.';
+      .join(', ') + '. Change them under ' + (PREVIEW ? 'Buttons.' : 'Layout buttons.');
   screenEl.classList.toggle('mip', S.display === 'mip');
   renderBindings();
 }
@@ -676,12 +740,17 @@ function renderBindings() {
     l.firstChild.textContent = name + ' · ' + (ak ? ak + ' ' : '') + BTN_KEY[btn];
     l.lastChild.textContent = act;
   }
-  document.getElementById('keyhint').textContent = S.steer === 'tilt'
+  document.getElementById('keyhint').textContent = PREVIEW ? playerKeyHint() : S.steer === 'tilt'
     ? 'Tilt and tap mode, while playing: ← → roll the wrist, ↑ pitches down for thrust, ↓ pitches up to ' + (S.noseUp === 'fire' ? 'fire' : 'brake') + ', Space or a click on the screen is a tap that fires. ' + S.tiltLevel + ' levels and ' + S.tiltFire + ' fires; the other two buttons do nothing. In menus and on the title screen the arrows press buttons again.'
     : touchMode()
       ? 'Touch mode, while playing: drag on the screen sideways to turn, a screen\'s width half a turn; drag up or down and let go to kick or brake; click to fire. The arrow keys and Space still press the layout\'s buttons.'
       : 'Arrow keys and Space are bound to actions. Switching the layout moves them to other buttons, as the key column shows.';
   placeLabels();
+}
+function playerKeyHint() {
+  if (S.steer === 'tilt') return 'Tilt and tap, while playing: ← → tilt the watch to turn, ↑ tips it forward to thrust, ↓ tips it back to ' + (S.noseUp === 'fire' ? 'fire' : 'brake') + ', and Space or a click on the screen is a tap that fires. ' + S.tiltLevel + ' levels and ' + S.tiltFire + ' fires. In the menus the arrows press buttons.';
+  if (touchMode()) return 'Touch, while playing: drag on the screen sideways to turn, drag up or down and let go to thrust or brake, click to fire. The arrow keys and Space still press the buttons.';
+  return 'The arrow keys and Space follow the actions: give a button another action and its key moves with it, as the key column shows.';
 }
 
 // ---------- event log ----------
