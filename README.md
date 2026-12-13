@@ -57,8 +57,8 @@ Rockits comes in two editions, built from one source tree as two store apps:
 
 * **Rockits**, the free Lite edition: the whole game, played on the buttons.
 * **Rockits Premium**, the paid edition: *Auto mode* with four assists, a shield among them, rocks
-  that bounce off each other, steering by tilt and tap or by touch, shaking the watch for a new layout of the
-  wave, continuous fire, and a setting for each.
+  that bounce off each other, steering by tilt and tap or by touch, shaking the watch for a new
+  layout of the wave, continuous fire, and a setting for each.
 
 | | Lite | Premium |
 |:--|:--|:--|
@@ -91,9 +91,9 @@ game-over screens *Settings*, *About*, *Quit*. The layouts, the watch's hot keys
 
 ## Settings
 
-In Premium every setting can be changed on the watch (hold UP, then *Settings*) and in the Connect IQ
-app on the phone. Lite shows the same menu with Premium's settings locked; only *Reset best score*
-works. Each setting with its values and defaults: [Settings](docs/settings.md).
+In Premium every setting can be changed on the watch (hold UP, then *Settings*) and in the Connect
+IQ app on the phone. Lite shows the same menu with Premium's settings locked; only *Reset best
+score* works. Each setting with its values and defaults: [Settings](docs/settings.md).
 
 ## Devices
 
@@ -113,7 +113,8 @@ installs alongside Lite and keeps its own best score.
 To try a build from a checkout, sideload it with the watch connected by USB: `make sideload` builds
 for the watch it finds and copies the app over, through libmtp (`brew install libmtp` on macOS). A
 sideloaded app has its settings on the watch only. The development build, the default, adds a switch
-between Lite and Premium, [instruments](docs/development.md#the-instruments) and a log read over USB.
+between Lite and Premium, [instruments](docs/development.md#the-instruments) and a log read over
+USB.
 
 ## Performance
 
