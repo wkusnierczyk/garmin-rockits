@@ -118,6 +118,11 @@ tbody th { text-transform: none; letter-spacing: .04em; font-size: 16px; color: 
 .edition { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .edition .price { font: 600 15px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 
+/* On the wrist: the landscape promo clip. */
+.wrist { margin: 0; display: grid; gap: 8px; }
+.wrist video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--screen); }
+.wrist figcaption { font-size: 15px; line-height: 1.4; color: var(--muted); }
+
 /* Gallery: the store's watch renders, unframed. */
 .gallery { display: grid; gap: 14px; }
 .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
@@ -156,9 +161,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <a href="game.html">How the game works<small>for players</small></a>
         <a href="https://github.com/wkusnierczyk/garmin-rockits">Source<small>on GitHub</small></a>
       </div>
-      <!-- WRIST: once the promo video is made (wkusnierczyk/garmin-rockits#90), <a href="#wrist">On the wrist</a>
-           goes first here, as on Heartrate Time's page. -->
-      <nav aria-label="On this page"><a href="#plays">How it plays</a><a href="#controls">Controls</a><a href="#editions">Editions</a><a href="#gallery">Gallery</a><a href="#data">Your data</a><a href="#watches">Watches</a><a href="#performance">Performance</a><a href="#more">More</a></nav>
+      <nav aria-label="On this page"><a href="#wrist">On the wrist</a><a href="#plays">How it plays</a><a href="#controls">Controls</a><a href="#editions">Editions</a><a href="#gallery">Gallery</a><a href="#data">Your data</a><a href="#watches">Watches</a><a href="#performance">Performance</a><a href="#more">More</a></nav>
     </div>
     <!-- The hero: each edition's raw capture, store/<edition>/graphics/<App>Capture.png, the first scene
          of make graphics (tools/make-graphics.py), as lossless WebP. -->
@@ -174,9 +177,32 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     </div>
   </header>
 
-  <!-- WRIST: the "On the wrist" section goes here, Heartrate Time's shape (a <section id="wrist"> with the
-       landscape promo clip as a <video> with a WebP poster, and the script that plays it in view),
-       once the video is made: wkusnierczyk/garmin-rockits#90. -->
+  <!-- On the wrist: the promo clips, a generated wrist with the game composited onto its screen from the
+       browser simulator's frames (wkusnierczyk/garmin-rockits#90; the park and desk clips, #98). -->
+  <section id="wrist" aria-labelledby="wrist-h">
+    <h2 id="wrist-h">On the wrist</h2>
+    <figure class="wrist">
+      <video src="images/RockitsWrist.mp4" poster="images/RockitsWrist.webp" width="1280" height="720" muted loop playsinline controls preload="metadata" aria-describedby="wrist-cap"></video>
+      <figcaption id="wrist-cap">At a tram stop, Lite on the buttons clears wave 2 and wave 3 comes in; then between sets in the gym, Premium in Touch mode, a fingertip on the edge of the glass, clears wave 4 and wave 5 comes in.</figcaption>
+    </figure>
+    <script>
+      (function () {
+        var v = document.querySelector('#wrist video');
+        if (!v || !window.matchMedia || !('IntersectionObserver' in window)) return;
+        var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var ours = false, held = false;
+        v.addEventListener('pause', function () { if (!ours) held = true; ours = false; });
+        v.addEventListener('play', function () { held = false; });
+        new IntersectionObserver(function (es) {
+          es.forEach(function (e) {
+            if (e.isIntersecting) { if (!held && !still.matches) v.play().catch(function () {}); }
+            else if (!v.paused) { ours = true; v.pause(); }
+          });
+        }, { threshold: 0.4 }).observe(v);
+        if (still.addEventListener) still.addEventListener('change', function () { if (still.matches && !v.paused) { ours = true; v.pause(); } });
+      })();
+    </script>
+  </section>
 
   <section id="plays" aria-labelledby="plays-h">
     <h2 id="plays-h">How it plays</h2>

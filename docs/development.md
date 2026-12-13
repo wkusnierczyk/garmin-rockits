@@ -54,6 +54,12 @@ The product page shows copies of these in `docs/images/`, as WebP, since Pages s
 `make graphics` does not write them, so convert the changed ones again after it, as the gallery's
 comment in `docs/index.html` says (it also says how `preview.jpg`, the link preview, is made).
 
+The product page's *On the wrist* video, `docs/images/RockitsWrist.mp4` with its poster
+`RockitsWrist.webp`, is made outside the repository: a video model draws a wrist with a black watch
+screen, and the browser simulator's frames are tracked and composited onto it, as the Garmin
+playbook's promo-video method describes. It ships silent, H.264 at CRF 26; nothing regenerates it, so
+it shows the game as it was when made (0.1.0).
+
 ## Releases
 
 A `v*` tag is a release of the repository: one tag, one draft GitHub release, one `CHANGELOG.md`
