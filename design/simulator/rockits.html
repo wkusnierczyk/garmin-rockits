@@ -49,6 +49,14 @@ kbd { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border: 
 .bench { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
 @media (max-width: 880px) { .bench { grid-template-columns: minmax(0, 1fr); } }
 html:not([data-preview]) .for-players, html[data-preview] .for-design { display: none; }
+/* The preview puts Auto mode first (#108): Edition after the settings, and, stacked, the legend and keys after the
+   settings too; on a touch screen without a keyboard the keys go. */
+html[data-preview] #h-set { display: none; }
+html[data-preview] .card .tier { order: 1; padding-bottom: 0; border-bottom: 0; padding-top: 12px; border-top: 1px solid var(--line); }
+@media (max-width: 880px) { html[data-preview] .stage-info { order: 1; } }
+@media (hover: none) and (pointer: coarse) {
+  html[data-preview] .keyhint, html[data-preview] .legend th:nth-child(2), html[data-preview] .legend td:nth-child(2), html[data-preview] #btn-shake kbd { display: none; }
+}
 
 /* The watch stays in sight while the settings scroll (#108): beside the rail the whole stage sticks, scrolling
    on its own if it is taller than the window; stacked, only the watch sticks, smaller, with the rest scrolling under it. */
@@ -192,7 +200,7 @@ html:not([data-preview]) .for-players, html[data-preview] .for-design { display:
   <header>
     <h1>Rockits</h1>
     <p class="for-design">A browser model of the Connect IQ prototype: a 50&nbsp;ms timer loop, circle collisions, antipodal wrap, impulse thrust, and optional tilt and touch controls. Play with <kbd>←</kbd> <kbd>→</kbd> to turn, <kbd>↑</kbd> to thrust and <kbd>Space</kbd> to shoot. Each key presses whichever bezel button holds that action in the current layout. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press the physical buttons directly, and holding up for one second opens the menu. In Touch mode the mouse is the finger on the screen: drag sideways to turn, drag up or down and let go to kick or brake, click to fire.</p>
-    <p class="for-players">Rockits on a simulated watch, with the settings the game has. Press START to play. In Premium, Auto mode starts here with every assist on, so the ship aims, shoots, dodges and raises its shield by itself, and steps aside whenever you steer. Click or tap the watch's buttons, or use the keys: <kbd>←</kbd> <kbd>→</kbd> turn, <kbd>↑</kbd> thrusts and <kbd>Space</kbd> fires, on whichever buttons have those actions. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press LIGHT, UP, DOWN, START and BACK, and holding <kbd>W</kbd> opens the menu, as holding UP does on the watch. In Touch mode the mouse is your finger: drag sideways to turn, drag up or down and let go to thrust or brake, click to fire.</p>
+    <p class="for-players">Rockits on a simulated watch. Press START to play: Auto mode plays by itself, and you can turn it off below.</p>
   </header>
 
   <div class="bench">
@@ -210,6 +218,7 @@ html:not([data-preview]) .for-players, html[data-preview] .for-design { display:
           <tbody></tbody>
         </table>
         <p class="hint keyhint" id="keyhint"></p>
+        <p class="hint keyhint keys for-players">On a keyboard, <kbd>←</kbd> <kbd>→</kbd> turn, <kbd>↑</kbd> thrusts and <kbd>Space</kbd> fires, on whichever buttons have those actions. <kbd>Q</kbd> <kbd>W</kbd> <kbd>S</kbd> <kbd>O</kbd> <kbd>L</kbd> press LIGHT, UP, DOWN, START and BACK, and holding <kbd>W</kbd> opens the menu, as holding UP does on the watch. In Touch mode the mouse is your finger: drag sideways to turn, drag up or down and let go to thrust or brake, click to fire.</p>
         <div class="sensor-row">
           <button type="button" class="tool" id="btn-shake">Shake watch <kbd>X</kbd></button>
           <button type="button" class="tool for-design" id="btn-flick">Wrist flick</button>
@@ -418,16 +427,17 @@ const OFF_ON = [['off', 'Off'], ['on', 'On']];
 const DESIGN_ROW = Object.fromEntries(SCHEMA.filter(f => f.key).map(f => [f.key, f]));
 const row = (key, over) => Object.assign({}, DESIGN_ROW[key], over);
 const PLAYER_SCHEMA = [
-  { group: 'Auto mode', featured: true, hint: 'Auto mode flies the ship with you. Auto-shoot fires when a shot will hit, Auto-rotate turns to the nearest threat, Auto-thrust kicks the ship out of the way, and Auto-shield raises the shield before a rock hits. Each steps aside while you steer. On the watch only Auto-shield is on at first; here every assist is, so that you can watch the game play itself. With Auto mode off you play alone, with no shield.' },
+  { group: 'Auto mode', featured: true, hint: 'Auto mode plays for you and steps aside while you steer.' },
   row('autoMode', { opts: OFF_ON }), row('autoShoot', { opts: OFF_ON }), row('autoRotate', { opts: OFF_ON }), row('autoThrust', { opts: OFF_ON }),
   row('shield'), row('recharge'), row('bounce'),
+  { note: 'On the watch only Auto-shield starts on; here every assist does, so that the game plays itself. With Auto mode off there is no shield.' },
   { group: 'Controls', hint: 'Play with the buttons, by tilting the watch, or by touching the screen. With Thrust off the ship stays put and only turns. Kick fires sets when thrust on UP kicks: at the release of a short press, or at once on the press. Heading steps is how many ways the ship can point.' },
   row('steer'), row('thrust'), row('kickTiming', { opts: [['release', 'On short release'], ['press', 'On press']] }), row('headings'),
   row('shake', { label: 'Shake restarts wave', opts: OFF_ON }),
   { group: 'Buttons', hint: 'Give each button one of four actions. Each action is on one button: picking one swaps it with the button that had it. Holding UP opens the menu; holding DOWN or BACK keeps turning or firing.' },
   ...Object.keys(PRESET_BUTTONS).map(b => row(presetKey('A', b), { label: b, opts: [['ROT_L', 'Turn left'], ['ROT_R', 'Turn right'], ['KICK', 'Thrust'], ['FIRE', 'Fire']] })),
   row('aReset', { label: 'Reset to defaults', action: 'reset', button: 'Reset' }),
-  { group: 'Tilt and tap', hint: 'Tilt the watch sideways to turn and tip it forward to thrust; tipping it back brakes, or with Nose up at Fire, fires. The level button takes the way you hold the watch as level, the fire button fires, and the other two do nothing. Here, tilt with the pad under the watch.' },
+  { group: 'Tilt and tap', hint: 'Tilt the watch sideways to turn and tip it forward to thrust; tipping it back brakes, or with Nose up at Fire, fires. The level button takes the way you hold the watch as level, the fire button fires, and the other two do nothing. Here, drag the tilt pad, shown with the buttons\' legend.' },
   row('noseUp'), row('tiltLevel'), row('tiltFire'),
   { group: 'Touch', hint: 'Touch steers by the screen, and the buttons keep their actions. Drag sideways to turn, a drag across the screen half a turn; drag up and let go to thrust, down to brake; tap to fire. Here the mouse is your finger.' },
   { group: 'Weapons', hint: 'Single fires a shot a press, and holding the button keeps firing. Continuous: one press starts firing, the next stops it. Shot range is how far a shot flies, in screen radii. A shot that leaves the screen comes back on the other side, so with Own bullets hit ship on, your own can hit you.' },
@@ -557,6 +567,7 @@ for (const f of FIELDS) {
     groupBody = groupBodies[f.group] = body;
     continue;
   }
+  if (f.note) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.note; groupBody.append(p); continue; }
   const wrap = document.createElement('div');
   wrap.className = 'field';
   const lab = document.createElement('span');
@@ -1339,7 +1350,7 @@ function handleInput(type, key) {
       const item = rows[G.menuIdx];
       if (PREVIEW && item === 'Settings') { // the preview: the settings are beside the watch
         G.state = G.prevState; clearHeld();
-        document.getElementById('h-set').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.querySelector('.rail .card').scrollIntoView({ behavior: 'smooth', block: 'start' });
         return 'Settings: the panel';
       }
       if (PREVIEW && item === 'About') { G.about = true; return 'About: shown on the screen'; }
