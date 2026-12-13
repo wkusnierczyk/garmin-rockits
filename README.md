@@ -3,7 +3,8 @@
 [![build](https://github.com/wkusnierczyk/garmin-rockits/actions/workflows/build.yml/badge.svg)](https://github.com/wkusnierczyk/garmin-rockits/actions/workflows/build.yml)
 
 A rock-shooting arcade game for round Garmin watches: a rocket among rocks. A Connect IQ device app
-with simple vector graphics, played with the buttons, touch gestures or by tilting the watch.
+with simple vector graphics, played with the buttons, and in Premium also by touch or by tilting
+the watch.
 
 See the features on [the game's site](https://wkusnierczyk.github.io/garmin-rockits/), or try the
 game in the [online simulator](https://wkusnierczyk.github.io/garmin-rockits/simulator.html). It is
@@ -55,8 +56,8 @@ guard it. A large rock scores 20 points, a medium one 50 and a small one 100. Ev
 Rockits comes in two editions, built from one source tree as two store apps:
 
 * **Rockits**, the free Lite edition: the whole game, played on the buttons.
-* **Rockits Premium**, the paid edition: *Auto mode* with four assists, a shield, rocks that bounce
-  off each other, steering by tilt and tap or by touch, shaking the watch for a new layout of the
+* **Rockits Premium**, the paid edition: *Auto mode* with four assists, a shield among them, rocks
+  that bounce off each other, steering by tilt and tap or by touch, shaking the watch for a new layout of the
   wave, continuous fire, and a setting for each.
 
 | | Lite | Premium |
@@ -84,19 +85,21 @@ forward. Premium has three control modes:
 * **Touch**: drag a finger sideways to turn, swipe up to kick and down to brake, tap to fire; the
   buttons work too. Only on a watch with a touch screen.
 
-Hold UP for the menu: *Resume*, *Restart*, *Settings*, *About*, *Quit*. The layouts, the watch's hot
-keys and every rule: [Controls](docs/controls.md).
+Hold UP for the menu: in a game *Resume*, *Restart*, *Settings*, *About*, *Quit*; on the title and
+game-over screens *Settings*, *About*, *Quit*. The layouts, the watch's hot keys and every rule:
+[Controls](docs/controls.md).
 
 ## Settings
 
-Every setting can be changed on the watch (hold UP, then *Settings*), and in Premium also in the
-Connect IQ app on the phone. Lite shows Premium's settings, locked. Each setting with its values and
-defaults: [Settings](docs/settings.md).
+In Premium every setting can be changed on the watch (hold UP, then *Settings*) and in the Connect IQ
+app on the phone. Lite shows the same menu with Premium's settings locked; only *Reset best score*
+works. Each setting with its values and defaults: [Settings](docs/settings.md).
 
 ## Devices
 
-Rockits is built for **51 watches**: every round Garmin watch with five buttons (LIGHT, UP, DOWN,
-START and BACK) and Connect IQ 5.2 or newer. It was designed and tested on an epix Pro (Gen 2)
+Rockits is built for **51 products**: every round Garmin watch with five buttons (LIGHT, UP, DOWN,
+START and BACK) and Connect IQ 5.2 or newer, but the Instinct Crossover AMOLED, whose hands would
+cover the game. It was designed and tested on an epix Pro (Gen 2)
 47 mm; the others are built and checked in CI, not on a watch. The list: [Devices](docs/devices.md).
 
 ## Installation

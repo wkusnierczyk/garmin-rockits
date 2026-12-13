@@ -1,8 +1,7 @@
 # Settings
 
-Every setting of Rockits, in the watch's order, with the values the watch shows. The controls they
-set are in [Controls](controls.md); the rules behind them in
-[`design/DESIGN.md`](../design/DESIGN.md), [16](../design/DESIGN.md#16-settings).
+Every setting of Rockits. The controls they set are in [Controls](controls.md); the rules behind
+them in [`design/DESIGN.md`](../design/DESIGN.md), [16](../design/DESIGN.md#16-settings).
 
 Every setting can be changed on the watch: hold UP for the menu, then *Settings*. In Premium,
 installed from the store, they are also in the Connect IQ app on the phone. The table lists them in

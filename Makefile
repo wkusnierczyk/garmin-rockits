@@ -431,7 +431,7 @@ test-snippets:
 	@python3 tools/test-check-snippets.py
 
 # Every check that needs no SDK, so it runs on a bare clone.
-## Run the consistency checks: the manifests, the settings, the explainer's snippets, the tests of the tools, and the help
+## Run the consistency checks: the manifests, the settings, touch, the explainer's snippets, the simulator's copy, the tests of the tools, and the help
 check: check-manifests check-settings check-touch check-snippets check-simulator test-sideload test-release test-snippets check-help
 
 ## Remove build output
