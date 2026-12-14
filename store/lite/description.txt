@@ -9,7 +9,8 @@ In the Lite edition, you play with the buttons:
 - START turns the ship clockwise, one step each press.
 - DOWN fires a shot. Hold it to keep firing.
 - BACK powers the engine: each press kicks the ship forward, and it slows down again by itself.
-A short vibration marks each kick, a longer one a crash. On the title and game-over screens, START or a tap on the screen starts a game, and BACK leaves. During a game the touch screen is off, so a stray touch does nothing.
+On a watch with two buttons and a touch screen (Venu 3, 3S and 4, vívoactive 5 and 6, Approach S72), you play by touch: drag sideways to turn, swipe up to kick, swipe down to brake, and tap or press START to fire. BACK kicks too, and holding BACK opens the menu.
+A short vibration marks each kick, a longer one a crash. On the title and game-over screens, START or a tap on the screen starts a game, and BACK leaves. During a game on a five-button watch the touch screen is off, so a stray touch does nothing.
 
 Your watch's own hot keys come before the game, and a game cannot turn them off. If holding DOWN or START, or pressing two buttons together, does something else on your watch (Do Not Disturb, the controls menu, the lock, the touch screen), turn that hot key off in the watch's settings while you play: holding DOWN to keep firing needs a long DOWN that does nothing else.
 
