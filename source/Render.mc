@@ -14,6 +14,8 @@ class Render {
     // The shield flickers for its last FLICKER_FROM seconds, every FLICKER.
     private static const FLICKER_FROM = 0.4;
     private static const FLICKER = 0.08;
+    // The disc's brightness in the flicker's off phases.
+    private static const DIMMED = 0.35;
 
     private var _palette as Palette;
     private var _w as Number = 0;
@@ -182,13 +184,19 @@ class Render {
         var sh = g.shield;
         var x = _c + g.sx * _s;
         var y = _c + g.sy * _s;
-        // The shield up, but not in the off phases of a timed one's flicker, its last FLICKER_FROM s.
-        var disc = sh.phase == NoShield.ACTIVE && !(g.cfg.timedShield() && sh.left < FLICKER_FROM
-            && (sh.left / FLICKER).toNumber() % 2 == 0);
+        var disc = sh.phase == NoShield.ACTIVE;
         if (disc) {
-            // A pulse of about three a second.
-            var pulse = 0.85 + 0.15 * Trig.SIN[(g.t * 18 * Trig.PER_RADIAN).toNumber() & Trig.MASK];
-            dc.setColor(_palette.faded(_palette.accent, pulse), Graphics.COLOR_TRANSPARENT);
+            var colour;
+            if (g.cfg.timedShield() && sh.left < FLICKER_FROM && (sh.left / FLICKER).toNumber() % 2 == 0) {
+                // A timed shield's last FLICKER_FROM s flicker: the off phases dimmed, or in the dim
+                // colour where the screen cannot fade.
+                colour = _palette.fades ? _palette.faded(_palette.accent, DIMMED) : _palette.dim;
+            } else {
+                // A pulse of about three a second.
+                colour = _palette.faded(_palette.accent,
+                    0.85 + 0.15 * Trig.SIN[(g.t * 18 * Trig.PER_RADIAN).toNumber() & Trig.MASK]);
+            }
+            dc.setColor(colour, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(x, y, Physics.SHIELD_R * _s);
         } else if (sh.phase == NoShield.RECHARGING && sh.span > 0.0) {
             drawRecharge(dc, x, y, sh);

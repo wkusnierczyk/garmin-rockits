@@ -1732,10 +1732,11 @@ function render() {
   const blink = G.invT > 0 && Math.floor(G.invT / 0.15) % 2 === 0;
   if (showShip) {
     const sh = G.shield, X0 = X(G.sx), Y0 = Y(G.sy), rs = SHIELD_R * s;
-    // the shield up, but off in the flicker of a timed one's last 0.4 s, every 0.08 s
-    const disc = sh.st === 'active' && !(timedShield() && sh.t < 0.4 && Math.floor(sh.t / 0.08) % 2 === 0);
+    // the shield up; in a timed one's last 0.4 s it flickers, dimmed every other 0.08 s
+    const disc = sh.st === 'active';
     if (disc) {
-      ctx.globalAlpha = 0.85 + 0.15 * Math.sin(G.t * 18);
+      const warn = timedShield() && sh.t < 0.4 && Math.floor(sh.t / 0.08) % 2 === 0;
+      ctx.globalAlpha = warn ? 0.35 : 0.85 + 0.15 * Math.sin(G.t * 18);
       ctx.fillStyle = P.accent; ctx.beginPath(); ctx.arc(X0, Y0, rs, 0, 2 * Math.PI); ctx.fill();
       ctx.globalAlpha = 1;
     } else if (sh.st === 'recharging' && sh.max > 0) {
