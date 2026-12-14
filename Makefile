@@ -249,15 +249,26 @@ golden:
 check-golden:
 	@python3 tools/make-golden.py --check
 
-# The product site publishes the simulator as docs/simulator.html, a copy of design/simulator's (#100).
-## Copy the simulator to docs/simulator.html, where the product site publishes it
-simulator-page:
-	@cp design/simulator/rockits.html docs/simulator.html
+# The product site publishes the simulator as docs/simulator.html (#100): design/simulator's, with its first
+# line's <html> made <html data-preview>, the players' preview (#108). Nothing else changes, so that
+# check-simulator stays a byte comparison and the two cannot drift.
+SIM_SOURCE = design/simulator/rockits.html
+SIM_PAGE = docs/simulator.html
+SIM_PREVIEW = sed '1s/^<!doctype html><html>/<!doctype html><html data-preview>/' $(SIM_SOURCE)
+SIM_MARK = ^<!doctype html><html data-preview>
+SIM_NO_MARK = echo "$(SIM_SOURCE)'s first line no longer starts <!doctype html><html>: make simulator-page cannot set the preview."
 
-## Check that docs/simulator.html is the simulator in design/simulator, unchanged
+## Write docs/simulator.html, the product site's simulator: design/simulator's as a players' preview
+simulator-page:
+	@$(SIM_PREVIEW) > $(SIM_PAGE).tmp
+	@if head -n 1 $(SIM_PAGE).tmp | grep -q '$(SIM_MARK)'; then mv $(SIM_PAGE).tmp $(SIM_PAGE); \
+	  else rm -f $(SIM_PAGE).tmp; $(SIM_NO_MARK); exit 1; fi
+
+## Check that docs/simulator.html is what simulator-page writes from design/simulator
 check-simulator:
-	@cmp -s design/simulator/rockits.html docs/simulator.html || { \
-	  echo "docs/simulator.html differs from design/simulator/rockits.html: run make simulator-page."; exit 1; }
+	@$(SIM_PREVIEW) | cmp -s - $(SIM_PAGE) || { \
+	  echo "$(SIM_PAGE) is not $(SIM_SOURCE) in preview: run make simulator-page."; exit 1; }
+	@head -n 1 $(SIM_PAGE) | grep -q '$(SIM_MARK)' || { $(SIM_NO_MARK); exit 1; }
 
 # The launcher icons: each product's size, and the mapping in monkey.jungle, come from the device
 # definitions by garmin-graphics-generator, with tools/launcher_icon.py drawing.
@@ -431,7 +442,7 @@ test-snippets:
 	@python3 tools/test-check-snippets.py
 
 # Every check that needs no SDK, so it runs on a bare clone.
-## Run the consistency checks: the manifests, the settings, touch, the explainer's snippets, the simulator's copy, the tests of the tools, and the help
+## Run the consistency checks: the manifests, the settings, touch, the explainer's snippets, the site's simulator, the tests of the tools, and the help
 check: check-manifests check-settings check-touch check-snippets check-simulator test-sideload test-release test-snippets check-help
 
 ## Remove build output

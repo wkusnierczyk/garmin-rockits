@@ -18,19 +18,19 @@ definitions of the products in `manifest.xml`; the developer key beside the repo
 | Command | Checks |
 |:--|:--|
 | `make test` | the unit tests, in the simulator; one run for each `EDITION` |
-| `make check` | manifests, settings, the snippets [`how-it-works.md`](how-it-works.md) quotes, the simulator's copy on the product site, tools (the release check's refusals among them) and help; needs no SDK |
+| `make check` | manifests, settings, the snippets [`how-it-works.md`](how-it-works.md) quotes, that the product site's simulator is what `make simulator-page` writes, tools (the release check's refusals among them) and help; needs no SDK |
 | `make check-lite` | Lite's release binary is the same without the other builds' files |
 | `make check-store` | no store binary holds a string of the development build's, nor Lite one of Premium's |
 | `make check-bundle BUNDLE=export/Rockits-<version>.iq` | the same in a bundle `make export` wrote, and that its name and id are its edition's |
 | `make check-release VERSION=x.y.z` | a tag `vx.y.z` would be accepted: [Releases](#releases) |
-| `make check-golden` | the golden values are what the browser simulator gives; needs Chrome |
+| `make check-golden` | the golden values are what the design's browser simulator, `design/simulator/rockits.html`, gives; needs Chrome |
 | `make check-mip`, `make check-icons` | what is generated into `monkey.jungle` is current |
 | `make gate` | the worst-case frame runs on the weakest product listed within 75 % of its watchdog and memory; in the tester container only (CI) |
 | `make check-device-table` | the list of watches in `docs/devices.md` is the manifest's, from the device definitions |
 
-The golden tests play scripted games from `tools/make-golden.py` in the browser simulator and on the
-watch's code, with the same random numbers, and compare places, speeds, scores, waves and shield
-phases. When the design changes a behaviour, change `design/simulator/` with it and run `make golden`.
+The golden tests play scripted games from `tools/make-golden.py` in the design's browser simulator,
+`design/simulator/rockits.html`, and on the watch's code, with the same random numbers, and compare
+places, speeds, scores, waves and shield phases. When the design changes a behaviour, change `design/simulator/` with it and run `make golden`.
 
 ## Store images
 
