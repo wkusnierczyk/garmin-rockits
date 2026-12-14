@@ -117,6 +117,34 @@ SHIELD = (
     "g.w.avx[hit] = nx * 0.25; g.w.avy[hit] = ny * 0.25; "
     "g.t = 4.6255; "
 )
+# The fifth scene's candidates (#113), until the owner picks one for each edition.
+#
+# The menu a long UP opens over a game (PauseMenu, design/DESIGN.md 14), its focus on a row, pushed
+# over a scene as the game's delegate pushes it: the watch draws it, and the game's clock stops
+# under it. _app is the view's own field, the app.
+PAUSE = (
+    "var m = new PauseMenu(true); m.setFocus({focus}); "
+    "WatchUi.pushView(m, new PauseMenuDelegate(_app), WatchUi.SLIDE_IMMEDIATE); "
+)
+# The settings on the watch (SettingsMenu, 16.3), open at the row of a setting's key, over a scene.
+SETTINGS = (
+    'var s = SettingsMenu.build(); s.focusOn(s.items().indexOf(SettingRows.indexOf("{key}"))); '
+    "WatchUi.pushView(s, new SettingsMenuDelegate(s), WatchUi.SLIDE_IMMEDIATE); "
+)
+# Premium's Touch control mode chosen (16.1, steer: Buttons, Tilt and tap, Touch), for SETTINGS to
+# show; the capture's simulator keeps it, the tree is not written to.
+TOUCH = 'Toybox.Application.Properties.setValue("steer", 2); '
+# A stream of four shots on a WAVE scene (which fired the first), the first just through the rock
+# nearest to it: that rock split, its burst fresh, its pieces parting.
+VOLLEY = (
+    "g.waveMsgT = 0.0; g.w.moveBullets(0.12); g.fire(0.0); g.w.moveBullets(0.12); g.fire(0.0); "
+    "g.w.moveBullets(0.12); g.fire(0.0); "
+    "var near = 0; var least = 99.0; for (var i = 0; i < g.w.rocks; i++) { "
+    "var dx = g.w.ax[i] - g.w.bx[0]; var dy = g.w.ay[i] - g.w.by[0]; var d = dx * dx + dy * dy; "
+    "if (d < least) { least = d; near = i; } } "
+    "g.w.ax[near] = g.w.bx[0]; g.w.ay[near] = g.w.by[0]; g.w.blife[0] = 0.0; g.split(near); "
+    "g.w.compact(); g.w.moveRocks(0.3); g.w.moveParticles(0.1); "
+)
 
 
 class Shot(NamedTuple):
