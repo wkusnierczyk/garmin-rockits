@@ -5,6 +5,19 @@ every release carries both editions' bundles, so an edition that did not change 
 version reaches its players when its bundle is uploaded to the Connect IQ store. Release headings
 read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
+## 0.2.1 -- 2026-12-14
+
+A release of the site. Neither edition gets a new version: no app is uploaded, and both stay at
+0.2.0 on the watch.
+
+- The product page's *On the wrist* video in the new look, with all four clips and their sound: at
+  a tram stop (Lite, buttons), on a park bench (Premium, tilt and tap), between sets in the gym
+  (Premium, touch) and on a sunbed in the shade facing the sea (Premium, auto mode).
+- A favicon, the Rockits icon, on every page of the site.
+- The product page: the two editions right under the video, the edition cards' buttons aligned,
+  the store buttons the same size (*Rockits Lite*, *free on Connect IQ*; *Rockits Premium*, *paid
+  on Connect IQ*) with the other links in a row below, and the feature table's names on one line.
+
 ## 0.2.0 -- 2026-12-14
 
 Both editions at 0.2.0: the game's new look and the new launcher icon reach the watch.
