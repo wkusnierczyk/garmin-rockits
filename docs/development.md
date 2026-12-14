@@ -81,7 +81,9 @@ The product page's *On the wrist* video, `docs/images/RockitsWrist.mp4` with its
 `RockitsWrist.webp`, is made outside the repository: a video model draws a wrist with a black watch
 screen, and the browser simulator's frames are composited onto it, following the watch through the
 clip (OpenCV's ECC alignment on the bezel ring, every frame against one reference frame). It ships
-silent, H.264 at CRF 26; nothing regenerates it, so it shows the game as it was when made (0.1.0).
+H.264 at CRF 26 with the clips' sound, AAC at 128 kb/s (the owner, 2026-12-14); the page starts it
+muted, as browsers play nothing on their own with sound, and its controls turn the sound on. Nothing regenerates it, so it shows the game as it was when last made: in
+0.2.1 (#98), with 0.2.0's look, from the same seeds and clips as before.
 
 The gallery's clip, `docs/images/RockitsAuto.mp4` with its poster `RockitsAuto.webp`, is Premium's
 Auto mode playing by itself for 30 s, recorded from the browser simulator's frames, outside the
