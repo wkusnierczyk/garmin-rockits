@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="images/favicon-180.png">
 <meta name="description" content="Rockits, an arcade game for round Garmin watches: your rocket in the middle of the screen, rocks drifting in from the rim and splitting when you hit them, and everything that leaves the screen coming back on the opposite side. Lite is free; Premium adds a shield, rock physics, tilt and touch steering and more.">
 <!-- The link preview (WhatsApp, Instagram, Slack, X): three captures of the game as dials, 1200 x 630,
-     as a JPEG, since *.png is in Git LFS, which Pages does not serve. How it is made: the gallery's comment. -->
+     as a JPEG (the store's PNGs are in Git LFS, which Pages does not serve; only docs/images/*.png are not). How it is made: the gallery's comment. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Rockits">
 <meta property="og:title" content="Rockits: a rocket among rocks, on your watch">
@@ -305,8 +305,8 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <!-- How these are made. The screens: make graphics (tools/make-graphics.py) builds the game once per
          scene, the scene set up in code and held still, runs each in the Connect IQ simulator in a
          container, and writes the store's watch renders, store/<edition>/graphics/<App>1..5.png, 200 x
-         275 on epix2pro47mm. Here they are copies as lossless WebP (cwebp -lossless -z 9), since *.png
-         is in Git LFS, which Pages does not serve: RockitsPremium1 (the shield bouncing a rock),
+         275 on epix2pro47mm. Here they are copies as lossless WebP (cwebp -lossless -z 9), since the
+         store's PNGs are in Git LFS, which Pages does not serve: RockitsPremium1 (the shield bouncing a rock),
          RockitsPremium2 (wave 6), RockitsPremium5 (the settings at Touch), Rockits3 (Lite's title) and
          Rockits4 (Lite's game over); the header's
          dials are the raw captures, <App>Capture.png, the same way. make graphics does not write the
