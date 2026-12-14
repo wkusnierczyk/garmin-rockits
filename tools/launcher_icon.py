@@ -11,7 +11,7 @@ owner's pick from an SVG mock-up (G2, #114), its numbers copied, centred, with n
 As a script, it draws what that command does not, the store covers, and checks what it does not:
 
   tools/launcher_icon.py cover    write store/<edition>/graphics/<App>Cover.png
-  tools/launcher_icon.py check    check Premium's icons' pixels, and the covers' size, weight
+  tools/launcher_icon.py check    check both editions' icons' pixels, and the covers' size, weight
                                   and pixels
 
 The covers are the same drawings at the store's 500 x 500 (playbook, reference/graphics.md, Store
@@ -102,7 +102,7 @@ def render(size):
     the hull at SHIP_SCALE with its centre at SHIP_CENTRE, filled, with an EDGE-wide round-joined
     stroke of the same white; the dot of DOT_RADIUS on the ship's axis, DOT_OFFSET hull radii below
     the centre. Each colour is a mask SCALE times the size, averaged down with Image.reduce: each
-    pixel's exact coverage, the same bytes on every run (playbook, reference/graphics.md, Artwork
+    pixel's coverage to 1/64 (the mean of SCALE x SCALE point samples), the same bytes on every run (playbook, reference/graphics.md, Artwork
     from an SVG mock-up)."""
     big = size * SCALE
     unit = big / 100
@@ -164,6 +164,8 @@ def render_premium(size):
 # <size>/, mapped in premium.jungle, and the fallback.
 PREMIUM_ICONS = ROOT / 'premium'
 PREMIUM_FALLBACK = ROOT / 'premium/resources-base/drawables/launcher_icon.png'
+# Lite's, which make icons writes with render: resources-icon-<size>/ and the fallback.
+LITE_FALLBACK = ROOT / 'resources/drawables/launcher_icon.png'
 
 # The store covers: 500 x 500, as the store's dashboard asks, and at most 300 KB.
 COVERS = {
@@ -198,9 +200,9 @@ def read_png(path):
 
 def check():
     """What garmin-graphics-generator icons --check does not check, which is sizes, the mapping and
-    the table: that Premium's icons and fallback, and both covers, hold what this file draws now
-    (decoded pixels, not file bytes, so another platform's zlib does not matter), and the covers'
-    size and weight. Lite's icons are the generator's own render() output."""
+    the table: that both editions' icons and fallbacks, and both covers, hold what this file draws
+    now (decoded pixels, not file bytes, so another platform's zlib does not matter), and the
+    covers' size and weight."""
     problems = 0
 
     def report(ok, what):
@@ -209,6 +211,13 @@ def check():
         problems += not ok
 
     unreadable = ' (missing, or not a PNG: an LFS pointer? git lfs pull, or make icons)'
+    lite = sorted(ROOT.glob('resources-icon-*/drawables/launcher_icon.png'))
+    report(bool(lite), 'resources-icon-*/ holds icons')
+    for path in lite + [LITE_FALLBACK]:
+        got = read_png(path)
+        ok = got is not None and got[0][0] == got[0][1] and got[1] == render(got[0][0]).tobytes()
+        report(ok, f'{path.relative_to(ROOT)} is what render draws'
+               + (unreadable if got is None else '; else run make icons'))
     icons = sorted(PREMIUM_ICONS.glob('resources-icon-*/drawables/launcher_icon.png'))
     report(bool(icons), 'premium/resources-icon-*/ holds icons')
     for path in icons + [PREMIUM_FALLBACK]:
