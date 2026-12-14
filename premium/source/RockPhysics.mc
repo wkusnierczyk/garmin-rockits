@@ -4,8 +4,14 @@ import Toybox.Math;
 
 // Rocks bounce off each other, or split as well (design/DESIGN.md, 9.4). Masses go with r
 // squared, the rocks being flat, so a large one is about ten times a small one. Every pair is
-// tried in every frame, so the pair test is written out in the loop.
+// tried in every frame, in order, so the pair test is written out in the loop, and most pairs,
+// far apart across the screen, are passed over on a box round each rock before the exact test.
 class RockPhysics extends NoRockPhysics {
+
+    // How far apart in x or in y two rocks may be and still touch, past the first one's radius: the
+    // largest radius, and a margin far above the floats' rounding, so that every pair the box test
+    // passes over is one the exact test would have passed over too (9.4, #86).
+    static const REACH = 0.171;
 
     function initialize() {
         NoRockPhysics.initialize();
@@ -27,18 +33,41 @@ class RockPhysics extends NoRockPhysics {
                 continue;
             }
             var ri = radius[size[i]];
+            var reach = ri + REACH;
+            var xi = ax[i];
+            var yi = ay[i];
+            var loX = xi - reach;
+            var hiX = xi + reach;
+            var loY = yi - reach;
+            var hiY = yi + reach;
             for (var j = i + 1; j < count; j++) {
-                var rr = ri + radius[size[j]];
-                var dx = ax[j] - ax[i];
-                if (dx >= rr || dx <= -rr) {
+                var x = ax[j];
+                if (x >= hiX || x <= loX) {
                     continue;
                 }
-                var dy = ay[j] - ay[i];
+                var y = ay[j];
+                if (y >= hiY || y <= loY) {
+                    continue;
+                }
+                // The exact test, as it was but for its test on dx alone, which the box makes
+                // needless: a pair whose dx alone reaches rr has d2 at least rr squared, in floats
+                // too, so the test on d2 passes over it all the same.
+                var rr = ri + radius[size[j]];
+                var dx = x - xi;
+                var dy = y - yi;
                 var d2 = dx * dx + dy * dy;
                 if (d2 >= rr * rr || d2 == 0.0 || dead[j] || ghost[j] > 0.0) {
                     continue;
                 }
-                if (bounce(g, i, j, dx, dy, rr, d2) && g.cfg.rockHits == Config.SPLIT) {
+                var closing = bounce(g, i, j, dx, dy, rr, d2);
+                // The bounce moved rock i, so its place is read again for the pairs left.
+                xi = ax[i];
+                yi = ay[i];
+                loX = xi - reach;
+                hiX = xi + reach;
+                loY = yi - reach;
+                hiY = yi + reach;
+                if (closing && g.cfg.rockHits == Config.SPLIT) {
                     // After the bounce, so the fragments fly off the way it sent them.
                     if (size[i] < Rocks.SMALL) {
                         g.split(i);
