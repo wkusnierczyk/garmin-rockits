@@ -304,9 +304,11 @@ check-icons:
 	@echo "Checking both editions' icons' and the store covers' pixels..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
-# The store gallery, the raw capture and the draft hero of each edition, from scenes the game draws
-# in the simulator in a container (tools/make-graphics.py): Docker and the private tester image.
-# Run it again whenever what the game draws changes: nothing reports the images stale.
+# The store gallery and the raw capture of each edition, from scenes the game draws in the simulator
+# in a container (tools/make-graphics.py): Docker and the private tester image. Every scene's raw
+# screen goes to .dev/scratchpad/screens, the faces of the heroes, which the hero generator makes
+# (docs/development.md, Store images). Run it again whenever what the game draws changes: nothing
+# reports the images stale.
 ## The container platform graphics and preview run in; the tester image is amd64 only
 PLATFORM ?= linux/amd64
 # From the command line only, as EDITION: a value exported in the shell is not a choice made here.
@@ -316,7 +318,8 @@ endif
 
 ## Capture the store images into store/<edition>/graphics (Docker) [GRAPHICS_PYTHON PLATFORM]
 graphics:
-	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py $(if $(PLATFORM),--platform $(PLATFORM),)
+	@"$(GRAPHICS_PYTHON)" tools/make-graphics.py --screens .dev/scratchpad/screens \
+	  $(if $(PLATFORM),--platform $(PLATFORM),)
 
 ## The same scenes at full size, on a contact sheet in .dev/scratchpad/preview (Docker) [DEVICE GRAPHICS_PYTHON PLATFORM]
 preview:

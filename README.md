@@ -12,7 +12,7 @@ it on the Connect IQ store in two editions: the playable, free
 [Premium](https://apps.garmin.com/apps/327ad18f-d56c-442c-a359-4839b7a75d05)
 (see [Editions](#editions) and [Installation](#installation)).
 
-![Rockits on four watches: a game in play, the rocket in the middle among rocks, the score at the top and the spare rockets at the bottom; the title screen; wave 4 being announced; and the game-over screen with the best score](store/lite/graphics/RockitsHero-small.png)
+![Rockits on five watches in a row: the title screen; the pause menu; in the centre a game in play, the rocket among rocks, the score at the top and the spare rockets at the bottom; wave 4 being announced; and the game-over screen with the best score](store/lite/graphics/RockitsHero-small.png)
 
 > **Note**  
 > Rockits is part of a [collection of unconventional Garmin watch faces and apps](https://github.com/wkusnierczyk/garmin-apps). It has been developed for fun, as a proof of concept, and as a learning experience.
@@ -48,8 +48,8 @@ guard it. A large rock scores 20 points, a medium one 50 and a small one 100. Ev
 
 ## Editions
 
-<img src="store/lite/graphics/Rockits2.png" align="right" width="200" alt="Rockits in wave 4: the score 2860 at the top, the rocket in the middle among rocks, WAVE 4 under it and a spare rocket at the bottom">
-<img src="store/premium/graphics/RockitsPremium1.png" align="right" width="200" alt="Rockits Premium in play: the score 1580 at the top, the rocket inside its shield ring with a rock bouncing off it, and two spare rockets at the bottom">
+<img src="store/lite/graphics/Rockits2.png" align="right" width="200" alt="Rockits in wave 4: the score 2860 at the top, the rocket in the middle among rocks, WAVE 4 under it and two spare rockets at the bottom">
+<img src="store/premium/graphics/RockitsPremium1.png" align="right" width="200" alt="Rockits Premium in play: the score 1580 at the top, the rocket cut out of its amber shield disc with a rock bouncing off it, and two spare rockets at the bottom">
 
 Rockits comes in two editions, built from one source tree as two store apps:
 

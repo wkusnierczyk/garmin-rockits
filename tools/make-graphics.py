@@ -5,8 +5,8 @@ Adapted from Heartrate Time's tools/make-graphics.py (wkusnierczyk/garmin-heartr
 itself from Climber Time's and Matrix Time's. Capturing and composing are garmin-graphics-
 generator's: it runs the Connect IQ simulator in a container under Xvfb, with no desktop
 simulator and no macOS permission, returns each frame as the device's screen and as the SDK's
-render of the watch around it, and composes renders into a hero. What is here is this game's:
-which scenes, under which names, at which sizes, on which product.
+render of the watch around it. What is here is this game's: which scenes, under which names, at
+which sizes, on which product.
 
 A game moves, and a capture taken while it plays would show whatever the clock and the random
 numbers made of it. So each image is a scene: a build of its own, in which source/GameView.mc's
@@ -19,23 +19,37 @@ The tree is copied for each build and never written to.
 
   store/lite/graphics/
     RockitsCapture.png                  the first scene's raw screen, nothing composited
-    Rockits1.png .. 4.png               watch renders at 200 px, for the store gallery and the
+    Rockits1.png .. 5.png               watch renders at 200 px, for the store gallery and the
                                         README
-    RockitsHero-draft.png               the edition's renders scattered across 1440 x 720
-    RockitsHero-draft-small.png         the same composition at 900 x 450
   store/premium/graphics/
     RockitsPremium...                   the same for Premium's scenes
+  DIR (--screens DIR)                   every scene's raw screen, <App>1-screen.png and on: the
+                                        faces the heroes are made of
 
-The hero is a draft: its placement is random, so look at it and run again if it is poor. Nothing
-here writes <App>Hero.png, the name an adopted hero takes, so an adopted one survives a capture
-run (wkusnierczyk/garmin-matrix-time#130). The store covers are not captures: tools/
-launcher_icon.py draws them, through make icons.
+The heroes are not made here (#113). They come from the family's hero generator, ghg
+(wkusnierczyk/garmin-hero-generator): a realistic picture of five watches made by an image model,
+its screens filled with the raw screens by perspective warp. Its layout 5a-white (five in a row,
+the larger centre one facing forward) is the owner's, being added to the generator
+(wkusnierczyk/garmin-hero-generator#27); until a release has it, its directory is passed with
+--layouts. The faces go left to right: the title, the fifth scene, the first (in the centre), the
+second, game over:
+
+  ghg generate --layouts LAYOUTS --layout 5a-white \
+    --faces S/Rockits3-screen.png S/Rockits5-screen.png S/Rockits1-screen.png \
+            S/Rockits2-screen.png S/Rockits4-screen.png \
+    -o store/lite/graphics/RockitsHero.png --force
+
+with S the --screens directory, and the same with RockitsPremium for Premium; then the 900 x 450
+<App>Hero-small.png is that hero resized. Nothing here writes a hero, so an adopted one survives a
+capture run (wkusnierczyk/garmin-matrix-time#130); and no CI step needs ghg. The store covers are not
+captures either: tools/launcher_icon.py draws them, through make icons.
 
 --preview DIR writes no store image: it keeps each watch render at full size and lays them out on
 DIR/contact-sheet.png.
 
 Usage:
   tools/make-graphics.py                       regenerate the images in store/<edition>/graphics
+  tools/make-graphics.py --screens DIR         the same, and every scene's raw screen into DIR
   tools/make-graphics.py --preview DIR         the contact sheet instead, into DIR
 
 Needs Docker running, the tester image CI uses (private: docker login ghcr.io), and
@@ -117,6 +131,18 @@ SHIELD = (
     "g.w.avx[hit] = nx * 0.25; g.w.avy[hit] = ny * 0.25; "
     "g.t = 4.6255; "
 )
+# The menu a long UP opens over a game (PauseMenu, design/DESIGN.md 14), pushed over a scene as the
+# game's delegate pushes it: the watch draws it, the focus on its first row, and the game's clock
+# stops under it. _app is the view's own field, the app.
+PAUSE = "WatchUi.pushView(new PauseMenu(true), new PauseMenuDelegate(_app), WatchUi.SLIDE_IMMEDIATE); "
+# The settings on the watch (SettingsMenu, 16.3), at Control mode, with Premium's Touch chosen (16.1,
+# steer: Buttons, Tilt and tap, Touch), pushed over a scene. The capture's simulator keeps the
+# setting; the tree is not written to.
+TOUCH = (
+    'Toybox.Application.Properties.setValue("steer", 2); '
+    'var s = SettingsMenu.build(); s.focusOn(s.items().indexOf(SettingRows.indexOf("steer"))); '
+    "WatchUi.pushView(s, new SettingsMenuDelegate(s), WatchUi.SLIDE_IMMEDIATE); "
+)
 
 
 class Shot(NamedTuple):
@@ -128,25 +154,31 @@ class Shot(NamedTuple):
 
 
 # The gallery of each edition, in the order the files are numbered. Lite: play, a later wave, the
-# title, game over. Premium: the shield bouncing a rock off, the autopilot's kick (its flame) in a
-# later wave of rocks that bounce off each other, the title, game over.
+# title, game over, the pause menu. Premium: the shield bouncing a rock off, a later wave of rocks
+# that bounce off each other, the title, game over, the settings at Touch (#113).
 SHOTS = (
     Shot("Lite, in play", "lite", PLAY.format(seed=7, h=3, score=1240, drift=1.4)),
     Shot("Lite, wave 4", "lite", WAVE.format(seed=11, wave=4, h=29, score=2860)),
     Shot("Lite, the title", "lite", TITLE.format(seed=5)),
     Shot("Lite, game over", "lite", OVER.format(seed=7, h=3, score=1240, best=2310, drift=1.4)),
+    Shot("Lite, the pause menu", "lite", PLAY.format(seed=7, h=3, score=1240, drift=1.4) + PAUSE),
     Shot(
         "Premium, the shield bouncing a rock",
         "premium",
         PLAY.format(seed=19, h=5, score=1580, drift=1.6) + SHIELD,
     ),
     Shot(
-        "Premium, wave 6, auto-thrust",
+        "Premium, wave 6",
         "premium",
         WAVE.format(seed=23, wave=6, h=26, score=5940),
     ),
     Shot("Premium, the title", "premium", TITLE.format(seed=5)),
     Shot("Premium, game over", "premium", OVER.format(seed=19, h=5, score=1580, best=6420, drift=1.6)),
+    Shot(
+        "Premium, the settings at Touch",
+        "premium",
+        PLAY.format(seed=19, h=5, score=1580, drift=1.6) + TOUCH,
+    ),
 )
 
 GRAPHICS = {
@@ -154,20 +186,13 @@ GRAPHICS = {
     "premium": os.path.join(PROJECT, "store", "premium", "graphics"),
 }
 APP = {"lite": "Rockits", "premium": "RockitsPremium"}
-# Not <App>Hero.png: that is the adopted hero's name, which this never writes.
 CAPTURE_NAME = "{app}Capture.png"
 GALLERY_NAME = "{app}{index}.png"
-HERO_NAME = "{app}Hero-draft.png"
-HERO_SMALL_NAME = "{app}Hero-draft-small.png"
+SCREEN_NAME = "{app}{index}-screen.png"
 
-# The family's sizes (playbook, reference/graphics.md, Store imagery): the gallery's 200 px wide
-# watch renders, and the hero's 1440 x 720, the only size the store takes.
+# The family's size (playbook, reference/graphics.md, Store imagery): the gallery's 200 px wide
+# watch renders.
 GALLERY_WIDTH = 200
-HERO_SIZE = (1440, 720)
-HERO_SMALL_SIZE = (900, 450)
-SIZE_VARIATION = 5
-ORIENTATION_VARIATION = 20
-MAX_OVERLAP = 20
 # The game draws no clock, but the simulator needs a zone; asked for, so that none is guessed.
 TIMEZONE = "UTC"
 # The scene is set on the first step; this leaves the simulator time to draw it.
@@ -204,7 +229,6 @@ def load_generator():
     try:
         from garmin_graphics_generator import sheet, variants
         from garmin_graphics_generator.capture import CaptureError
-        from garmin_graphics_generator.core import WatchHeroGenerator
         from garmin_graphics_generator.shots import Build, ShotsError, take_builds
     except ImportError as error:
         fail(f"importing it failed: {error}")
@@ -212,7 +236,6 @@ def load_generator():
         "Build": Build,
         "take_builds": take_builds,
         "errors": (ShotsError, CaptureError),
-        "hero": WatchHeroGenerator,
         "sheet": sheet,
         "variants": variants,
     }
@@ -286,7 +309,7 @@ def report(path, quiet):
 
 
 def write_edition(tools, edition, frames, arguments):
-    """One edition's raw capture, gallery and draft hero, into its graphics."""
+    """One edition's raw capture and gallery, into its graphics, and its raw screens if asked."""
     from PIL import Image
 
     directory = GRAPHICS[edition]
@@ -315,28 +338,13 @@ def write_edition(tools, edition, frames, arguments):
         flatten(resized, arguments.background).save(path)
         report(path, quiet)
 
-    # The small hero is the hero scaled, not composed again: the placement is random.
-    hero_name = HERO_NAME.format(app=app)
-    (
-        tools["hero"]()
-        .set_input_paths([frame.watch_path for frame in frames])
-        .set_output_directory(directory)
-        .set_hero_filename(hero_name)
-        .set_hero_size(*HERO_SIZE)
-        .set_variations(SIZE_VARIATION, ORIENTATION_VARIATION)
-        .set_max_overlap(MAX_OVERLAP)
-        .prepare_output_directory()
-        .process_input_images()
-        .generate_hero_composition()
-    )
-    path = os.path.join(directory, hero_name)
-    with Image.open(path) as hero:
-        composed = hero.convert("RGBA")
-    flatten(composed, arguments.background).save(path)
-    report(path, quiet)
-    path = os.path.join(directory, HERO_SMALL_NAME.format(app=app))
-    flatten(composed.resize(HERO_SMALL_SIZE, Image.LANCZOS), arguments.background).save(path)
-    report(path, quiet)
+    if arguments.screens:
+        screens = os.path.abspath(arguments.screens)
+        os.makedirs(screens, exist_ok=True)
+        for index, frame in enumerate(frames, start=1):
+            path = os.path.join(screens, SCREEN_NAME.format(app=app, index=index))
+            shutil.copyfile(frame.screen_path, path)
+            report(path, quiet)
 
 
 def write_graphics(tools, shots, frames, arguments):
@@ -388,10 +396,12 @@ def main():
     )
     parser.add_argument("-d", "--device", default=DEFAULT_DEVICE,
                         help=f"Product to capture on (default: {DEFAULT_DEVICE})")
+    parser.add_argument("--screens", metavar="DIR",
+                        help="Also write every scene's raw screen into DIR, the heroes' faces")
     parser.add_argument("--preview", metavar="DIR",
                         help="Write the frames at full size and a contact sheet into DIR, and no store image")
     parser.add_argument("--background", default="white",
-                        help="Background for the gallery and hero images, or 'none' to keep them "
+                        help="Background for the gallery images, or 'none' to keep them "
                         "transparent (default: white)")
     parser.add_argument("--platform", help="Container platform; linux/amd64 on an arm64 machine")
     parser.add_argument("--image", default=DEFAULT_IMAGE,
