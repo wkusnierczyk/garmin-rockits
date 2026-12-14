@@ -5,6 +5,22 @@ every release carries both editions' bundles, so an edition that did not change 
 version reaches its players when its bundle is uploaded to the Connect IQ store. Release headings
 read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
+## 0.2.0 -- 2026-12-14
+
+Both editions at 0.2.0: the game's new look and the new launcher icon reach the watch.
+
+- The new look, in Lite, Premium and the simulator: the ship filled white, on MIP screens too,
+  where it was cyan; its flame a red dot behind it, red whoever kicks, the autopilot too; the
+  shield, while up, a solid amber disc with the ship cut out in black, dimming as it flickers in its
+  last moments; its recharge a thick amber arc; the title, wave and game-over banners amber; the
+  spare ships filled.
+- The launcher icon from 0.1.1 on the watch: the ship alone with a red dot, Premium with the gold
+  star.
+- The store's pictures in the new look: five screenshots an edition (Lite adds the pause menu,
+  Premium the settings at Control mode Touch) and heroes of five watches, made with the family's
+  hero generator; the product page's gallery, with the fifth picture, its Auto mode clip and its
+  header dials in the new look.
+
 ## 0.1.1 -- 2026-12-14
 
 A release of the repository and the site. Neither edition gets a new version: no app is uploaded to

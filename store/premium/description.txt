@@ -1,4 +1,4 @@
-Rockits Premium is a rock-shooting arcade game for your Garmin watch, in bright lines on black, played on its buttons, by tilt or by touch, with a setting for nearly everything.
+Rockits Premium is a rock-shooting arcade game for your Garmin watch, played on its buttons, by tilt or by touch, with a setting for nearly everything.
 
 Your ship sits in the middle of the round screen. Rocks drift in from the edge: shoot a large one and it splits in two, shoot a piece and it splits again, and the smallest shatter. Whatever leaves the screen comes back on the opposite side, your shots included. Waves grow from one large rock to eight, as many as your watch keeps up with, and get faster until the fifth. You have three ships; after a crash the next blinks, safe, for a moment. The game keeps your best score on the watch.
 
