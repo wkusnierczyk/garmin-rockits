@@ -5,6 +5,21 @@ every release carries both editions' bundles, so an edition that did not change 
 version reaches its players when its bundle is uploaded to the Connect IQ store. Release headings
 read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
+## 0.1.1 -- 2026-12-14
+
+A release of the repository and the site. Neither edition gets a new version: nothing is uploaded
+to the store, and both stay at 0.1.0 on the watch.
+
+- A new launcher icon and store covers: the ship alone, filled white, with a red dot for its flame,
+  and in Premium the gold star. The covers are swapped on the store listings by hand; the icon
+  reaches watches with the next upload.
+- The site's simulator is a preview for players: the watch's own settings only, Auto mode first and
+  outlined with every assist on, nothing kept between visits. The design's simulator, with every
+  option, stays in the repository.
+- The product page: one gallery that opens with a clip of Auto mode playing, and the link to the
+  simulator named Simulator.
+- The README and the product page link both editions' store listings.
+
 ## 0.1.0 -- 2026-12-13
 
 The first release, in two editions: Rockits (Lite, free) and Rockits Premium (paid).
