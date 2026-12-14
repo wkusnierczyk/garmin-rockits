@@ -336,6 +336,12 @@ function segHit(ax as Float, ay as Float, bx as Float, by as Float,
 }
 ```
 
+Four shots against 32 rocks are 128 such tests a frame, each two calls deep. So `Game.hitRocks` first
+puts a box round each shot's path this frame, `Game.BULLET_REACH` either way: the largest rock's
+radius, the shot's, and a margin far above the floats' rounding. A rock whose centre is outside it, on
+x or on y, cannot be touched, and is passed over before the calls; the rest go through `bulletHits` as
+before.
+
 Every collision in the game is a circle against a circle, or a segment against a circle. The drawn
 outlines are never tested ([design 9](../design/DESIGN.md#9-collisions)).
 
@@ -413,28 +419,31 @@ and never breaks a golden test.
 `Render.drawRocks` steps the rock's seed through the same recurrence once per vertex and takes 8 of its
 bits as the vertex's share of the radius, 0.72 to 1.05. The rotation and the radius are folded into one
 sine and one cosine per rock, so each vertex is six multiplications and four additions from the
-unrotated direction tables `Outline.DX` and `Outline.DY`, and no sine of its own. `Render.drawRocks`, the loop over one rock's
-vertices:
+unrotated direction tables `Outline.DX` and `Outline.DY`, and no sine of its own. This runs for every
+vertex of every rock in every frame, and the simulator's instruction counts suggest that on the watch
+a frame's time goes with the instructions it runs
+([performance](performance.md#frames-with-many-rocks-made-cheaper)), so the 11 vertices are written
+out rather than looped over, and everything they read is in a local first: the directions as `u0` to
+`u10` and `v0` to `v10`, the arrays, the centre and the scale. The first three vertices of
+`Render.drawRocks`, and so on to the eleventh and the line back to the first:
 
 <!-- snippet: source/Render.mc -->
 ```monkey-c
-for (var k = 0; k < Outline.VERTICES; k++) {
-    // Outline.next and Outline.share, written out: this runs for every vertex of
-    // every rock in every frame.
-    seed = seed * 1664525 + 1013904223;
-    var f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
-    var x = cx + (ux[k] * cos - uy[k] * sin) * f;
-    var y = cy + (ux[k] * sin + uy[k] * cos) * f;
-    if (k == 0) {
-        x0 = x;
-        y0 = y;
-    } else {
-        dc.drawLine(x1, y1, x, y);
-    }
-    x1 = x;
-    y1 = y;
-}
-dc.drawLine(x1, y1, x0, y0);
+var seed = aseed[i];
+seed = seed * 1664525 + 1013904223;
+var f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+var x0 = cx + (u0 * cos - v0 * sin) * f;
+var y0 = cy + (u0 * sin + v0 * cos) * f;
+seed = seed * 1664525 + 1013904223;
+f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+var x1 = cx + (u1 * cos - v1 * sin) * f;
+var y1 = cy + (u1 * sin + v1 * cos) * f;
+dc.drawLine(x0, y0, x1, y1);
+seed = seed * 1664525 + 1013904223;
+f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+var x2 = cx + (u2 * cos - v2 * sin) * f;
+var y2 = cy + (u2 * sin + v2 * cos) * f;
+dc.drawLine(x1, y1, x2, y2);
 ```
 
 `Outline.next` and `Outline.share` say the same in named functions, and the loop writes them out
@@ -590,17 +599,33 @@ written for it. `RockPhysics.collide`:
 <!-- snippet: premium/source/RockPhysics.mc -->
 ```monkey-c
 for (var j = i + 1; j < count; j++) {
-    var rr = ri + radius[size[j]];
-    var dx = ax[j] - ax[i];
-    if (dx >= rr || dx <= -rr) {
+    var x = ax[j];
+    if (x >= hiX || x <= loX) {
         continue;
     }
-    var dy = ay[j] - ay[i];
+    var y = ay[j];
+    if (y >= hiY || y <= loY) {
+        continue;
+    }
+    // The exact test, as it was but for its test on dx alone, which the box makes
+    // needless: a pair whose dx alone reaches rr has d2 at least rr squared, in floats
+    // too, so the test on d2 passes over it all the same.
+    var rr = ri + radius[size[j]];
+    var dx = x - xi;
+    var dy = y - yi;
     var d2 = dx * dx + dy * dy;
     if (d2 >= rr * rr || d2 == 0.0 || dead[j] || ghost[j] > 0.0) {
         continue;
     }
-    if (bounce(g, i, j, dx, dy, rr, d2) && g.cfg.rockHits == Config.SPLIT) {
+    var closing = bounce(g, i, j, dx, dy, rr, d2);
+    // The bounce moved rock i, so its place is read again for the pairs left.
+    xi = ax[i];
+    yi = ay[i];
+    loX = xi - reach;
+    hiX = xi + reach;
+    loY = yi - reach;
+    hiY = yi + reach;
+    if (closing && g.cfg.rockHits == Config.SPLIT) {
         // After the bounce, so the fragments fly off the way it sent them.
         if (size[i] < Rocks.SMALL) {
             g.split(i);
@@ -616,9 +641,12 @@ for (var j = i + 1; j < count; j++) {
 ```
 
 The arrays are copied into locals before the loop (`var ax = w.ax;` and so on), so the inner loop reads
-a local rather than a member of another object 496 times over. Most pairs are far apart along x alone,
-so the loop compares `dx` with the contact distance before it computes `dy` or any product. Only pairs that touch
-reach `bounce`, and only there is a square root taken.
+a local rather than a member of another object 496 times over. Most pairs are far apart, so each rock
+has a box round it, its radius plus `RockPhysics.REACH` either way, the largest radius and a margin far
+above the floats' rounding: a rock outside it on x or on y is passed over on one or two comparisons,
+before the exact test computes a product. The box passes over only pairs the exact test would, so the
+pairs found, and their order, are what they were without it. After a bounce rock i has moved, so its
+box is made again. Only pairs that touch reach `bounce`, and only there is a square root taken.
 
 The bounce is an elastic impulse along the line between the centres, with mass proportional to r²: the
 rocks are flat. `RockPhysics.bounce`:

@@ -128,42 +128,113 @@ class Render {
         }
     }
 
+    // Every vertex of every rock in every frame (#86). So everything the loop reads is in a local
+    // first, a field, an array's element or a module's constant costing more to read than a local,
+    // and the outline's 11 vertices are written out rather than looped over. The arithmetic is
+    // Outline's, unchanged, so the same lines are drawn; a test holds Outline.VERTICES to 11.
     private function drawRocks(dc as Graphics.Dc, w as World, colour as Number) as Void {
         dc.setPenWidth(_pen);
         dc.setColor(colour, Graphics.COLOR_TRANSPARENT);
         var sines = Trig.SIN;
+        var radii = Rocks.RADIUS;
+        var ax = w.ax;
+        var ay = w.ay;
+        var arot = w.arot;
+        var asize = w.asize;
+        var aseed = w.aseed;
+        var c = _c;
+        var s = _s;
+        var rocks = w.rocks;
+        // The vertices' directions, unrotated.
         var ux = Outline.DX;
         var uy = Outline.DY;
-        for (var i = 0; i < w.rocks; i++) {
-            var cx = _c + w.ax[i] * _s;
-            var cy = _c + w.ay[i] * _s;
-            var turn = (w.arot[i] * Trig.PER_RADIAN).toNumber();
-            // The rotation and the radius in one: a vertex is (ux, uy) turned and scaled.
-            var radius = Rocks.RADIUS[w.asize[i]] * _s;
+        var u0 = ux[0];
+        var v0 = uy[0];
+        var u1 = ux[1];
+        var v1 = uy[1];
+        var u2 = ux[2];
+        var v2 = uy[2];
+        var u3 = ux[3];
+        var v3 = uy[3];
+        var u4 = ux[4];
+        var v4 = uy[4];
+        var u5 = ux[5];
+        var v5 = uy[5];
+        var u6 = ux[6];
+        var v6 = uy[6];
+        var u7 = ux[7];
+        var v7 = uy[7];
+        var u8 = ux[8];
+        var v8 = uy[8];
+        var u9 = ux[9];
+        var v9 = uy[9];
+        var u10 = ux[10];
+        var v10 = uy[10];
+        for (var i = 0; i < rocks; i++) {
+            var cx = c + ax[i] * s;
+            var cy = c + ay[i] * s;
+            var turn = (arot[i] * Trig.PER_RADIAN).toNumber();
+            // The rotation and the radius in one: a vertex is (u, v) turned and scaled.
+            var radius = radii[asize[i]] * s;
             var sin = sines[turn & Trig.MASK] * radius;
             var cos = sines[(turn + Trig.QUARTER) & Trig.MASK] * radius;
-            var seed = w.aseed[i];
-            var x0 = 0.0;
-            var y0 = 0.0;
-            var x1 = 0.0;
-            var y1 = 0.0;
-            for (var k = 0; k < Outline.VERTICES; k++) {
-                // Outline.next and Outline.share, written out: this runs for every vertex of
-                // every rock in every frame.
-                seed = seed * 1664525 + 1013904223;
-                var f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
-                var x = cx + (ux[k] * cos - uy[k] * sin) * f;
-                var y = cy + (ux[k] * sin + uy[k] * cos) * f;
-                if (k == 0) {
-                    x0 = x;
-                    y0 = y;
-                } else {
-                    dc.drawLine(x1, y1, x, y);
-                }
-                x1 = x;
-                y1 = y;
-            }
-            dc.drawLine(x1, y1, x0, y0);
+            // Each vertex's share of the radius: Outline.next and Outline.share, written out.
+            var seed = aseed[i];
+            seed = seed * 1664525 + 1013904223;
+            var f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+            var x0 = cx + (u0 * cos - v0 * sin) * f;
+            var y0 = cy + (u0 * sin + v0 * cos) * f;
+            seed = seed * 1664525 + 1013904223;
+            f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+            var x1 = cx + (u1 * cos - v1 * sin) * f;
+            var y1 = cy + (u1 * sin + v1 * cos) * f;
+            dc.drawLine(x0, y0, x1, y1);
+            seed = seed * 1664525 + 1013904223;
+            f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+            var x2 = cx + (u2 * cos - v2 * sin) * f;
+            var y2 = cy + (u2 * sin + v2 * cos) * f;
+            dc.drawLine(x1, y1, x2, y2);
+            seed = seed * 1664525 + 1013904223;
+            f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+            var x3 = cx + (u3 * cos - v3 * sin) * f;
+            var y3 = cy + (u3 * sin + v3 * cos) * f;
+            dc.drawLine(x2, y2, x3, y3);
+            seed = seed * 1664525 + 1013904223;
+            f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+            var x4 = cx + (u4 * cos - v4 * sin) * f;
+            var y4 = cy + (u4 * sin + v4 * cos) * f;
+            dc.drawLine(x3, y3, x4, y4);
+            seed = seed * 1664525 + 1013904223;
+            f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+            var x5 = cx + (u5 * cos - v5 * sin) * f;
+            var y5 = cy + (u5 * sin + v5 * cos) * f;
+            dc.drawLine(x4, y4, x5, y5);
+            seed = seed * 1664525 + 1013904223;
+            f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+            var x6 = cx + (u6 * cos - v6 * sin) * f;
+            var y6 = cy + (u6 * sin + v6 * cos) * f;
+            dc.drawLine(x5, y5, x6, y6);
+            seed = seed * 1664525 + 1013904223;
+            f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+            var x7 = cx + (u7 * cos - v7 * sin) * f;
+            var y7 = cy + (u7 * sin + v7 * cos) * f;
+            dc.drawLine(x6, y6, x7, y7);
+            seed = seed * 1664525 + 1013904223;
+            f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+            var x8 = cx + (u8 * cos - v8 * sin) * f;
+            var y8 = cy + (u8 * sin + v8 * cos) * f;
+            dc.drawLine(x7, y7, x8, y8);
+            seed = seed * 1664525 + 1013904223;
+            f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+            var x9 = cx + (u9 * cos - v9 * sin) * f;
+            var y9 = cy + (u9 * sin + v9 * cos) * f;
+            dc.drawLine(x8, y8, x9, y9);
+            seed = seed * 1664525 + 1013904223;
+            f = 0.72 + ((seed >> 16) & 0xFF) * 0.0012941177;
+            var x10 = cx + (u10 * cos - v10 * sin) * f;
+            var y10 = cy + (u10 * sin + v10 * cos) * f;
+            dc.drawLine(x9, y9, x10, y10);
+            dc.drawLine(x10, y10, x0, y0);
         }
     }
 
