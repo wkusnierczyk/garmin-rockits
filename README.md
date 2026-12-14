@@ -48,7 +48,7 @@ guard it. A large rock scores 20 points, a medium one 50 and a small one 100. Ev
 
 ## Editions
 
-<img src="store/lite/graphics/Rockits2.png" align="right" width="200" alt="Rockits in wave 4: the score 2860 at the top, the rocket in the middle among rocks, WAVE 4 under it and a spare rocket at the bottom">
+<img src="store/lite/graphics/Rockits2.png" align="right" width="200" alt="Rockits in wave 4: the score 2860 at the top, the rocket in the middle among rocks, WAVE 4 under it and two spare rockets at the bottom">
 <img src="store/premium/graphics/RockitsPremium1.png" align="right" width="200" alt="Rockits Premium in play: the score 1580 at the top, the rocket cut out of its amber shield disc with a rock bouncing off it, and two spare rockets at the bottom">
 
 Rockits comes in two editions, built from one source tree as two store apps:

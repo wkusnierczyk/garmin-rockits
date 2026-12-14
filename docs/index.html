@@ -131,10 +131,11 @@ tbody th { text-transform: none; letter-spacing: .04em; font-size: 16px; color: 
 .clip .toggle { font: 600 15px/1.2 var(--display); letter-spacing: .04em; padding: 8px 14px; border-radius: 4px; cursor: pointer;
   border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
 .clip .toggle:hover { border-color: var(--accent); }
-.shots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
-@media (max-width: 860px) { .shots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.shot { margin: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
+/* Five in a row; three or two a row on narrower screens, a part-filled last row centred. */
+.shots { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.shot { margin: 0; display: grid; gap: 8px; align-content: start; min-width: 0; flex: 0 1 calc((100% - 4 * 18px) / 5); }
+@media (max-width: 860px) { .shot { flex-basis: calc((100% - 2 * 18px) / 3); } }
+@media (max-width: 520px) { .shot { flex-basis: calc((100% - 18px) / 2); } }
 /* The renders come on white: a white card with rounded corners, so that they read as cards on the
    dark page too. */
 .shot img { display: block; width: 100%; max-width: 200px; height: auto; justify-self: center; background: #ffffff; border-radius: 10px; }
