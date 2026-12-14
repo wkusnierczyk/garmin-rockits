@@ -862,9 +862,11 @@ function physDown(btn) {
   // buzzes at 0.6 s, and opens the menu at the release, so that a firmware sending onBack at the release
   // cannot close it; the other three send onMenu at their own time, and their menu swallows the hold's
   // one onBack.
-  if (btn === menuBtn() && S.fwUp === 'held') return; // firmware withholds the press until it knows it is not a long press
+  // UP's menu is the firmware's, so it comes whether the press is withheld or not; BACK's is the game's,
+  // which a withheld press leaves it no way to time.
   if (btn === 'UP') p.timer = setTimeout(() => { p.menuFired = true; deliver('onMenu', ''); }, MENU_HOLD_MS);
-  else if (btn === menuBtn()) p.timer = setTimeout(() => { p.holdReady = true; buzz('kick'); log('game', 'KEY_ESC', 'held 0.6 s: buzz, the menu at the release'); }, MENU_HOLD_MS);
+  if (btn === menuBtn() && S.fwUp === 'held') return; // firmware withholds the press until it knows it is not a long press
+  if (btn === 'BACK' && btn === menuBtn()) p.timer = setTimeout(() => { p.holdReady = true; buzz('kick'); log('game', 'KEY_ESC', 'held 0.6 s: buzz, the menu at the release'); }, MENU_HOLD_MS);
   deliver('onKeyPressed', KEYCODE[btn]);
 }
 function physUp(btn) {
@@ -1989,7 +1991,9 @@ function screenPoint(e) {
 function touchLog(type, key, note) { if (note !== null) log(type, key, note); }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
-  if (!touchMode()) { deliver('onTap', ''); return; }
+  // On two buttons the menu answers a drag and a tap in every mode, tilt and tap's too: it has no UP or
+  // DOWN to move by.
+  if (!touchMode() && !(two() && G.state === 'menu')) { deliver('onTap', ''); return; }
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   const p = screenPoint(e);
   finger = { x: p.x, y: p.y, drag: false };
