@@ -1,11 +1,12 @@
-"""The launcher icon: the game's ship and two of its rocks, in its own colours, on black.
+"""The launcher icon: the game's ship, filled white, its flame one red dot, on black.
 
 garmin-graphics-generator draws the icons (make icons): it takes the sizes from the device
 definitions, and calls render() for Lite's (and the development build's) and render_premium() for
 Premium's, which is Lite's with the family's gold star, Matrix Time's (#189 there), so that the two
 editions can differ only by the mark. Everything in the picture is ours (design/DESIGN.md, 15.5):
-the ship is source/ShipShape.mc's outline, read from there so that the two cannot drift, and the
-rocks are drawn as the game draws them, from a seed.
+the ship is source/ShipShape.mc's hull, read from there so that the two cannot drift, filled here
+where the game draws it as an outline; the dot is the game's flame colour. The picture is the
+owner's pick from an SVG mock-up (G2, #114), its numbers copied, centred, with nothing else in it.
 
 As a script, it draws what that command does not, the store covers, and checks what it does not:
 
@@ -26,8 +27,16 @@ from PIL import Image, ImageDraw
 SCALE = 8
 ROOT = Path(__file__).resolve().parent.parent
 SHIP = (0xFF, 0xFF, 0xFF)
-ROCK = (0x79, 0xE2, 0xEE)
-FLAME = (0xFF, 0xB2, 0x4A)
+# The flame's dot: the game's red, the player's kick.
+FLAME = (0xFF, 0x5A, 0x4A)
+# The picture, in units of a 100-unit square, from the owner's mock-up (G2, #114): the hull's radius,
+# its centre, the stroke round the filled hull, and the dot's radius and its distance below the
+# centre, in hull radii.
+SHIP_SCALE = 24
+SHIP_CENTRE = (50, 47)
+EDGE = 0.8
+DOT_RADIUS = 5.2
+DOT_OFFSET = 1.17
 
 
 def hull():
@@ -38,42 +47,83 @@ def hull():
     return list(zip(n[::2], n[1::2]))
 
 
-def rock(seed, r):
-    """A rock's outline, as source/core/Rocks.mc's Outline has it."""
-    points = []
-    for k in range(11):
-        seed = (seed * 1664525 + 1013904223) & 0xFFFFFFFF
-        share = 0.72 + ((seed >> 16) & 0xFF) * 0.33 / 255
-        a = 2 * math.pi * k / 11
-        points.append((math.sin(a) * r * share, -math.cos(a) * r * share))
-    return points
+def paint(mask, shapes):
+    """Fill `shapes` into `mask` at 255, pixel by pixel: a pixel is in when its centre is, as SVG
+    samples it. Each shape gives, for a row's centre y, the spans of x it covers. Done here rather
+    than by ImageDraw's polygon and ellipse, which round a left edge outward and a right one inward,
+    so that a symmetric picture would come out lopsided."""
+    draw = ImageDraw.Draw(mask)
+    for j in range(mask.height):
+        for shape in shapes:
+            for left, right in shape(j + 0.5):
+                first, last = math.ceil(left - 0.5), math.floor(right - 0.5)
+                if first <= last:
+                    draw.line([(first, j), (last, j)], fill=255)
+
+
+def polygon(points):
+    """A polygon's spans on a row, even-odd."""
+    edges = list(zip(points, points[1:] + points[:1]))
+
+    def spans(y):
+        xs = sorted(x0 + (y - y0) * (x1 - x0) / (y1 - y0)
+                    for (x0, y0), (x1, y1) in edges if min(y0, y1) <= y < max(y0, y1))
+        return list(zip(xs[::2], xs[1::2]))
+    return spans
+
+
+def disc(x, y, r):
+    """A disc's span on a row."""
+    def spans(row):
+        d = r * r - (row - y) ** 2
+        return [(x - math.sqrt(d), x + math.sqrt(d))] if d >= 0 else []
+    return spans
+
+
+def stroke(a, b, half):
+    """A round-capped segment's span on a row: what lies within `half` of the segment, a rectangle
+    along it and a disc at each end. Convex, so its spans join into one."""
+    (x0, y0), (x1, y1) = a, b
+    length = math.hypot(x1 - x0, y1 - y0)
+    nx, ny = -(y1 - y0) / length * half, (x1 - x0) / length * half
+    parts = [polygon([(x0 + nx, y0 + ny), (x1 + nx, y1 + ny), (x1 - nx, y1 - ny), (x0 - nx, y0 - ny)]),
+             disc(x0, y0, half), disc(x1, y1, half)]
+
+    def spans(y):
+        ends = [end for part in parts for span in part(y) for end in span]
+        return [(min(ends), max(ends))] if ends else []
+    return spans
 
 
 def render(size):
-    """The icon at size x size pixels."""
-    n = size * SCALE
-    image = Image.new('RGB', (n, n))
-    draw = ImageDraw.Draw(image)
-    width = max(SCALE, round(n * 0.05))
+    """The icon at size x size pixels: the ship filled white, its flame a red dot, on black.
 
-    def shape(points, x, y, scale, angle, colour, closed=True):
-        c, s = math.cos(angle), math.sin(angle)
-        p = [((x + (a * c - b * s) * scale) * n, (y + (a * s + b * c) * scale) * n) for a, b in points]
-        if closed:
-            p += p[:2]
-        draw.line(p, fill=colour, width=width, joint='curve')
+    The owner's pick from an SVG mock-up (G2, #114), its numbers copied: in a square of 100 units,
+    the hull at SHIP_SCALE with its centre at SHIP_CENTRE, filled, with an EDGE-wide round-joined
+    stroke of the same white; the dot of DOT_RADIUS on the ship's axis, DOT_OFFSET hull radii below
+    the centre. Each colour is a mask SCALE times the size, averaged down with Image.reduce: each
+    pixel's exact coverage, the same bytes on every run (playbook, reference/graphics.md, Artwork
+    from an SVG mock-up)."""
+    big = size * SCALE
+    unit = big / 100
+    cx, cy = SHIP_CENTRE
+    points = [((cx + a * SHIP_SCALE) * unit, (cy + b * SHIP_SCALE) * unit) for a, b in hull()]
+    ship = Image.new('L', (big, big), 0)
+    paint(ship, [polygon(points)] + [stroke(a, b, EDGE / 2 * unit)
+                                     for a, b in zip(points, points[1:] + points[:1])])
+    dot = Image.new('L', (big, big), 0)
+    paint(dot, [disc(cx * unit, (cy + DOT_OFFSET * SHIP_SCALE) * unit, DOT_RADIUS * unit)])
 
-    shape(rock(7, 1), 0.28, 0.25, 0.16, 0, ROCK)
-    shape(rock(41, 1), 0.85, 0.66, 0.09, 0, ROCK)
-    shape([(-0.45, 0.94), (0.45, 0.94)], 0.52, 0.55, 0.31, 0.6, FLAME, closed=False)
-    shape(hull(), 0.52, 0.55, 0.31, 0.6, SHIP)
-    return image.resize((size, size), Image.LANCZOS)
+    image = Image.new('RGB', (size, size))
+    image.paste(SHIP, (0, 0, size, size), ship.reduce(SCALE))
+    image.paste(FLAME, (0, 0, size, size), dot.reduce(SCALE))
+    return image
 
 
 # Premium's mark, as fractions of the edge: the family's star, as large as Heartrate Time's cover and
-# Matrix Time's icons have it. Its disc hides the ship's nose, as it hides part of their pictures: the
-# two editions differ only by the star, and a ship moved clear of it would leave Lite's icon
-# unbalanced (owner, 2026-12-12, #53).
+# Matrix Time's icons have it (owner, 2026-12-12, #53), so that the two editions differ only by the
+# star. Its black disc sits in the top right corner, beside the centred ship: its edge rounds off the
+# hull's right shoulder by a pixel or two at the cover's size, as in the owner's mock-up (#114).
 GOLD = (0xFF, 0xC4, 0x2E)
 STAR_RADIUS = 0.19
 # From the top and right edges to the star's bounding circle.
