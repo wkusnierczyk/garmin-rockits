@@ -116,9 +116,9 @@ USB.
 
 ## Performance
 
-The game asks for 20 frames a second and runs at about 17.5 in play on an epix Pro (Gen 2) 47 mm,
+The game asks for 20 frames a second and runs at about 19.6 in play on an epix Pro (Gen 2) 47 mm,
 the only watch measured so far; it keeps its speed down to 10 frames a second. The development build
-used 95 of the 763 KB the watch gives it, and about 6 % of the battery an hour of play. Details:
+used 101 of the 763 KB the watch gives it, and roughly 6 to 7.5 % of the battery an hour of play. Details:
 [Performance](docs/performance.md).
 
 ## Build, test, deploy
