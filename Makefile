@@ -301,7 +301,7 @@ check-icons:
 	@$(ICONS_TOOL) icons -R tools/launcher_icon.py $(ICONS_README) $(ICONS_DEVICES) --check
 	@echo "Checking Premium's launcher icons..."
 	@$(ICONS_TOOL) icons $(PREMIUM_ICONS) $(ICONS_README) $(ICONS_DEVICES) --check
-	@echo "Checking Premium's icons' and the store covers' pixels..."
+	@echo "Checking both editions' icons' and the store covers' pixels..."
 	@"$(GRAPHICS_PYTHON)" tools/launcher_icon.py check
 
 # The store gallery, the raw capture and the draft hero of each edition, from scenes the game draws
