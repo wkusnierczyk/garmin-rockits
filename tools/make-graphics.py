@@ -106,8 +106,8 @@ OVER = PLAY + "g.best = {best}; g.lives = 0; g.state = Game.OVER; "
 # ring, up and to the left of the ship (the flame and the shot point elsewhere), as it touches in the
 # game (Shield.collide: the hull, 0.9 of the radius, on the ring), already moving off along the line
 # between the centres. No contact sparks: a spark is a few pixels, gone at the gallery's 200 px. The
-# clock is set where the ring's pulse is brightest (Render.drawShield: the sine's step 64 of 256,
-# (4.6255 * 18 * Trig.PER_RADIAN).toNumber() & Trig.MASK), so that the ring reads at 200 px.
+# clock is set where the shield's pulse is brightest (Render.drawShip: the sine's step 64 of 256,
+# (4.6255 * 18 * Trig.PER_RADIAN).toNumber() & Trig.MASK), so that the disc reads at 200 px.
 SHIELD = (
     "g.shield.phase = NoShield.ACTIVE; g.shield.left = 1.5; g.shield.span = 2.0; "
     "var hit = 0; for (var i = 0; i < g.w.rocks; i++) { if (g.w.asize[i] == 1) { hit = i; break; } } "
@@ -156,8 +156,8 @@ class Shot(NamedTuple):
 
 
 # The gallery of each edition, in the order the files are numbered. Lite: play, a later wave, the
-# title, game over. Premium: the shield bouncing a rock off, the autopilot's kick (its orange
-# flame) in a later wave of rocks that bounce off each other, the title, game over.
+# title, game over. Premium: the shield bouncing a rock off, the autopilot's kick (its flame) in a
+# later wave of rocks that bounce off each other, the title, game over.
 SHOTS = (
     Shot("Lite, in play", "lite", PLAY.format(seed=7, h=3, score=1240, drift=1.4)),
     Shot("Lite, wave 4", "lite", WAVE.format(seed=11, wave=4, h=29, score=2860)),
@@ -171,7 +171,7 @@ SHOTS = (
     Shot(
         "Premium, wave 6, auto-thrust",
         "premium",
-        WAVE.format(seed=23, wave=6, h=26, score=5940) + "g.autoKick = true; ",
+        WAVE.format(seed=23, wave=6, h=26, score=5940),
     ),
     Shot("Premium, the title", "premium", TITLE.format(seed=5)),
     Shot("Premium, game over", "premium", OVER.format(seed=19, h=5, score=1580, best=6420, drift=1.6)),

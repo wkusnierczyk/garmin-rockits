@@ -6,12 +6,11 @@ A rock-shooting arcade game for round Garmin watches: a rocket among rocks. A Co
 with simple graphics, played with the buttons, and in Premium also by touch or by tilting the watch.
 
 See the features on [the game's site](https://wkusnierczyk.github.io/garmin-rockits/), or try the
-game in the [online simulator](https://wkusnierczyk.github.io/garmin-rockits/simulator.html). It is
-coming to the Connect IQ store in two editions: the playable, free Lite and the feature-rich, paid
-Premium (see [Editions](#editions) and [Installation](#installation)).
-<!-- STORE: once published, write "Find it on the Connect IQ store in two editions: the playable,
-free [Lite](https://apps.garmin.com/apps/LITE-APP-ID) and the feature-rich, paid
-[Premium](https://apps.garmin.com/apps/PREMIUM-APP-ID)". -->
+game in the [online simulator](https://wkusnierczyk.github.io/garmin-rockits/simulator.html). Find
+it on the Connect IQ store in two editions: the playable, free
+[Lite](https://apps.garmin.com/apps/33080bc3-1fad-4456-83bc-3eb9c047cf52) and the feature-rich, paid
+[Premium](https://apps.garmin.com/apps/327ad18f-d56c-442c-a359-4839b7a75d05)
+(see [Editions](#editions) and [Installation](#installation)).
 
 ![Rockits on four watches: a game in play, the rocket in the middle among rocks, the score at the top and the spare rockets at the bottom; the title screen; wave 4 being announced; and the game-over screen with the best score](store/lite/graphics/RockitsHero-small.png)
 
@@ -103,11 +102,11 @@ cover the game. It was designed and tested on an epix Pro (Gen 2)
 
 ## Installation
 
-Once published, install Rockits from the Connect IQ store. Rockits Premium is a separate app: it
-installs alongside Lite and keeps its own best score.
-<!-- STORE: once published, drop "Once published," and link the listings: "install Rockits from the
-[Connect IQ store](https://apps.garmin.com/apps/LITE-APP-ID). Rockits Premium is a
-[separate app](https://apps.garmin.com/apps/PREMIUM-APP-ID): ..." -->
+Install Rockits from the
+[Connect IQ store](https://apps.garmin.com/apps/33080bc3-1fad-4456-83bc-3eb9c047cf52).
+Rockits Premium is a
+[separate app](https://apps.garmin.com/apps/327ad18f-d56c-442c-a359-4839b7a75d05): it installs
+alongside Lite and keeps its own best score.
 
 To try a build from a checkout, sideload it with the watch connected by USB: `make sideload` builds
 for the watch it finds and copies the app over, through libmtp (`brew install libmtp` on macOS). A

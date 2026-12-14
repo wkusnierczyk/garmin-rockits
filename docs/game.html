@@ -21,8 +21,8 @@
 /* The game draws with the watch's own fonts, so the page bundles none: the reader's system fonts,
    narrow ones for the headings. Nothing is fetched from elsewhere. */
 
-/* The game's AMOLED palette (design/DESIGN.md, 15.1): white lines on black, the accent 79E2EE, the cyan of
-   the title. The page's accent is a darker cyan on the light page, so that it reads as text. */
+/* The page's own accent: the cyan the game's title had until 0.2.0 (79E2EE; the game's accent is amber
+   since, design/DESIGN.md, 15.1), a darker cyan on the light page, so that it reads as text. */
 :root {
   --bg: #ffffff; --surface: #f5f7f9; --fg: #12161b; --muted: #56616d; --line: #d9dfe5;
   --accent: #0b6f7c; --accent-soft: #dff4f6;
@@ -70,14 +70,12 @@ header { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 .dial img { display: block; width: 100%; height: 100%; border-radius: 50%; }
 
 .links { display: flex; flex-wrap: wrap; gap: 10px; }
-.links a, .links .soon { font: 600 16px/1.2 var(--display); letter-spacing: .03em; padding: 10px 16px; border-radius: 4px; text-decoration: none;
+.links a { font: 600 16px/1.2 var(--display); letter-spacing: .03em; padding: 10px 16px; border-radius: 4px; text-decoration: none;
   border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
 .links small { display: block; font: 500 13px/1.3 var(--display); color: var(--muted); letter-spacing: .04em; }
 .links a.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .links a.primary small { color: var(--bg); opacity: .75; }
 .links a:hover { border-color: var(--accent); }
-/* A store listing not yet published: no link, a dashed border. */
-.links .soon { border-style: dashed; color: var(--muted); }
 nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 15px var(--display); letter-spacing: .08em; text-transform: uppercase; }
 nav a { text-decoration: none; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
 nav a:hover { color: var(--fg); border-color: var(--fg); }
@@ -145,15 +143,15 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
 .screen { fill: #000; }
 .rock { fill: none; stroke: #e6efff; stroke-width: 2; stroke-linejoin: round; }
 .rock.dim { stroke: #7d8a99; }
-.ship { fill: none; stroke: #fff; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ship { fill: #fff; stroke: #fff; stroke-width: 1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .trail { fill: none; stroke: #7d8a99; stroke-width: 1.5; stroke-dasharray: 4 4; }
 .move { fill: none; stroke: #7d8a99; stroke-width: 1.5; }
-.accent-line { fill: none; stroke: #79e2ee; stroke-width: 1.5; stroke-dasharray: 2 4; }
-.meet { fill: none; stroke: #79e2ee; stroke-width: 1.5; stroke-dasharray: 3 3; }
-.accent-dot { fill: #79e2ee; }
+.accent-line { fill: none; stroke: #ffb24a; stroke-width: 1.5; stroke-dasharray: 2 4; }
+.meet { fill: none; stroke: #ffb24a; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.accent-dot { fill: #ffb24a; }
 .bullet { fill: #fff; }
 .spark { fill: #e6efff; }
-.shot-path { fill: none; stroke: #79e2ee; stroke-width: 3; stroke-dasharray: 0 6; stroke-linecap: round; }
+.shot-path { fill: none; stroke: #ffb24a; stroke-width: 3; stroke-dasharray: 0 6; stroke-linecap: round; }
 .rock-path { fill: none; stroke: #7d8a99; stroke-width: 2; stroke-dasharray: 8 5; }
 </style>
 </head>
@@ -347,9 +345,9 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
     <p>Lite has no shield: a touch costs a rocket. Premium's shield is <i>Auto-shield</i>, an assist that goes up by itself, never by a button, and only with <i>Auto mode</i> on, as Premium comes.</p>
     <div class="ideas">
       <div class="idea"><h3>When it goes up</h3>
-        <p>The game looks 0.2 s ahead: if a rock, moving as it is, would touch the shield by then, given how the rocket is moving too, the shield goes up. A rock that will pass wide, or is moving away, does not set it off, so the shield is not wasted. With <i>Own bullets hit ship</i> on, your own shots set it off too. The shield is a ring 0.095 radii from the centre of the rocket, a little wider than the rocket's own circle, so it meets a rock first.</p></div>
+        <p>The game looks 0.2 s ahead: if a rock, moving as it is, would touch the shield by then, given how the rocket is moving too, the shield goes up. A rock that will pass wide, or is moving away, does not set it off, so the shield is not wasted. With <i>Own bullets hit ship</i> on, your own shots set it off too. The shield is an amber disc reaching 0.095 radii from the centre of the rocket, a little wider than the rocket's own circle, so it meets a rock first; the rocket shows on it in black.</p></div>
       <div class="idea"><h3>How long it lasts</h3>
-        <p><i>Auto-shield</i>: <i>Off</i>, <i>1 s</i>, <i>2 s</i> (as it comes) or <i>Permanent</i>. A timed shield then recharges, for the time <i>Shield recharge</i> sets: 2, 4 (as it comes) or 8 s, shown as a dim arc filling round the rocket. The ring flickers in its last 0.4 s. A rock that touches the rocket while the shield recharges costs a rocket. A new rocket starts with the shield ready.</p></div>
+        <p><i>Auto-shield</i>: <i>Off</i>, <i>1 s</i>, <i>2 s</i> (as it comes) or <i>Permanent</i>. A timed shield then recharges, for the time <i>Shield recharge</i> sets: 2, 4 (as it comes) or 8 s, shown as an amber arc filling round the rocket. The disc flickers, dimming, in its last 0.4 s. A rock that touches the rocket while the shield recharges costs a rocket. A new rocket starts with the shield ready.</p></div>
       <div class="idea"><h3>The bounce</h3>
         <p>A rock that meets the shield bounces off, neither shot nor scored. <i>Shield bounce</i> sets who moves:</p>
         <ul class="facts">
@@ -371,7 +369,7 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
       <figure class="diagram">
         <svg viewBox="0 0 260 260" role="img" aria-labelledby="aim-t" aria-describedby="aim-d">
           <title id="aim-t">Where auto-rotate aims</title>
-          <desc id="aim-d">The rocket in the middle of the screen. Up and to the right, a rock heads towards it, its path drawn as a grey dashed line. A dashed ring a little way along that path marks where a shot fired now would meet the rock, and the rocket points there, a cyan dotted line with two shots running from its nose to the ring. Lower left, a nearer rock drifts away, and is not the one aimed at.</desc>
+          <desc id="aim-d">The rocket in the middle of the screen. Up and to the right, a rock heads towards it, its path drawn as a grey dashed line. A dashed ring a little way along that path marks where a shot fired now would meet the rock, and the rocket points there, an amber dotted line with two shots running from its nose to the ring. Lower left, a nearer rock drifts away, and is not the one aimed at.</desc>
           <defs>
             <marker id="aim-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7d8a99"/></marker>
           </defs>
@@ -388,14 +386,14 @@ h3 .tag { margin-left: 8px; vertical-align: 3px; }
           <line class="move" x1="82" y1="169.6" x2="62" y2="184.6" marker-end="url(#aim-arrow)"/>
           <polygon class="ship" transform="translate(130 130) rotate(67.5) scale(13)" points="0,-1.2 0.27,-0.75 0.3,-0.05 0.74,0.67 -0.74,0.67 -0.3,-0.05 -0.27,-0.75"/>
         </svg>
-        <figcaption>The rock at the upper right is coming in along the grey dashes, so auto-rotate aims ahead of it, at the ring where a shot, along the cyan dots, would meet it; the nearer rock at the lower left is moving away, and is left alone. Not to scale: the rocket is drawn twice its size.</figcaption>
+        <figcaption>The rock at the upper right is coming in along the grey dashes, so auto-rotate aims ahead of it, at the ring where a shot, along the amber dots, would meet it; the nearer rock at the lower left is moving away, and is left alone. Not to scale: the rocket is drawn twice its size.</figcaption>
       </figure>
     </div>
     <div class="ideas">
       <div class="idea"><h3>Auto-shoot</h3>
         <p>Auto-shoot fires when a shot fired now would hit a rock, passing within 85 % of its radius, that no shot already in flight is going to hit. It fires at most every 0.22 s, and never more than four shots in flight. It does not turn: with Auto-rotate as well, the rocket aims and fires by itself; alone, it fires whenever you line up a hit.</p></div>
       <div class="idea"><h3>Auto-thrust</h3>
-        <p>Auto-thrust kicks to get out of the way. When a rock would reach the rocket within 0.9 s, it compares how close the rock would pass over the next 2 s with and without a kick forward, and kicks only if the kick widens the gap: at most every 0.35 s, never while the shield is up, and only when the rocket can move. Its flame is orange, yours red. The rocket only kicks forward, so with Auto-rotate pointing it at the rock, Auto-thrust mostly holds back.</p></div>
+        <p>Auto-thrust kicks to get out of the way. When a rock would reach the rocket within 0.9 s, it compares how close the rock would pass over the next 2 s with and without a kick forward, and kicks only if the kick widens the gap: at most every 0.35 s, never while the shield is up, and only when the rocket can move. Its flame is red, as yours is. The rocket only kicks forward, so with Auto-rotate pointing it at the rock, Auto-thrust mostly holds back.</p></div>
       <div class="idea"><h3>They step aside when you steer</h3>
         <p>Auto-rotate, Auto-shoot and Auto-thrust pause while you steer: while you hold a turn button, roll the watch past its dead zone in tilt and tap, or drag to turn in Touch mode. Let go and they carry on. The shield does not step aside.</p></div>
     </div>
