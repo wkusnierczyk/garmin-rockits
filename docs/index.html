@@ -17,7 +17,7 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Rockits on three round watch screens: a game in play with the rocket firing at rocks, the title screen, and Premium's shield bouncing a rock off the rocket">
+<meta property="og:image:alt" content="Rockits on three round watch screens: a game in play with the rocket firing at rocks, the title screen, and a rock bouncing off Premium's shield">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Rockits">
 <meta name="twitter:description" content="An arcade game for round Garmin watches: turn, fire and kick your rocket among the rocks.">
@@ -126,8 +126,13 @@ tbody th { text-transform: none; letter-spacing: .04em; font-size: 16px; color: 
 /* Gallery: the Auto mode clip as a watch screen, then the store's watch renders, unframed. */
 .gallery { display: grid; gap: 28px; }
 .clip { margin: 0; display: grid; gap: 8px; justify-items: center; }
-.clip .dial { width: min(calc(100% - 24px), 340px); }
-.clip video { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--screen); }
+.clip .dial { width: min(calc(100% - 24px), 340px); overflow: hidden; }
+/* Rounded by the dial, not by its own border-radius. A round screen would clip the browser's own
+   controls, so the clip has none: a play and pause button of its own sits under the dial. */
+.clip video { display: block; width: 100%; height: 100%; background: var(--screen); cursor: pointer; }
+.clip .toggle { font: 600 15px/1.2 var(--display); letter-spacing: .04em; padding: 8px 14px; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.clip .toggle:hover { border-color: var(--accent); }
 .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 @media (max-width: 860px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .shot { margin: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
@@ -308,27 +313,37 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
          #474e57 edge and an #262a30 bezel round a black screen 352 px across, each capture 338 px
          inside it; JPEG quality 90. Left to right: RockitsCapture.png, Lite's title screen (make
          graphics' title scene, seed 5, captured raw with garmin-graphics-generator shots, since make
-         graphics keeps only the first scene raw) and RockitsPremiumCapture.png. Outside the
-         repository, the owner's .dev/link-preview/preview.py draws it (Pillow), taking the three
-         captures as arguments. -->
+         graphics keeps only the first scene raw) and RockitsPremiumCapture.png; a script outside the
+         repository draws it. -->
     <p class="muted">Premium's Auto mode playing by itself, recorded from the browser simulator, and the store's pictures, captured from the game itself in the Connect IQ simulator on an epix Pro (Gen 2) 47 mm, each a scene set up in the game's code and held still.</p>
     <div class="gallery">
       <figure class="clip">
-        <div class="dial"><video data-in-view aria-label="Premium's Auto mode playing by itself" src="images/RockitsAuto.mp4" poster="images/RockitsAuto.webp" width="416" height="416" muted loop playsinline controls preload="metadata" aria-describedby="clip-desc"></video></div>
+        <div class="dial"><video id="clip-video" data-in-view aria-labelledby="clip-cap" src="images/RockitsAuto.mp4" poster="images/RockitsAuto.webp" width="416" height="416" muted loop playsinline preload="metadata" aria-describedby="clip-desc"></video></div>
+        <button type="button" class="toggle" aria-controls="clip-video">Play</button>
         <p id="clip-desc" class="visually-hidden">Thirty seconds of Rockits Premium with all four assists on and no hand on the buttons: it shoots wave 5's last rock, WAVE 6 comes in with six large rocks, and the rocket turns and fires at them as they split, raises its shield twice to bounce rocks off, and kicks itself out of the way with its orange flame.</p>
-        <figcaption>Premium's Auto mode playing by itself</figcaption>
+        <figcaption id="clip-cap">Premium's Auto mode playing by itself</figcaption>
       </figure>
       <div class="shots">
         <figure class="shot"><img src="images/RockitsPremium1.webp" width="200" height="275" alt="Rockits Premium in play on an epix Pro: the score 1580, the rocket inside a cyan shield ring, a rock meeting the ring and bouncing off"><figcaption>The shield, Premium</figcaption></figure>
         <figure class="shot"><img src="images/RockitsPremium2.webp" width="200" height="275" alt="Rockits Premium as wave 6 starts: the score 5940, WAVE 6 under the rocket, its orange flame lit by Auto-thrust, and six large rocks around it"><figcaption>Wave 6, Auto-thrust kicking, Premium</figcaption></figure>
-        <figure class="shot"><img src="images/Rockits3.webp" width="200" height="275" alt="Rockits Lite's title screen: LITE above ROCKITS, START to play, Hold UP for menu, with dim rocks drifting at the rim"><figcaption>The title screen</figcaption></figure>
-        <figure class="shot"><img src="images/Rockits4.webp" width="200" height="275" alt="Rockits Lite's game over: the score 1240 at the top, Best 2310, GAME OVER, START to play again and BACK to exit"><figcaption>Game over, with the best score</figcaption></figure>
+        <figure class="shot"><img src="images/Rockits3.webp" width="200" height="275" alt="Rockits Lite's title screen: LITE above ROCKITS, START to play, Hold UP for menu, with dim rocks drifting at the rim"><figcaption>The title screen, Lite</figcaption></figure>
+        <figure class="shot"><img src="images/Rockits4.webp" width="200" height="275" alt="Rockits Lite's game over: the score 1240 at the top, Best 2310, GAME OVER, START to play again and BACK to exit"><figcaption>Game over, with the best score, Lite</figcaption></figure>
       </div>
     </div>
     <!-- Both clips, the wrist's and Auto mode's (video[data-in-view]), play while in view, and never on
-         their own when the reader asks for reduced motion; a clip the reader paused stays paused. -->
+         their own when the reader asks for reduced motion; a clip the reader paused stays paused. The
+         Auto mode clip's button (and a click on the clip) plays and pauses it, and says which it will do. -->
     <script>
       (function () {
+        var clip = document.getElementById('clip-video'), toggle = document.querySelector('.clip .toggle');
+        if (clip && toggle) {
+          var label = function () { toggle.textContent = clip.paused ? 'Play' : 'Pause'; };
+          var flip = function () { if (clip.paused) clip.play().catch(function () {}); else clip.pause(); };
+          toggle.addEventListener('click', flip);
+          clip.addEventListener('click', flip);
+          clip.addEventListener('play', label);
+          clip.addEventListener('pause', label);
+        }
         if (!window.matchMedia || !('IntersectionObserver' in window)) return;
         var still = window.matchMedia('(prefers-reduced-motion: reduce)');
         Array.prototype.forEach.call(document.querySelectorAll('video[data-in-view]'), function (v) {

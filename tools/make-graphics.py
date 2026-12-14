@@ -105,9 +105,9 @@ OVER = PLAY + "g.best = {best}; g.lives = 0; g.state = Game.OVER; "
 # The shield at work, on a PLAY scene: the shield up, and the first medium rock where it meets the
 # ring, up and to the left of the ship (the flame and the shot point elsewhere), as it touches in the
 # game (Shield.collide: the hull, 0.9 of the radius, on the ring), already moving off along the line
-# between the centres, with the contact's three sparks (its burst). The clock is set where the ring's
-# pulse is brightest (Render.drawShield: the sine's step 64 of 256), so that the ring reads at the
-# gallery's 200 px.
+# between the centres. No contact sparks: a spark is a few pixels, gone at the gallery's 200 px. The
+# clock is set where the ring's pulse is brightest (Render.drawShield: the sine's step 64 of 256,
+# (4.6255 * 18 * Trig.PER_RADIAN).toNumber() & Trig.MASK), so that the ring reads at 200 px.
 SHIELD = (
     "g.shield.phase = NoShield.ACTIVE; g.shield.left = 1.5; g.shield.span = 2.0; "
     "var hit = 0; for (var i = 0; i < g.w.rocks; i++) { if (g.w.asize[i] == 1) { hit = i; break; } } "
@@ -115,8 +115,7 @@ SHIELD = (
     "var nx = -0.3; var ny = -0.954; "
     "g.w.ax[hit] = g.sx + nx * reach; g.w.ay[hit] = g.sy + ny * reach; "
     "g.w.avx[hit] = nx * 0.25; g.w.avy[hit] = ny * 0.25; "
-    "g.w.burst(g.fx, g.sx + nx * Physics.SHIELD_R, g.sy + ny * Physics.SHIELD_R, 3, 0.2, 0.3); "
-    "g.w.moveParticles(0.1); g.t = 4.6251; "
+    "g.t = 4.6255; "
 )
 
 
