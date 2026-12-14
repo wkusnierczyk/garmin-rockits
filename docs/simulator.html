@@ -284,7 +284,7 @@ html[data-preview] .card .tier { order: 1; padding-bottom: 0; border-bottom: 0; 
 // The players' preview (#108): docs/simulator.html, which make simulator-page writes from this file with
 // <html data-preview>, and make check-simulator holds to it. It shows the settings the watch has, Auto mode
 // first with every assist on, layout A alone as Buttons, and none of the simulator's own knobs, panels or log.
-// It saves under keys of its own. The game's behaviour is the same in both.
+// It keeps nothing between visits. The game's behaviour is the same in both.
 const PREVIEW = document.documentElement.hasAttribute('data-preview');
 
 // ---------- settings ----------
@@ -320,7 +320,8 @@ const S = Object.assign({}, DEFAULTS);
 // modes, four choices a button (#37); v2: presets (#28)
 const STORE_KEY = PREVIEW ? 'rockits-preview-settings-v1' : 'rockits-settings-v5';
 try {
-  const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+  // The preview keeps nothing between visits: every visit starts as the page comes, every assist on (#108).
+  const saved = PREVIEW ? null : JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
   if (saved) Object.assign(S, saved);
 } catch (e) {}
 if (PREVIEW) S.layout = 'A'; // the preview has one layout
@@ -369,7 +370,7 @@ let tier = 'premium', P = null; // P holds the premium choices while the lite va
 function saveSettings() {
   const out = Object.assign({}, S);
   if (tier === 'lite' && P) for (const k of Object.keys(LITE)) out[k] = P[k];
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); localStorage.setItem(TIER_KEY, tier); } catch (e) {}
+  if (!PREVIEW) try { localStorage.setItem(STORE_KEY, JSON.stringify(out)); localStorage.setItem(TIER_KEY, tier); } catch (e) {}
 }
 
 const SCHEMA = [
@@ -638,7 +639,7 @@ function refreshSettingsUI() {
   document.getElementById('tierhint').textContent = PREVIEW
     ? (tier === 'lite'
       ? 'Lite, the free edition, plays with the settings shown, and they cannot be changed: rocks pass through each other, and there are no assists, shield, tilt, touch or shake.'
-      : 'Premium, the paid edition, lets you change every setting below. Your choices are kept while you try Lite.')
+      : 'Premium, the paid edition, lets you change every setting below. Your choices come back when you return from Lite.')
     : tier === 'lite'
       ? 'Lite has no settings: layout A, kick thrust, arcade drag, faster waves, rocks pass through each other, no shield, assists, tilt or shake. Device knobs stay open for testing.'
       : 'Premium unlocks every setting below. Your choices are kept while you try Lite.';
@@ -2009,7 +2010,7 @@ function start(data) {
   if (data && data.S) Object.assign(S, data.S);
   resizeCanvas();
   refreshSettingsUI();
-  try { if (localStorage.getItem(TIER_KEY) === 'lite') applyTier('lite'); } catch (e) {}
+  if (!PREVIEW) try { if (localStorage.getItem(TIER_KEY) === 'lite') applyTier('lite'); } catch (e) {}
   titleDemo();
   log('app', '', 'onStart, timer started at 50 ms');
   clearTimeout(loopHandle);
