@@ -5,6 +5,18 @@ every release carries both editions' bundles, so an edition that did not change 
 version reaches its players when its bundle is uploaded to the Connect IQ store. Release headings
 read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
+## 0.2.2 -- 2026-12-14
+
+A release of the repository: the design and the simulator catch up with the code. Neither edition
+gets a new version: nothing changes on the watch, and both stay at 0.2.0.
+
+- The design, and the page on how the code works, say what the game does: how long each kind of
+  fire waits (a press or a tap 0.08 s after any shot; held fire, continuous fire and the nose
+  0.22 s; auto-shoot 0.08 s after any shot and 0.22 s after its own), that in Premium's *Split*
+  only rocks closing on each other split (a touching pair already moving apart does not), and that
+  the no-drag setting is called *None*.
+- The simulator names the no-drag setting *None*, as the watch does.
+
 ## 0.2.1 -- 2026-12-14
 
 A release of the site. Neither edition gets a new version: no app is uploaded, and both stay at
