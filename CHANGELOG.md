@@ -13,8 +13,8 @@ A release of the site. Neither edition gets a new version: no app is uploaded, a
 - The product page's *On the wrist* video in the new look, with all four clips and their sound: at
   a tram stop (Lite, buttons), on a park bench (Premium, tilt and tap), between sets in the gym
   (Premium, touch) and on a sunbed in the shade facing the sea (Premium, auto mode).
-- The product page: the two editions right under the video, a favicon (the Rockits icon), the
-  edition cards' buttons aligned, the store buttons the same size (*Rockits Lite*, *free on Connect
+- A favicon, the Rockits icon, on every page of the site.
+- The product page: the two editions right under the video, the edition cards' buttons aligned, the store buttons the same size (*Rockits Lite*, *free on Connect
   IQ*; *Rockits Premium*, *paid on Connect IQ*) with the other links in a row below, and the
   feature table's names on one line.
 
