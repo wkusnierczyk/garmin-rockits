@@ -9,11 +9,11 @@ In short, for release 0.3.0:
 - **In play, about 19.6 frames a second** at the median and about 12.8 at the 95th percentile,
   against the 20 the game's timer asks for: the timer's own rate, with almost no time to spare.
   Before 0.3.0 it was about 17.5.
-- **With 32 rocks on the screen, about 5.7 frames a second**, against about 3.5 before 0.3.0
+- **With 32 rocks on the screen, about 5.7 frames a second**, against about 3.5 or fewer before 0.3.0
   ([#86](https://github.com/wkusnierczyk/garmin-rockits/issues/86)). That is the development build's
   *Worst case* scene. The game itself runs there at a little over half of real time. In a real game
   the waves stop growing before the watch gets there.
-- **About 28 ms of every frame is the watch's own work after the game has drawn**, most likely
+- **About 28 ms of every frame is likely the watch's own work after the game has drawn**,
   bringing the picture to the screen (an inference, below). The game's update and draw take about
   21 ms in play, so the two together fill the timer's 50 ms.
 - **Memory**: 101 of the 763 KB the watch gives the app. **Battery**: roughly 6 to 7.5 % an hour of
@@ -97,8 +97,9 @@ screen when photographed: interval 57 / 87 / 166 ms, update 8 / 24 / 75 ms, draw
 
 ## Worst case: 32 rocks
 
-`3240dc0`, Premium at its defaults, 969 frames. The page says 2 minutes, in whole minutes rounded
-down; 969 frames at a median of 174 ms make nearly 3.
+`3240dc0`, Premium at its defaults, 969 frames. The page says 2 minutes: the wall time since *Clear
+figures*, menus and the *Frames* page included, in whole minutes rounded down, so 2 to 3. The 969
+frames at a median of 174 ms suggest nearly 3, roughly, since a median is not a mean.
 
 | ms | median | 95th percentile | worst |
 |:--|--:|--:|--:|
@@ -116,24 +117,27 @@ over half of real time.
 Before 0.3.0, `67eaadf`, about two minutes, 511 frames: update 168 / 187 / 266 ms, draw 110 / 121 /
 132 ms. The interval's median and 95th percentile fell in the last bucket, "250 or more", its worst
 586 ms. The update and the draw took about 280 ms together at their medians, which gave **about 3.5
-frames a second** then. That sum left out the system's part after the draw, which was not timed yet;
-if it was about 28 ms then too, a frame took about 305 ms, nearer 3.3 frames a second. That is an
-inference, not a measurement.
+frames a second or fewer** then. That sum left out the system's part after the draw, which was not
+timed yet; if it was about 28 ms then too, a frame took about 305 ms, nearer 3.3 frames a second.
+That is an inference, not a measurement.
 
 | Median, ms | Before 0.3.0 (`67eaadf`) | Predicted from the instruction counts | 0.3.0 (`3240dc0`) |
 |:--|--:|--:|--:|
 | update | 168 | about 95 | 74 (−56 %) |
 | draw | 110 | about 77 | 73 (−34 %) |
-| frames a second | about 3.5 | about 6 | 5.7 |
+| frames a second | 3.5 or fewer (3.3 to 3.5) | about 6 | 5.7 |
 
 ## Where a frame's time goes
 
-The interval is now accounted for. In *Worst case* the medians add up to it: 74 + 73 + 0 + 1 + 27
-= 175 ms, against 174.
+Every millisecond of the interval now falls in one of the six times. That is bookkeeping: *after*
+is whatever remains until the next timer call, so the pieces add up to the interval by construction
+(in *Worst case* 74 + 73 + 0 + 1 + 27 = 175 ms at the medians, against 174). What matters is what
+*after* holds.
 
-**After is the system's work, not waiting.** *After* is about 27 to 30 ms at the median in both runs.
-In *Worst case* the timer is already overdue when a frame ends, 174 ms against its 50, so nothing is
-left to wait for: those 27 ms are the system's own work after the draw returns, most likely
+**After is likely the system's work, not waiting.** *After* is about 27 to 30 ms at the median in
+both runs. In *Worst case* the timer is already overdue when a frame ends, 174 ms against its 50.
+Assuming an overdue repeating timer fires as soon as the system is free, which was not verified,
+nothing is left to wait for: those 27 ms are the system's own work after the draw returns, likely
 presenting the frame to the watch's 416 px screen. **This is an inference from the timed pieces**,
 not something the watch reports; nothing in Connect IQ times the presentation itself.
 
@@ -141,8 +145,8 @@ not something the watch reports; nothing in Connect IQ times the presentation it
 28 ms of the system. In play that is 8 + 13 + 1 + 1 + 28 ≈ 51 ms at the medians, against the timer's
 50. That is also the likely answer to the old question, why the median interval ran over the timer's
 50 ms before 0.3.0: not a late timer, but the system's part after the draw, which with the game's
-work filled more than the 50 ms. The game's own work has about 22 ms a frame before it slows play
-below 20 frames a second.
+work filled more than the 50 ms. That leaves the game about 22 ms of each frame, and it already uses
+them: 23 ms at the medians.
 
 The other pieces are small. *Wait*, the system scheduling the draw, is 0 or 1 ms at the median.
 *Own*, the instruments' work, is 1 ms at the median; its worst, 80 and 104 ms, is probably a frame
@@ -153,8 +157,9 @@ drawn while the *Frames* page was on the screen to be read, which the figures do
 - **Play runs at the timer's rate.** At about 19.6 frames a second the game moves at its designed
   speed; at the 95th percentile, about 12.8, a frame is still under the 100 ms past which the game
   would slow.
-- **Rocks cost the update more than the drawing.** From play to 32 rocks the update's median grows
-  about 9 times and the draw's about 6 times; before 0.3.0 it was 17 and 7 times. Premium's rocks
+- **Rocks make the update grow faster than the drawing.** From play to 32 rocks the update's median
+  grows about 9 times and the draw's about 6 times; before 0.3.0 it was 17 and 7 times. In
+  milliseconds the two are now about equal with 32 rocks, 74 and 73. Premium's rocks
   bounce off each other by default (*Rock against rock*: *Bounce*,
   [design 9.4](../design/DESIGN.md#94-rock-against-rock-premium)), and then every frame tests
   every pair of rocks: for 8 rocks 28 pairs, for 32 rocks 496. How many rocks were on the screen in
@@ -217,15 +222,19 @@ after. Frozen pictures of *Worst case* are the same, pixel for pixel.
 
 **What it meant on the watch.** Before, the watch took about 3.9 µs per instruction of the update
 and 3.6 of the draw in *Worst case*. At those rates the new counts predicted about 95 ms of update
-and 77 of draw. The watch measured 74 and 73 ([above](#worst-case-32-rocks)):
+and 77 of draw. The watch measured 74 and 73 ([above](#worst-case-32-rocks)). Those rates mix two
+builds: the watch's run before was `67eaadf`, which predates the game's new look
+([#120](https://github.com/wkusnierczyk/garmin-rockits/pull/120),
+[#125](https://github.com/wkusnierczyk/garmin-rockits/pull/125): `Render.mc`, `ShipShape.mc`,
+`Palette.mc`), while the counts before were taken on the code with it, just before #86.
 
-- **The draw came out as predicted**, 73 ms against 77, about 3.4 µs an instruction. The draw's time
-  follows its instruction count closely.
+- **The draw came out close to the prediction**, 73 ms against 77, about 3.4 µs an instruction.
 - **The update did better than predicted**, 74 ms against 95, about 3.0 µs an instruction: its time
-  fell 56 % where its count fell 43 %. So an instruction count ranks the update's pieces, but the
-  time an instruction takes is not fixed. The instructions the change removed may have been dearer
-  than the average, and the run before was at settings not recorded while the counts are at
-  Premium's defaults. Which it is was not measured.
+  fell 56 % where its count fell 43 %. So the time an instruction takes is not fixed. Why was not
+  measured: the instructions the change removed may have been dearer than the average, the run
+  before was at settings not recorded while the counts are at Premium's defaults, and the builds
+  differ as above. That a count ranks the update's pieces as the watch would is an inference too:
+  the pieces were never timed apart on the watch.
 - **The frame rate landed near the prediction for a reason the prediction did not have.** The
   prediction, about 6 frames a second, added update and draw alone, about 172 ms. The watch spent
   147 ms on them and about 28 ms after the draw ([above](#where-a-frames-time-goes)), 175 ms in all:
@@ -242,13 +251,14 @@ Ordinary play, with fewer rocks, was not counted. The compiler's optimisation le
   on `b4bf216`.
 - **Battery**, coarse: the page shows the battery to 0.1 % and the time in whole minutes rounded
   down, so a short run gives only a range.
-  - In play, −0.5 % in 4 minutes (4 to 5 by the page's rounding): **roughly 6 to 7.5 % an hour**,
-    roughly 13 to 17 hours of play from a full charge. With the 0.1 % reading the same figures fit
-    anything from about 5.4 to 8.3 % an hour. Before 0.3.0, −0.3 % in about three minutes gave
-    roughly 6 % an hour (anything from about 3.5 to 7).
-  - In *Worst case*, −0.4 % in 2 minutes by the page, nearly 3 by its frames: roughly 8 % an hour,
-    anything from about 7 to 13.5. Too short a run to say whether many rocks drain the battery
-    faster.
+  - In play, −0.5 % in 4 minutes (the page's wall time since *Clear figures*, rounded down: 4 to
+    5): **roughly 6 to 7.5 % an hour**, roughly 13 to 17 hours of play from a full charge. If the
+    watch's own reading is finer than the 0.1 % shown, the same figures fit anything from about 5.4
+    to 8.3 % an hour; if it moves in coarser steps, the range is wider. Before 0.3.0, −0.3 % in
+    about three minutes gave roughly 6 % an hour (anything from about 4 to 7).
+  - In *Worst case*, −0.4 % in 2 minutes by the page (2 to 3), nearly 3 by its frames, roughly:
+    roughly 8.5 % an hour, and on the same terms anything from about 7 to 13.5. Too short a run to
+    say whether many rocks drain the battery faster.
 
 ## What is not known
 
@@ -260,7 +270,8 @@ Ordinary play, with fewer rocks, was not counted. The compiler's optimisation le
   hand](https://forums.garmin.com/developer/connect-iq/i/bug-reports/simulator-model-each-device-s-speed-so-performance-can-be-tested-before-a-device-is-in-hand).
   Until then, the waves' cap is what adapts the game to a watch nobody has measured.
 - **What the system does after the draw.** That *after* is the frame's presentation is inferred from
-  the timed pieces (above), not seen. Whether it costs the same on a smaller screen, or on a MIP
+  the timed pieces (above), not seen, and assumes an overdue timer fires as soon as the system is
+  free. Whether it costs the same on a smaller screen, or on a MIP
   screen, is not known.
 - **Each part of the update.** The update is timed as a whole; how much of it is the rock pairs, and
   how much the assists (*Auto mode*'s shield looks ahead at every rock), is read from the simulator's
