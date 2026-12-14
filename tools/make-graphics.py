@@ -87,7 +87,8 @@ PLAY = (
     "g.fire(0.0); g.w.bx[0] += 0.2; g.w.by[0] -= 0.25; g.split(0); g.split(1); g.w.compact(); "
     "g.w.moveParticles(0.1); g.w.moveRocks({drift}); g.score = {score}; "
     # No rock within 0.35 R of the ship, a large rock's radius and the shield's with room to spare:
-    # pushed out along the line from the ship, so that the shield is never shown overlapped.
+    # pushed out along the line from the ship, so that the shield is never shown overlapped. The
+    # shield's scene (SHIELD) then brings one rock back, to meet the shield on purpose.
     "for (var i = 0; i < g.w.rocks; i++) {{ for (var k = 0; k < 6; k++) {{ "
     "var dx = g.w.ax[i] - g.sx; var dy = g.w.ay[i] - g.sy; if (dx * dx + dy * dy >= 0.1225) {{ break; }} "
     "g.w.ax[i] = g.sx + dx * 1.5 + 0.02; g.w.ay[i] = g.sy + dy * 1.5; }} }} "
@@ -101,6 +102,21 @@ WAVE = (
 )
 TITLE = SEEDED + "g.showTitle(); for (var i = 0; i < 70; i++) {{ g.update(0.05); }} "
 OVER = PLAY + "g.best = {best}; g.lives = 0; g.state = Game.OVER; "
+# The shield at work, on a PLAY scene: the shield up, and the first medium rock where it meets the
+# ring, up and to the left of the ship (the flame and the shot point elsewhere), as it touches in the
+# game (Shield.collide: the hull, 0.9 of the radius, on the ring), already moving off along the line
+# between the centres. No contact sparks: a spark is a few pixels, gone at the gallery's 200 px. The
+# clock is set where the ring's pulse is brightest (Render.drawShield: the sine's step 64 of 256,
+# (4.6255 * 18 * Trig.PER_RADIAN).toNumber() & Trig.MASK), so that the ring reads at 200 px.
+SHIELD = (
+    "g.shield.phase = NoShield.ACTIVE; g.shield.left = 1.5; g.shield.span = 2.0; "
+    "var hit = 0; for (var i = 0; i < g.w.rocks; i++) { if (g.w.asize[i] == 1) { hit = i; break; } } "
+    "var reach = Physics.SHIELD_R + Rocks.RADIUS[g.w.asize[hit]] * Rocks.HULL; "
+    "var nx = -0.3; var ny = -0.954; "
+    "g.w.ax[hit] = g.sx + nx * reach; g.w.ay[hit] = g.sy + ny * reach; "
+    "g.w.avx[hit] = nx * 0.25; g.w.avy[hit] = ny * 0.25; "
+    "g.t = 4.6255; "
+)
 
 
 class Shot(NamedTuple):
@@ -112,18 +128,17 @@ class Shot(NamedTuple):
 
 
 # The gallery of each edition, in the order the files are numbered. Lite: play, a later wave, the
-# title, game over. Premium: the shield up, the autopilot's kick (its orange flame) in a later
-# wave of rocks that bounce off each other, the title, game over.
+# title, game over. Premium: the shield bouncing a rock off, the autopilot's kick (its orange
+# flame) in a later wave of rocks that bounce off each other, the title, game over.
 SHOTS = (
     Shot("Lite, in play", "lite", PLAY.format(seed=7, h=3, score=1240, drift=1.4)),
     Shot("Lite, wave 4", "lite", WAVE.format(seed=11, wave=4, h=29, score=2860)),
     Shot("Lite, the title", "lite", TITLE.format(seed=5)),
     Shot("Lite, game over", "lite", OVER.format(seed=7, h=3, score=1240, best=2310, drift=1.4)),
     Shot(
-        "Premium, the shield up",
+        "Premium, the shield bouncing a rock",
         "premium",
-        PLAY.format(seed=19, h=5, score=1580, drift=1.6)
-        + "g.shield.phase = NoShield.ACTIVE; g.shield.left = 1.5; g.shield.span = 2.0; ",
+        PLAY.format(seed=19, h=5, score=1580, drift=1.6) + SHIELD,
     ),
     Shot(
         "Premium, wave 6, auto-thrust",
