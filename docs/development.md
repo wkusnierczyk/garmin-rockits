@@ -197,7 +197,7 @@ The development build's pause menu has five more rows:
 | Row | Does |
 |:--|:--|
 | Edition | switches between Lite and Premium, at once |
-| Instruments | shows, over the game: the frame rate and the waves' cap; the frames' times (median, 95th percentile, worst: the interval, the update, the draw, and the rest of the frame as *wait* before the draw, the instruments' *own* work after it and *after* that until the next frame, [performance](performance.md#frames-with-many-rocks-made-cheaper)), memory, battery, and the waves' cap with the share of the last wave's time the clamp lost (`design/DESIGN.md`, 8.4); the last button and touch events, each with the milliseconds since the one before; the accelerometer, whose samples also go to the log while this page shows; *Touch*, the touch probe's figures (below) |
+| Instruments | shows, over the game: the frame rate and the waves' cap; the frames' times (median, 95th percentile, worst: the interval, the update, the draw, and the rest of the frame as *wait* before the draw, the instruments' *own* work after it and *after* that until the next frame, [performance](performance.md#how-it-was-measured)), memory, battery, and the waves' cap with the share of the last wave's time the clamp lost (`design/DESIGN.md`, 8.4); the last button and touch events, each with the milliseconds since the one before; the accelerometer, whose samples also go to the log while this page shows; *Touch*, the touch probe's figures (below) |
 | Worst case | 32 rocks and 4 bullets, held there after every frame (rocks shot away come back, spent shots fire again) for nine minutes, the ship safe for ten |
 | Touch probe | off at every start; on, it keeps the touch screen on in play, whatever the control mode, and every touch event and every meaning the watch makes of one (`onBack`, `onSelect`, `onNextPage`...) goes to the log; off, only `onBack` and `onMenu` do, as before. A player who turned touch off with the watch's hot key keeps it off, and the row then reads *On, but touch is off* |
 | Clear figures | starts the figures again, the touch probe's too; until then the frames' are kept across restarts |
@@ -210,7 +210,8 @@ These are the hardware probes of `design/DESIGN.md`, 18.3. Photograph the page f
 
 The first run, for 0.1.0 (#7), was on the owner's `epix2pro47mm` alone (SDK 9.3.0; the fēnix 7X was
 not run), and its results are in the design, 18.3, as *(proved)*. Answered: 1, the input; 2,
-ordinary play and *Worst case* (#11, [`performance.md`](performance.md)); 3's tilt directions, from
+ordinary play and *Worst case* (#11, and again for 0.3.0 with the rest of the frame, #136,
+[`performance.md`](performance.md)); 3's tilt directions, from
 play rather than from the page; 6, the touch probe; and the menu by long UP and by touch, layout A
 (called C then), the button-action picker (8, a layout's buttons) and Touch mode overall with its
 turn speed (9). Still to answer (#84): 3's numbers and the shake, 4, 5, 7, 8's level and fire

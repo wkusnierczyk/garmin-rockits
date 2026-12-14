@@ -49,7 +49,7 @@ them. Keep these in mind; the sections below keep coming back to them.
 |---|---|
 | The watchdog | The virtual machine stops an app whose single call runs more than a set number of bytecode instructions: 240,000 on most watches, 120,000 on the Forerunner 255 and 255S. A frame of the game is two calls, the timer's, which updates the game, and the view's `onUpdate`, which draws it; each is counted on its own, and the busiest of each has to fit. |
 | Memory | A device app gets 512 KB or more on every listed watch, code included. |
-| The timer | `Timer.Timer` fires every 50 ms at best, and it jitters. The game asks for 20 frames a second, gets about 17.5 in play on an epix Pro (Gen 2) ([performance](performance.md)), and no two frames need be the same length. |
+| The timer | `Timer.Timer` fires every 50 ms at best, and it jitters. The game asks for 20 frames a second, gets about 19.6 in play on an epix Pro (Gen 2) ([performance](performance.md)), and no two frames need be the same length. About 28 ms of each frame is likely the watch's own work after the draw, putting the frame on the screen (an inference), so the game's update and draw have about 22 ms of the 50, and already use them. |
 | Floating point | Monkey C's `Float` is 32 bits: about seven significant digits, which matters when the watch is compared with a simulator that counts in 64-bit doubles. |
 | Input | Five buttons, each with firmware behaviour of its own: the firmware turns a long press of UP into an `onMenu` event, a long START opens the watch's own controls, some combinations are the watch's hot keys, and LIGHT never reaches the app. |
 
@@ -420,8 +420,8 @@ and never breaks a golden test.
 bits as the vertex's share of the radius, 0.72 to 1.05. The rotation and the radius are folded into one
 sine and one cosine per rock, so each vertex is six multiplications and four additions from the
 unrotated direction tables `Outline.DX` and `Outline.DY`, and no sine of its own. This runs for every
-vertex of every rock in every frame, and the simulator's instruction counts suggest that on the watch
-a frame's time goes with the instructions it runs
+vertex of every rock in every frame, and on the watch the draw's time follows the instructions it
+runs: the one prediction made from the simulator's counts came close, 77 ms against 73 measured
 ([performance](performance.md#frames-with-many-rocks-made-cheaper)), so the 11 vertices are written
 out rather than looped over, and everything they read is in a local first: the directions as `u0` to
 `u10` and `v0` to `v10`, the arrays, the centre and the scale. The first three vertices of
