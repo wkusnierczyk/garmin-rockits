@@ -125,4 +125,14 @@ class PhysicsTest {
         return true;
     }
 
+    // The flame's dot, at its largest, clears the flat back and stays within the shield's disc,
+    // which cuts it out in black (15.2, 10.5).
+    (:test)
+    static function theFlameClearsTheBackWithinTheShield(logger as Test.Logger) as Boolean {
+        var back = ShipShape.HULL[7];
+        Test.assert(ShipShape.FLAME_AT - ShipShape.FLAME_R > back);
+        Test.assert((ShipShape.FLAME_AT + ShipShape.FLAME_R) * Physics.SHIP_R < Physics.SHIELD_R);
+        return true;
+    }
+
 }

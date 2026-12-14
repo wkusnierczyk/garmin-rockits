@@ -4,8 +4,8 @@ import Toybox.Lang;
 import Toybox.Math;
 
 
-// Draws the game, and changes nothing of it (design/DESIGN.md, 15). Vector lines on black; every
-// place and size is a share of the screen, so any round screen gets the same picture.
+// Draws the game, and changes nothing of it (design/DESIGN.md, 15). Vector lines on black, the ship
+// solid; every place and size is a share of the screen, so any round screen gets the same picture.
 class Render {
 
     private static const CENTRE = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
@@ -20,13 +20,9 @@ class Render {
     private var _c as Float = 0.0;
     private var _s as Float = 0.0;
     private var _pen as Number = 1;
-    // Where the flame starts, in the hull's radius: FLAME_FROM, or further where a small screen
-    // would leave less than 2 px between it and the edge of the back's stroke; the stroke's
-    // anti-aliasing and the fill's rounding take about one, which leaves a dark row.
-    private var _flameFrom as Float = ShipShape.FLAME_FROM;
-    // The flame's corners on the screen, made once.
-    private var _corners as Array<Array<Float> > = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]] as Array<Array<Float> >;
-    private var _thin as Number = 1;
+    // The hull's corners on the screen, one pair for each of ShipShape.HULL's, made once.
+    private var _corners as Array<Array<Float> > = [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0], [0.0, 0.0],
+        [0.0, 0.0], [0.0, 0.0], [0.0, 0.0]] as Array<Array<Float> >;
     private var _spark as Number = 1;
     private var _bullet as Float = 1.5;
     // The texts' fonts, by their share of the screen: the system's nearest.
@@ -73,9 +69,6 @@ class Render {
         _c = _w / 2.0;
         _s = _c - 1.0;
         _pen = _palette.pen > 0 ? _palette.pen : atLeastOne(_w / 190.0);
-        _thin = atLeastOne(_pen * 0.65);
-        var from = ShipShape.BACK + (_pen / 2.0 + 2.0) / (Physics.SHIP_R * _s);
-        _flameFrom = from > ShipShape.FLAME_FROM ? from : ShipShape.FLAME_FROM;
         _spark = atLeastOne(_pen * 1.2);
         var r = Physics.BULLET_R * _s;
         _bullet = r > 1.5 ? r : 1.5;
@@ -116,7 +109,6 @@ class Render {
         drawParticles(dc, g.w);
         if (g.state == Game.PLAY) {
             drawShip(dc, g);
-            drawShield(dc, g);
         }
         if (g.state == Game.TITLE) {
             drawTitle(dc, g);
@@ -184,84 +176,63 @@ class Render {
         }
     }
 
+    // The ship, filled, with its flame, a dot behind it; the shield up, a disc with the ship cut out of
+    // it in black; and the shield recharging, an arc round the ship (15.2, 10.5).
     private function drawShip(dc as Graphics.Dc, g as Game) as Void {
+        var sh = g.shield;
+        var x = _c + g.sx * _s;
+        var y = _c + g.sy * _s;
+        // The shield up, but not in the off phases of a timed one's flicker, its last FLICKER_FROM s.
+        var disc = sh.phase == NoShield.ACTIVE && !(g.cfg.timedShield() && sh.left < FLICKER_FROM
+            && (sh.left / FLICKER).toNumber() % 2 == 0);
+        if (disc) {
+            // A pulse of about three a second.
+            var pulse = 0.85 + 0.15 * Trig.SIN[(g.t * 18 * Trig.PER_RADIAN).toNumber() & Trig.MASK];
+            dc.setColor(_palette.faded(_palette.accent, pulse), Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(x, y, Physics.SHIELD_R * _s);
+        } else if (sh.phase == NoShield.RECHARGING && sh.span > 0.0) {
+            drawRecharge(dc, x, y, sh);
+        }
         // Invulnerable, the ship blinks.
         if (g.invT > 0.0 && (g.invT / BLINK).toNumber() % 2 == 0) {
             return;
         }
-        var x = _c + g.sx * _s;
-        var y = _c + g.sy * _s;
         var size = Physics.SHIP_R * _s;
         var sin = g.headings.dx[g.h] * size;
         var cos = -g.headings.dy[g.h] * size;
         if (g.flameT > 0.0 || g.thrust > 0.0) {
-            dc.setColor(g.flameT > 0.0 && g.autoKick ? _palette.autoFlame : _palette.flame,
-                Graphics.COLOR_TRANSPARENT);
-            // Flickering in length, from 0.8 to 1.0 of the hull's radius; driven by tilt, times the thrust's share.
-            var flicker = 0.2 * ((g.t * 1000).toNumber() % 7) / 6;
-            var length = (0.8 + flicker) * (g.flameT > 0.0 ? 1.0 : 0.75 + 0.45 * g.thrust);
-            fill(dc, ShipShape.flame(_flameFrom, length), x, y, sin, cos);
+            dc.setColor(disc ? Graphics.COLOR_BLACK : _palette.flame, Graphics.COLOR_TRANSPARENT);
+            // Flickering in size, from 0.85 to 1.0; driven by tilt, times the thrust's share.
+            var flicker = 0.85 + 0.15 * ((g.t * 1000).toNumber() % 7) / 6;
+            var r = ShipShape.FLAME_R * size * flicker * (g.flameT > 0.0 ? 1.0 : 0.75 + 0.45 * g.thrust);
+            dc.fillCircle(x - ShipShape.FLAME_AT * sin, y + ShipShape.FLAME_AT * cos, r > 1.5 ? r : 1.5);
         }
-        dc.setPenWidth(_pen);
-        dc.setColor(_palette.ship, Graphics.COLOR_TRANSPARENT);
-        polyline(dc, ShipShape.HULL, x, y, sin, cos, true);
+        dc.setColor(disc ? Graphics.COLOR_BLACK : _palette.ship, Graphics.COLOR_TRANSPARENT);
+        fill(dc, ShipShape.HULL, x, y, sin, cos);
     }
 
-    private function drawShield(dc as Graphics.Dc, g as Game) as Void {
-        var sh = g.shield;
-        var x = _c + g.sx * _s;
-        var y = _c + g.sy * _s;
+    // Clockwise from the top, as far as the recharge has come, in the shield's colour and the ship's
+    // pen. An arc from an angle to itself is a whole circle, so the first degrees are left out.
+    private function drawRecharge(dc as Graphics.Dc, x as Float, y as Float, sh as NoShield) as Void {
+        var degrees = (360 * (1.0 - sh.left / sh.span)).toNumber();
+        if (degrees < 2) {
+            return;
+        }
         var r = Physics.SHIELD_R * _s;
-        if (sh.phase == NoShield.ACTIVE) {
-            if (g.cfg.timedShield() && sh.left < FLICKER_FROM && (sh.left / FLICKER).toNumber() % 2 == 0) {
-                return;
-            }
-            // A pulse of about three a second.
-            var pulse = 0.6 + 0.25 * Trig.SIN[(g.t * 18 * Trig.PER_RADIAN).toNumber() & Trig.MASK];
-            dc.setPenWidth(_pen);
-            dc.setColor(_palette.faded(_palette.accent, pulse), Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(_pen);
+        dc.setColor(_palette.accent, Graphics.COLOR_TRANSPARENT);
+        if (degrees >= 360) {
             dc.drawCircle(x, y, r);
-        } else if (sh.phase == NoShield.RECHARGING && sh.span > 0.0) {
-            // Clockwise from the top, as far as the recharge has come. An arc from an angle to
-            // itself is a whole circle, so the first degrees are left out.
-            var degrees = (360 * (1.0 - sh.left / sh.span)).toNumber();
-            if (degrees < 2) {
-                return;
-            }
-            dc.setPenWidth(_thin);
-            dc.setColor(_palette.dim, Graphics.COLOR_TRANSPARENT);
-            if (degrees >= 360) {
-                dc.drawCircle(x, y, r);
-            } else {
-                dc.drawArc(x, y, r, Graphics.ARC_CLOCKWISE, 90, (450 - degrees) % 360);
-            }
+        } else {
+            dc.drawArc(x, y, r, Graphics.ARC_CLOCKWISE, 90, (450 - degrees) % 360);
         }
     }
 
-    // A shape of (x, y) pairs, y down, scaled and turned by (sin, cos), its origin at (x, y).
-    private function polyline(dc as Graphics.Dc, points as Array<Float>, x as Float, y as Float,
-            sin as Float, cos as Float, closed as Boolean) as Void {
-        var n = points.size();
-        var x1 = x + points[0] * cos - points[1] * sin;
-        var y1 = y + points[0] * sin + points[1] * cos;
-        var x0 = x1;
-        var y0 = y1;
-        for (var i = 2; i < n; i += 2) {
-            var x2 = x + points[i] * cos - points[i + 1] * sin;
-            var y2 = y + points[i] * sin + points[i + 1] * cos;
-            dc.drawLine(x1, y1, x2, y2);
-            x1 = x2;
-            y1 = y2;
-        }
-        if (closed) {
-            dc.drawLine(x1, y1, x0, y0);
-        }
-    }
-
-    // A shape of four corners, filled, placed as polyline places its points.
+    // The hull, filled: its points, (x, y) pairs y down, scaled and turned by (sin, cos), its origin
+    // at (x, y), written into the corners made once.
     private function fill(dc as Graphics.Dc, points as Array<Float>, x as Float, y as Float,
             sin as Float, cos as Float) as Void {
-        for (var i = 0; i < 4; i++) {
+        for (var i = 0; i < _corners.size(); i++) {
             var corner = _corners[i];
             corner[0] = x + points[2 * i] * cos - points[2 * i + 1] * sin;
             corner[1] = y + points[2 * i] * sin + points[2 * i + 1] * cos;
@@ -277,12 +248,11 @@ class Render {
         write(dc, _c, _w * 0.13, _scoreFont, _palette.text, _scoreText);
         // The ship on the screen is one of the lives.
         var spare = g.state == Game.PLAY ? g.lives - 1 : g.lives;
-        dc.setPenWidth(_thin);
         dc.setColor(_palette.dim, Graphics.COLOR_TRANSPARENT);
         var gap = _w * 0.06;
         var x = _c - (spare - 1) * gap / 2;
         for (var i = 0; i < spare; i++) {
-            polyline(dc, ShipShape.HULL, x + i * gap, _w * 0.88, 0.0, _w * 0.022, true);
+            fill(dc, ShipShape.HULL, x + i * gap, _w * 0.88, 0.0, _w * 0.022);
         }
         if (g.state == Game.PLAY && g.waveMsgT > 0.0) {
             if (g.wave != _waveOf) {
