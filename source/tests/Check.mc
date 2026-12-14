@@ -17,6 +17,14 @@ module Check {
         }
     }
 
+    // A five-button watch from here on, whatever the watch the tests run on: the tests written for
+    // the layouts call it first, so that they hold on a two-button product too (6.7, #44). A test of
+    // two buttons sets its own (TwoButtonTest.two).
+    function five() as Void {
+        Layouts.two = false;
+        Layouts.heldMenu = false;
+    }
+
     function equal(got as Number, want as Number, what as String) as Void {
         if (got != want) {
             Test.assertMessage(false, what + ": " + got + ", not " + want);

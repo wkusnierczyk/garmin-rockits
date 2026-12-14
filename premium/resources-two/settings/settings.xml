@@ -1,0 +1,13 @@
+<settings>
+    <!-- The phone's settings on the round touch watches with two buttons (design/DESIGN.md, 6.7,
+         16.3, #44), over premium/resources-base's, each replacing the setting of its key: Control
+         mode without Buttons. A setting can only be replaced so, not left out: the layouts' rows and
+         tilt and tap's level and fire buttons stay, and do nothing there, those buttons being fixed,
+         START firing and BACK levelling (owner, 2026-12-14). -->
+    <setting propertyKey="@Properties.steer" title="@Strings.SettingSteer">
+        <settingConfig type="list">
+            <listEntry value="1">@Strings.SteerTiltAndTap</listEntry>
+            <listEntry value="2">@Strings.SteerTouch</listEntry>
+        </settingConfig>
+    </setting>
+</settings>

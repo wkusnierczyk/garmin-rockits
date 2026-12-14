@@ -1,5 +1,6 @@
 import Toybox.Application;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 
@@ -42,11 +43,35 @@ class PauseMenu extends WatchUi.Menu2 {
 
 class PauseMenuDelegate extends WatchUi.Menu2InputDelegate {
 
-    private var _app as App;
+    // Milliseconds after the menu opens of a held BACK in which one onBack is the hold's, not the
+    // player's (6.7).
+    static const BACK_SWALLOW = 1000;
 
-    function initialize(app as App) {
+    private var _app as App;
+    // When a held BACK opened the menu, on a two-button watch, while its one onBack is still to come.
+    private var _heldAt as Number?;
+
+    function initialize(app as App, heldAt as Number?) {
         Menu2InputDelegate.initialize();
         _app = app;
+        _heldAt = heldAt;
+    }
+
+    // BACK resumes, or goes back to the screen the menu came from; but the first onBack within
+    // BACK_SWALLOW of a menu a held BACK opened is the hold's: a firmware that sends onBack at the
+    // release, or after its own onMenu, would otherwise close the menu as it opens (6.7).
+    function onBack() as Void {
+        if (swallows(System.getTimer())) {
+            return;
+        }
+        Menu2InputDelegate.onBack();
+    }
+
+    // Whether an onBack at now is the hold's, once.
+    function swallows(now as Number) as Boolean {
+        var at = _heldAt;
+        _heldAt = null;
+        return at != null && now - at < BACK_SWALLOW;
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {

@@ -291,7 +291,7 @@ class DevTest {
         }
         var lines = probe.touchPage();
         // The longest first line, where the watch cannot say whether touch is on.
-        lines[0] = "touch asked off, no probe";
+        lines[0] = "asked off, no probe";
         var font = Graphics.FONT_XTINY;
         var height = dc.getFontHeight(font);
         var size = dc.getWidth();

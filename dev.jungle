@@ -12,3 +12,16 @@ base.sourcePath = $(base.sourcePath);premium/source;dev/source
 base.excludeAnnotations = $(base.excludeAnnotations);lite;premium
 
 base.resourcePath = $(base.resourcePath);premium/resources-base;dev/resources-base;dev/resources-stamp
+
+# BEGIN generated two-button mapping -- tools/device-table.py
+# The products with two buttons, START and BACK (design/DESIGN.md, 6.7): their settings, over Premium's.
+# Regenerate with: make device-table
+approachs7243mm.resourcePath = $(approachs7243mm.resourcePath);premium/resources-two
+approachs7247mm.resourcePath = $(approachs7247mm.resourcePath);premium/resources-two
+venu3.resourcePath = $(venu3.resourcePath);premium/resources-two
+venu3s.resourcePath = $(venu3s.resourcePath);premium/resources-two
+venu441mm.resourcePath = $(venu441mm.resourcePath);premium/resources-two
+venu445mm.resourcePath = $(venu445mm.resourcePath);premium/resources-two
+vivoactive5.resourcePath = $(vivoactive5.resourcePath);premium/resources-two
+vivoactive6.resourcePath = $(vivoactive6.resourcePath);premium/resources-two
+# END generated two-button mapping

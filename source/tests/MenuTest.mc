@@ -13,6 +13,7 @@ class MenuTest {
     // shows Premium's defaults, but Auto-shield off (#56, #70).
     (:test)
     static function litesRowsShowPremiumsDefaultsLocked(logger as Test.Logger) as Boolean {
+        Check.five();
         for (var row = 0; row < SettingRows.KEYS.size(); row++) {
             var key = SettingRows.KEYS[row];
             var value = key.equals("shield") ? 0 : SettingRows.DEFAULTS[row];
@@ -33,6 +34,7 @@ class MenuTest {
     // that governs them, never past the end (#56).
     (:test)
     static function theFocusFollowsAChangeFromThePhone(logger as Test.Logger) as Boolean {
+        Check.five();
         if (!Edition.isPremium()) {
             return true;
         }
@@ -87,6 +89,7 @@ class MenuTest {
     // buttons mode.
     (:test)
     static function litesTeaser(logger as Test.Logger) as Boolean {
+        Check.five();
         var main = SettingsMenu.mainItems(false);
         var auto = main.indexOf(SettingRows.indexOf("autoMode"));
         Test.assert(auto > 0);
@@ -117,6 +120,7 @@ class MenuTest {
     // from the phone too.
     (:test)
     static function rowsThatCannotActAreHidden(logger as Test.Logger) as Boolean {
+        Check.five();
         if (!Edition.isPremium()) {
             return true;
         }
@@ -236,6 +240,7 @@ class MenuTest {
     // the property being undeclared, so it is the attempt that is watched.
     (:test)
     static function selectWritesOnlyLiveRows(logger as Test.Logger) as Boolean {
+        Check.five();
         // A layout's button swaps with another, and the level and fire buttons with each other, so
         // all the way round one button leaves the others moved (#65, #69): they are put back at the
         // end.
@@ -287,6 +292,7 @@ class MenuTest {
     // once, and its focus is on the row. In Lite nothing moves: layout A is fixed.
     (:test)
     static function aChoiceSwapsOnceWithTheButtonThatHadIt(logger as Test.Logger) as Boolean {
+        Check.five();
         if (!Edition.isPremium()) {
             SettingsMenu.tried = null;
             Check.equal(SettingsMenu.choose("aUp", 3) ? 1 : 0, 0, "Lite's choice");
@@ -353,6 +359,7 @@ class MenuTest {
     // defaults, so either edition reads the same.
     (:test)
     static function aPickerShowsWhereEachChoiceIs(logger as Test.Logger) as Boolean {
+        Check.five();
         var premium = Edition.isPremium();
         var was = layoutChoices();
         var tilts = [SettingsMenu.valueOfKey("tiltLevel", premium), SettingsMenu.valueOfKey("tiltFire", premium)]
@@ -402,6 +409,7 @@ class MenuTest {
     // either (#76).
     (:test)
     static function aPickerScrolledOrOnItsOwnChoiceChangesNothing(logger as Test.Logger) as Boolean {
+        Check.five();
         if (!Edition.isPremium()) {
             return true;
         }
@@ -441,6 +449,7 @@ class MenuTest {
     // view to pop.
     (:test)
     static function thePickersDelegateAppliesOrGoesBack(logger as Test.Logger) as Boolean {
+        Check.five();
         if (!Edition.isPremium()) {
             return true;
         }
@@ -473,6 +482,7 @@ class MenuTest {
     // onSettingsChanged, which re-labels the open picker as it does the open menu.
     (:test)
     static function anOpenPickerFollowsAChangeFromThePhone(logger as Test.Logger) as Boolean {
+        Check.five();
         if (!Edition.isPremium()) {
             return true;
         }
@@ -500,6 +510,7 @@ class MenuTest {
     // on select, as before (16.3, #76).
     (:test)
     static function onlyTheButtonsRowsPick(logger as Test.Logger) as Boolean {
+        Check.five();
         var picking = 0;
         for (var row = 0; row < SettingRows.KEYS.size(); row++) {
             var key = SettingRows.KEYS[row];
@@ -532,6 +543,7 @@ class MenuTest {
 
     (:test)
     static function everySettingHasItsDefaultAmongItsValues(logger as Test.Logger) as Boolean {
+        Check.five();
         Check.equal(SettingRows.DEFAULTS.size(), SettingRows.KEYS.size(), "defaults");
         for (var row = 0; row < SettingRows.KEYS.size(); row++) {
             Test.assert(SettingRows.DEFAULTS[row] < SettingRows.valuesOf(row).size());
@@ -557,6 +569,7 @@ class MenuTest {
     // own way in buttons mode.
     (:test)
     static function theMenusTree(logger as Test.Logger) as Boolean {
+        Check.five();
         var premium = Edition.isPremium();
         var main = SettingsMenu.mainItems(false);
         var at = Edition.hasAccelerometer() ? 1 : 0;
@@ -613,6 +626,7 @@ class MenuTest {
     // and the tilt rows are in no submenu. Lite shows the row locked at Buttons, and three values.
     (:test)
     static function theTouchModesRows(logger as Test.Logger) as Boolean {
+        Check.five();
         var row = SettingRows.indexOf("steer");
         Check.equal(SettingRows.valuesOf(row).size(), 3, "three control modes");
         Test.assertEqual(SettingsMenu.subLabel(row, SettingsMenu.valueOf(row, false), false), "Buttons · Premium");
@@ -620,11 +634,17 @@ class MenuTest {
         Test.assertEqual(choices.indexOf(1) >= 0, Edition.hasAccelerometer());
         Test.assertEqual(choices.indexOf(2) >= 0, Edition.hasTouchScreen());
         // On a watch without what a mode needs, the row reads the mode the game plays, Buttons.
-        Check.equal(SettingsMenu.playedMode(2, true, false), 0, "Touch without a touch screen");
-        Check.equal(SettingsMenu.playedMode(1, false, true), 0, "tilt without the accelerometer");
-        Check.equal(SettingsMenu.playedMode(2, false, true), 2, "Touch with a touch screen");
-        Check.equal(SettingsMenu.playedMode(1, true, false), 1, "tilt with the accelerometer");
-        Check.equal(SettingsMenu.playedMode(0, false, false), 0, "buttons");
+        Check.equal(SettingsMenu.playedMode(2, true, false, false), 0, "Touch without a touch screen");
+        Check.equal(SettingsMenu.playedMode(1, false, true, false), 0, "tilt without the accelerometer");
+        Check.equal(SettingsMenu.playedMode(2, false, true, false), 2, "Touch with a touch screen");
+        Check.equal(SettingsMenu.playedMode(1, true, false, false), 1, "tilt with the accelerometer");
+        Check.equal(SettingsMenu.playedMode(0, false, false, false), 0, "buttons");
+        // A two-button watch has no buttons mode: it plays Touch for it, and for tilt and tap without
+        // the accelerometer (#44).
+        Check.equal(SettingsMenu.playedMode(0, true, true, true), 2, "buttons on two buttons");
+        Check.equal(SettingsMenu.playedMode(1, false, true, true), 2, "tilt without the accelerometer, two buttons");
+        Check.equal(SettingsMenu.playedMode(1, true, true, true), 1, "tilt on two buttons");
+        Check.equal(SettingsMenu.playedMode(2, true, true, true), 2, "Touch on two buttons");
         if (!Edition.isPremium() || !Edition.hasTouchScreen()) {
             return true;
         }
@@ -648,10 +668,63 @@ class MenuTest {
         return true;
     }
 
+    // On a round touch watch with two buttons (#44): Lite shows Control mode at Touch, locked, with no
+    // submenu; Premium offers Touch and Tilt and tap, no Buttons, Touch with no submenu and tilt and
+    // tap's with Nose up alone, its level and fire buttons fixed (owner, 2026-12-14).
+    (:test)
+    static function theTwoButtonWatchesRows(logger as Test.Logger) as Boolean {
+        Check.five();
+        var row = SettingRows.indexOf("steer");
+        try {
+            TwoButtonTest.two(false);
+            Test.assertEqual(SettingsMenu.subLabel(row, SettingsMenu.valueOf(row, false), false), "Touch · Premium");
+            Test.assert(SettingsMenu.mainItems(false).indexOf(SettingsMenu.MODE) < 0);
+            if (!Edition.isPremium() || !Edition.hasTouchScreen()) {
+                return true;
+            }
+            // As stored, not as played: on two buttons a stored Buttons reads Touch.
+            var steer = PropertyUtils.getChoice("steer", SettingRows.defaultOf("steer"), 3);
+            var storedLevel = PropertyUtils.getChoice("tiltLevel", SettingRows.defaultOf("tiltLevel"), 4);
+            var storedFire = PropertyUtils.getChoice("tiltFire", SettingRows.defaultOf("tiltFire"), 4);
+            try {
+                Test.assert(SettingsMenu.choicesOf(row, true).indexOf(0) < 0);
+                Test.assert(SettingsMenu.choicesOf(row, true).indexOf(2) >= 0);
+                Properties.setValue("steer", 0);
+                Check.equal(SettingsMenu.valueOfKey("steer", true), 2, "Buttons reads Touch");
+                Test.assert(SettingsMenu.mainItems(true).indexOf(SettingsMenu.MODE) < 0);
+                if (Edition.hasAccelerometer()) {
+                    Properties.setValue("steer", 1);
+                    Test.assert(SettingsMenu.mainItems(true).indexOf(SettingsMenu.MODE) >= 0);
+                    // Tilt and tap's submenu has Nose up alone: its buttons are fixed, START firing and
+                    // BACK levelling, whatever is stored, and neither picks nor steps (owner, 2026-12-14).
+                    Test.assertEqual(SettingsMenu.modeItems(true).toString(), [SettingRows.indexOf("noseUp")].toString());
+                    Properties.setValue("tiltLevel", 1);
+                    Properties.setValue("tiltFire", 2);
+                    Check.equal(SettingsMenu.valueOfKey("tiltFire", true), Layouts.START, "fire reads START");
+                    Check.equal(SettingsMenu.valueOfKey("tiltLevel", true), Layouts.BACK, "level reads BACK");
+                    Test.assert(!SettingsMenu.picks("tiltFire", true));
+                    Test.assert(!SettingsMenu.picks("tiltLevel", true));
+                    Test.assert(!SettingsMenu.choose("tiltFire", Layouts.BACK));
+                    Test.assert(!SettingsMenu.step("tiltLevel"));
+                    Check.equal(PropertyUtils.getChoice("tiltFire", 0, 4), 2, "fire stored as it was");
+                    Check.equal(PropertyUtils.getChoice("tiltLevel", 0, 4), 1, "level stored as it was");
+                }
+            } finally {
+                Properties.setValue("steer", steer);
+                Properties.setValue("tiltLevel", storedLevel);
+                Properties.setValue("tiltFire", storedFire);
+            }
+        } finally {
+            TwoButtonTest.own();
+        }
+        return true;
+    }
+
     // Control mode puts the submenu of the mode it is set to in the same place, and Button layout
     // names the layout Customise opens (16.3). Premium's settings only.
     (:test)
     static function theSubmenusFollowTheirSettings(logger as Test.Logger) as Boolean {
+        Check.five();
         if (!Edition.isPremium() || !Edition.hasAccelerometer()) {
             return true;
         }
@@ -700,6 +773,7 @@ class MenuTest {
     // Reset to defaults puts the layout's buttons back at once, and its rows show it.
     (:test)
     static function resetToDefaults(logger as Test.Logger) as Boolean {
+        Check.five();
         if (!Edition.isPremium()) {
             return true;
         }
@@ -726,6 +800,7 @@ class MenuTest {
     // kicks (#55).
     (:test)
     static function resetLayoutDToDefaults(logger as Test.Logger) as Boolean {
+        Check.five();
         if (!Edition.isPremium()) {
             return true;
         }
@@ -755,6 +830,7 @@ class MenuTest {
     // (14, 16.3).
     (:test)
     static function resetBestIsLiveInEveryEdition(logger as Test.Logger) as Boolean {
+        Check.five();
         var game = SettingsMenu.game();
         var was = game.best;
         try {
@@ -776,6 +852,7 @@ class MenuTest {
     // and in the game, and the open menu's row shows it at once, then follows the game's score.
     (:test)
     static function resetBestAsksFirst(logger as Test.Logger) as Boolean {
+        Check.five();
         var game = SettingsMenu.game();
         var was = [game.best, HighScore.load(), game.score, game.state] as Array<Number>;
         var view = new SettingsMenuView("Settings", null);
@@ -824,6 +901,7 @@ class MenuTest {
     // About is in this menu on every screen, and in no Settings list.
     (:test)
     static function theMenuOfEachScreen(logger as Test.Logger) as Boolean {
+        Check.five();
         Test.assertEqual(PauseMenu.rows(true).toString(), [:resume, :restart, :settings, :about, :quit].toString());
         Test.assertEqual(PauseMenu.rows(false).toString(), [:settings, :about, :quit].toString());
         var screen = new PauseMenu(false);
@@ -869,6 +947,7 @@ class MenuTest {
     // #69, #76). In Lite nothing moves: the rows are locked.
     (:test)
     static function theTiltButtonsSwap(logger as Test.Logger) as Boolean {
+        Check.five();
         var level = SettingRows.indexOf("tiltLevel");
         var fire = SettingRows.indexOf("tiltFire");
         Test.assertEqual(SettingsMenu.choicesOf(level, false).toString(), [0, 1, 2, 3].toString());
@@ -925,6 +1004,7 @@ class MenuTest {
     // A build that make did not stamp shows Unknown, and fails here.
     (:test)
     static function aboutShowsTheStampedBuild(logger as Test.Logger) as Boolean {
+        Check.five();
         var lines = About.page();
         Check.equal(lines.size(), 6, "lines");
         for (var i = 0; i < lines.size(); i++) {
@@ -937,6 +1017,7 @@ class MenuTest {
     // With no property declared at all, reading one takes the app down past any catch.
     (:test)
     static function anUnknownPropertyIsItsDefault(logger as Test.Logger) as Boolean {
+        Check.five();
         Test.assertEqual(PropertyUtils.getPropertyElseDefault("settingsSchema", 0), 1);
         Test.assertEqual(PropertyUtils.getPropertyElseDefault("noSuchProperty", 42), 42);
         Check.equal(PropertyUtils.getChoice("settingsSchema", 0, 1), 0, "out of range");
@@ -946,6 +1027,7 @@ class MenuTest {
     // Every screen drawn, so that an index off the end of a table fails here and not on a wrist.
     (:test)
     static function everyStateDraws(logger as Test.Logger) as Boolean {
+        Check.five();
         var size = Toybox.System.getDeviceSettings().screenWidth;
         var bitmap = Graphics.createBufferedBitmap({ :width => size, :height => size }).get() as Graphics.BufferedBitmap;
         var dc = bitmap.getDc();

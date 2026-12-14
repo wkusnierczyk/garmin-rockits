@@ -42,6 +42,9 @@ class Render {
     private var _wave as String;
     private var _best as String;
     private var _hint as String;
+    // A two-button watch's notice, under the title and the final score, while touch is off (#44).
+    private var _note as String;
+    private var _noteFont as Graphics.FontType = Graphics.FONT_SMALL;
     // The score and the wave as texts, made again only when they change.
     private var _scoreOf as Number = 0;
     private var _scoreText as String = "0";
@@ -59,7 +62,9 @@ class Render {
         _exit = string(Rez.Strings.ExitHint);
         _wave = string(Rez.Strings.WaveMessage);
         _best = string(Rez.Strings.BestScore);
-        _hint = string(Rez.Strings.TitleHint);
+        // A two-button watch's menu is a held BACK (6.1, #44).
+        _hint = string(Layouts.twoButtons() ? Rez.Strings.TitleHintBack : Rez.Strings.TitleHint);
+        _note = string(Rez.Strings.TouchOffNote);
     }
 
     private function string(id as ResourceId) as String {
@@ -80,6 +85,7 @@ class Render {
         _labelFont = fontFor(dc, 0.04, null);
         _promptFont = fontFor(dc, 0.06, null);
         _hintFont = fontFor(dc, 0.045, _hint);
+        _noteFont = fontFor(dc, 0.045, _note);
     }
 
     private function atLeastOne(width as Float) as Number {
@@ -347,6 +353,7 @@ class Render {
         write(dc, _c, _c - _w * 0.08, _titleFont, _palette.accent, _name);
         write(dc, _c, _c + _w * 0.05, _promptFont, _palette.text, _start);
         write(dc, _c, _c + _w * 0.15, _hintFont, _palette.dim, _hint);
+        drawNote(dc, g);
     }
 
     private function drawOver(dc as Graphics.Dc, g as Game) as Void {
@@ -358,6 +365,15 @@ class Render {
         write(dc, _c, _c - _w * 0.05, _titleFont, _palette.accent, _gameOver);
         write(dc, _c, _c + _w * 0.07, _promptFont, _palette.text, _again);
         write(dc, _c, _c + _w * 0.15, _hintFont, _palette.dim, _exit);
+        drawNote(dc, g);
+    }
+
+    // On a two-button watch in Touch mode whose player turned touch off, the screens between games say
+    // that the ship cannot turn: the game never turns touch on against the player (6.6, #44).
+    private function drawNote(dc as Graphics.Dc, g as Game) as Void {
+        if (g.cfg.touch && Touch.start == false && Layouts.twoButtons()) {
+            write(dc, _c, _c + _w * 0.24, _noteFont, _palette.accent, _note);
+        }
     }
 
     private function write(dc as Graphics.Dc, x as Float, y as Float, font as Graphics.FontType,

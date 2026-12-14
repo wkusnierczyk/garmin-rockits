@@ -50,6 +50,11 @@ class GameView extends WatchUi.View {
 
     function onTick() as Void {
         var now = System.getTimer();
+        // BACK held on a two-button watch whose firmware sends no menu for it: a buzz, and the menu at
+        // the release (6.7).
+        if (_app.input.held(now)) {
+            Feedback.hold();
+        }
         var interval = now - _last;
         _last = now;
         var game = _app.game;

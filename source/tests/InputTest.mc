@@ -16,6 +16,7 @@ class InputTest {
     // A is the default and Lite's layout (6.2); then B's, C's and D's bindings.
     (:test)
     static function theLayouts(logger as Test.Logger) as Boolean {
+        Check.five();
         Check.equal(new Config().layout, Config.LAYOUT_A, "the default");
         var g = Check.emptyGame(layoutB());
         var input = new Input(g);
@@ -44,6 +45,7 @@ class InputTest {
     // A tap turns one step; held past 0.15 s the ship goes on turning, 16 steps a second.
     (:test)
     static function rotationByTapAndByHold(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = Check.emptyGame(layoutB());
         var input = new Input(g);
         input.pressed(WatchUi.KEY_ENTER, 0);
@@ -63,6 +65,7 @@ class InputTest {
 
     (:test)
     static function aShortTapKicksAndALongPressDoesNot(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = Check.emptyGame(layoutB());
         var input = new Input(g);
         input.pressed(WatchUi.KEY_UP, 1000);
@@ -82,6 +85,7 @@ class InputTest {
 
     (:test)
     static function aKickOnPressIsUndoneByTheMenu(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = layoutB();
         cfg.kickOnPress = true;
         var g = Check.emptyGame(cfg);
@@ -112,6 +116,7 @@ class InputTest {
     // nothing to undo, and BACK stays in the game. Thrust is by pitch alone.
     (:test)
     static function tiltModesButtons(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = new Config();
         cfg.tilt = true;
         var g = Check.emptyGame(cfg);
@@ -161,6 +166,7 @@ class InputTest {
     // A button's four choices, as actions, and the presets' defaults, each a whole layout (6.2).
     (:test)
     static function theChoicesAndThePresets(logger as Test.Logger) as Boolean {
+        Check.five();
         var actions = [Input.LEFT, Input.RIGHT, Input.KICK, Input.FIRE];
         Check.equal(Layouts.CHOICES.size(), 4, "four choices");
         for (var c = 0; c < actions.size(); c++) {
@@ -197,6 +203,7 @@ class InputTest {
     // BACK leaves the app from the title and game-over screens and from nowhere else.
     (:test)
     static function backIsTheGamesDuringPlay(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = Check.emptyGame(layoutB());
         var input = new Input(g);
         input.pressed(WatchUi.KEY_ESC, 0);
@@ -232,6 +239,7 @@ class InputTest {
 
     (:test)
     static function startAndTapStartAGame(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = new Game(1);
         g.configure(new Config());
         var input = new Input(g);
@@ -248,6 +256,7 @@ class InputTest {
     // starts no game; a short UP there does nothing (6.1, #46).
     (:test)
     static function aLongUpOpensTheMenuOnEveryScreen(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = new Game(1);
         g.configure(layoutB());
         var input = new Input(g);
@@ -281,6 +290,7 @@ class InputTest {
 
     (:test)
     static function holdingFireRepeats(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = Check.emptyGame(layoutB());
         var input = new Input(g);
         input.pressed(WatchUi.KEY_ESC, 0);
@@ -297,6 +307,7 @@ class InputTest {
     // AUTOFIRE within the bullet limit, a hold adds nothing, and the next press switches it off.
     (:test)
     static function continuousFireTogglesOnAPress(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = new Config();
         cfg.continuousFire = true;
         var g = Check.emptyGame(cfg);
@@ -334,6 +345,7 @@ class InputTest {
     // the ship is down switches nothing on.
     (:test)
     static function continuousFireStopsWhereItShould(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = new Config();
         cfg.continuousFire = true;
         var g = Check.emptyGame(cfg);
@@ -387,6 +399,7 @@ class InputTest {
     // mode's fire button too, and the tap stays a single shot.
     (:test)
     static function continuousFireOnAnyFireButton(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = new Config();
         cfg.continuousFire = true;
         cfg.buttons = [Input.FIRE, Input.RIGHT, Input.LEFT, Input.KICK] as Array<Number>;
@@ -442,6 +455,7 @@ class InputTest {
     // (design/DESIGN.md, 6.1). Each press turns its step, and the shield stays down.
     (:test)
     static function bothRotateButtonsOnlyTurn(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = layoutB();
         cfg.shield = 2;
         var g = Check.emptyGame(cfg);
@@ -458,6 +472,7 @@ class InputTest {
     // turns its one step only, since a long UP opens the menu and a long START the watch's controls.
     (:test)
     static function layoutA(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = new Config();
         var g = Check.emptyGame(cfg);
         var input = new Input(g);
@@ -502,6 +517,7 @@ class InputTest {
     // START fires and autofires while held; DOWN turns left and keeps turning; BACK kicks on the press.
     (:test)
     static function layoutD(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = new Config();
         cfg.setLayout(Config.LAYOUT_D);
         var g = Check.emptyGame(cfg);
@@ -534,6 +550,7 @@ class InputTest {
     // turning.
     (:test)
     static function onlyDownAndBackKeepTurning(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = Check.emptyGame(layoutB());
         var input = new Input(g);
         input.pressed(WatchUi.KEY_ENTER, 0);
@@ -551,6 +568,7 @@ class InputTest {
     // the press; a turn on BACK keeps turning; a button with nothing does nothing.
     (:test)
     static function aPresetOfThePlayers(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = new Config();
         cfg.buttons = [Input.FIRE, Input.KICK, Input.NONE, Input.LEFT] as Array<Number>;
         var g = Check.emptyGame(cfg);
@@ -573,6 +591,7 @@ class InputTest {
     // and kick as they were.
     (:test)
     static function anActionOnTwoButtons(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = new Config();
         cfg.buttons = [Input.LEFT, Input.FIRE, Input.LEFT, Input.FIRE] as Array<Number>;
         var g = Check.emptyGame(cfg);
@@ -607,6 +626,7 @@ class InputTest {
     // opens the menu, which takes back UP's own kick alone (Codex on #29).
     (:test)
     static function theMenuTakesBackOnlyUpsKick(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = new Config();
         cfg.buttons = [Input.KICK, Input.NONE, Input.NONE, Input.KICK] as Array<Number>;
         cfg.kickOnPress = true;

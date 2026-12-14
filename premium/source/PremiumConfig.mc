@@ -131,10 +131,12 @@ class PremiumConfig extends Config {
     function initialize() {
         Config.initialize();
         // Never without the accelerometer: tilt mode has no button that turns (11.2). Touch never
-        // without a touch screen; either falls back to buttons.
+        // without a touch screen; either falls back to buttons. A two-button watch has no buttons
+        // mode: it plays Touch for it, and for tilt and tap without the accelerometer (#44).
         var steer = read("steer", 3);
+        var two = Layouts.twoButtons();
         tilt = Edition.hasAccelerometer() && steer == 1;
-        touch = Edition.hasTouchScreen() && steer == 2;
+        touch = Edition.hasTouchScreen() && (steer == 2 || (two && !tilt));
         layout = read("layout", Layouts.PREFIXES.size());
         // A reset set on the phone is applied here, and set back to keep (16.3).
         for (var l = 0; l < Layouts.PREFIXES.size(); l++) {
@@ -173,6 +175,11 @@ class PremiumConfig extends Config {
             }
             all.addAll(fixed);
         }
+        // A two-button watch's buttons are its own, START firing and BACK kicking, whatever the
+        // layouts say; they are kept whole for a five-button watch's phone (#44).
+        if (two) {
+            buttons = Layouts.twoActions();
+        }
         if (stored && (before == null || !before.toString().equals(all.toString()))) {
             try {
                 Storage.setValue(SEEN, all as Array<Storage.ValueType>);
@@ -204,6 +211,12 @@ class PremiumConfig extends Config {
                 Storage.setValue(TILT_SEEN, tilts as Array<Storage.ValueType>);
             } catch (e) {
             }
+        }
+        // On a two-button watch the two are fixed, START firing and BACK levelling, whatever the
+        // settings say (owner, 2026-12-14, #44).
+        if (two) {
+            tiltLevel = Layouts.BACK;
+            tiltFire = Layouts.START;
         }
         noseFire = read("noseUp", 2) == 1;
         thrust = read("thrust", 2) == 1;

@@ -87,6 +87,7 @@ class PremiumConfigTest {
 
     (:test)
     static function switchesReachTheirFields(logger as Test.Logger) as Boolean {
+        Check.five();
         for (var v = 0; v < 2; v++) {
             var on = v == 1;
             Test.assertEqual(with("layout", v).layout, on ? Config.LAYOUT_B : Config.LAYOUT_A);
@@ -108,6 +109,7 @@ class PremiumConfigTest {
     // buttons; on a watch without a touch screen it plays as buttons.
     (:test)
     static function theThreeControlModes(logger as Test.Logger) as Boolean {
+        Check.five();
         var buttons = with("steer", 0);
         Test.assert(!buttons.tilt && !buttons.touch);
         var tilt = with("steer", 1);
@@ -118,10 +120,57 @@ class PremiumConfigTest {
         return true;
     }
 
+    // On a round touch watch with two buttons (#44) there is no buttons mode: it plays Touch, START
+    // firing and BACK kicking whatever the layout; tilt and tap's buttons are fixed, START firing and
+    // BACK levelling, whatever is stored (owner, 2026-12-14).
+    (:test)
+    static function theTwoButtonWatches(logger as Test.Logger) as Boolean {
+        Check.five();
+        if (!Edition.hasTouchScreen()) {
+            return true;
+        }
+        try {
+            TwoButtonTest.two(false);
+            var two = [Input.NONE, Input.FIRE, Input.NONE, Input.KICK].toString();
+            var buttons = with("steer", 0);
+            Test.assert(buttons.touch && !buttons.tilt);
+            Test.assertEqual(buttons.buttons.toString(), two);
+            var touch = with("steer", 2);
+            Test.assert(touch.touch && !touch.tilt);
+            Test.assertEqual(with("layout", 2).buttons.toString(), two);
+            var tilt = with("steer", 1);
+            Test.assertEqual(tilt.tilt, Edition.hasAccelerometer());
+            Test.assertEqual(tilt.touch, !Edition.hasAccelerometer());
+            // Fixed, START firing and BACK levelling, whatever is stored, and nothing stored of it
+            // (owner, 2026-12-14).
+            var level = PropertyUtils.getChoice("tiltLevel", SettingRows.defaultOf("tiltLevel"), 4);
+            var fire = PropertyUtils.getChoice("tiltFire", SettingRows.defaultOf("tiltFire"), 4);
+            try {
+                var pairs = [[1, 2], [3, 1], [0, 3], [2, 0]] as Array<Array<Number>>;
+                for (var i = 0; i < pairs.size(); i++) {
+                    Properties.setValue("tiltLevel", pairs[i][0]);
+                    Properties.setValue("tiltFire", pairs[i][1]);
+                    var cfg = new PremiumConfig();
+                    Check.equal(cfg.tiltFire, Layouts.START, "fire on START, " + i);
+                    Check.equal(cfg.tiltLevel, Layouts.BACK, "level on BACK, " + i);
+                    Check.equal(PropertyUtils.getChoice("tiltLevel", 0, 4), pairs[i][0], "level stored as it was, " + i);
+                    Check.equal(PropertyUtils.getChoice("tiltFire", 0, 4), pairs[i][1], "fire stored as it was, " + i);
+                }
+            } finally {
+                Properties.setValue("tiltLevel", level);
+                Properties.setValue("tiltFire", fire);
+            }
+        } finally {
+            TwoButtonTest.own();
+        }
+        return true;
+    }
+
     // The assists, Auto-shield among them, act only with Auto mode on; off, each keeps its own
     // setting (13, #56, #70).
     (:test)
     static function autoModeGatesTheAssists(logger as Test.Logger) as Boolean {
+        Check.five();
         var keys = ["autoMode", "autoShoot", "autoRotate", "autoThrust", "shield"] as Array<String>;
         var was = [] as Array<Number>;
         for (var k = 0; k < keys.size(); k++) {
@@ -170,6 +219,7 @@ class PremiumConfigTest {
 
     (:test)
     static function listsReachTheirFields(logger as Test.Logger) as Boolean {
+        Check.five();
         var headings = [16, 32, 64];
         var recharges = [2, 4, 8];
         var drags = [0.0, 4.0, 1.5];
@@ -205,6 +255,7 @@ class PremiumConfigTest {
     // itself put back to keep (16.3).
     (:test)
     static function presetsAndTheirReset(logger as Test.Logger) as Boolean {
+        Check.five();
         var layout = PropertyUtils.getChoice("layout", 0, 4);
         var record = Storage.getValue(PremiumConfig.SEEN);
         try {
@@ -232,6 +283,7 @@ class PremiumConfigTest {
     // Layout D's defaults, its own keys, and its reset from the phone (#55).
     (:test)
     static function layoutDAndItsReset(logger as Test.Logger) as Boolean {
+        Check.five();
         var layout = PropertyUtils.getChoice("layout", 0, 4);
         var record = Storage.getValue(PremiumConfig.SEEN);
         try {
@@ -266,6 +318,7 @@ class PremiumConfigTest {
     // older build, reads as the default (6.2, 16.1).
     (:test)
     static function aButtonsChoicesAndOldValues(logger as Test.Logger) as Boolean {
+        Check.five();
         var layout = PropertyUtils.getChoice("layout", 0, 4);
         var record = Storage.getValue(PremiumConfig.SEEN);
         try {
@@ -290,6 +343,7 @@ class PremiumConfigTest {
     // Tilt and tap mode's buttons, each on any button the other has not (#37).
     (:test)
     static function theTiltButtons(logger as Test.Logger) as Boolean {
+        Check.five();
         var level = PropertyUtils.getChoice("tiltLevel", 1, 4);
         var fire = PropertyUtils.getChoice("tiltFire", 2, 4);
         var record = Storage.getValue(PremiumConfig.TILT_SEEN);
@@ -318,6 +372,7 @@ class PremiumConfigTest {
     // the button that one had: the two swap, for every pair and either button changed (#69).
     (:test)
     static function thePhonesTiltChangeKeepsItsButton(logger as Test.Logger) as Boolean {
+        Check.five();
         for (var l = 0; l < 4; l++) {
             for (var f = 0; f < 4; f++) {
                 if (l == f) {
@@ -341,6 +396,7 @@ class PremiumConfigTest {
     // takes the first of START, DOWN, UP and BACK that fire does not have (#37, #69).
     (:test)
     static function withNoTiltRecordFireKeepsIt(logger as Test.Logger) as Boolean {
+        Check.five();
         var besides = [1, 2, 1, 1];
         for (var b = 0; b < 4; b++) {
             Test.assertEqual(PremiumConfig.apart(b, b, null).toString(), [besides[b], b].toString());
@@ -354,6 +410,7 @@ class PremiumConfigTest {
     // the phone and the next read show it; with no record, fire keeps the button (#37, #69).
     (:test)
     static function thePhonesTiltButtonsAreMadeApartAndStored(logger as Test.Logger) as Boolean {
+        Check.five();
         var level = PropertyUtils.getChoice("tiltLevel", 1, 4);
         var fire = PropertyUtils.getChoice("tiltFire", 2, 4);
         var record = Storage.getValue(PremiumConfig.TILT_SEEN);
@@ -417,6 +474,7 @@ class PremiumConfigTest {
     // The presets give each action to exactly one button, and a whole layout is left as it is (#65).
     (:test)
     static function thePresetsAreWhole(logger as Test.Logger) as Boolean {
+        Check.five();
         for (var l = 0; l < Layouts.DEFAULTS.size(); l++) {
             Test.assertMessage(isWhole(Layouts.DEFAULTS[l]), "preset " + l);
             Test.assertEqual(PremiumConfig.whole(Layouts.DEFAULTS[l], null).toString(), Layouts.DEFAULTS[l].toString());
@@ -430,6 +488,7 @@ class PremiumConfigTest {
     // it gave up: the two swap, for every button and choice of every preset (#65).
     (:test)
     static function thePhonesChangeKeepsItsButton(logger as Test.Logger) as Boolean {
+        Check.five();
         for (var l = 0; l < Layouts.DEFAULTS.size(); l++) {
             var seen = Layouts.DEFAULTS[l];
             for (var b = 0; b < 4; b++) {
@@ -454,6 +513,7 @@ class PremiumConfigTest {
     // button with an earlier one's choice taking the first choice no button has (#65).
     (:test)
     static function withNothingSeenInOrder(logger as Test.Logger) as Boolean {
+        Check.five();
         Test.assertEqual(PremiumConfig.whole([0, 1, 0, 2], null).toString(), [0, 1, 3, 2].toString());
         Test.assertEqual(PremiumConfig.whole([3, 3, 0, 2], null).toString(), [3, 1, 0, 2].toString());
         Test.assertEqual(PremiumConfig.whole([2, 2, 1, 1], null).toString(), [2, 0, 1, 3].toString());
@@ -466,6 +526,7 @@ class PremiumConfigTest {
     // in play (#65).
     (:test)
     static function thePhonesLayoutIsMadeWholeAndStored(logger as Test.Logger) as Boolean {
+        Check.five();
         var layout = PropertyUtils.getChoice("layout", 0, 4);
         var record = Storage.getValue(PremiumConfig.SEEN);
         var was = layouts();

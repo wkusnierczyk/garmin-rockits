@@ -9,6 +9,7 @@ module Feedback {
     // Made once: a kick must not allocate.
     var _kick as Array<Attention.VibeProfile>? = null;
     var _hit as Array<Attention.VibeProfile>? = null;
+    var _hold as Array<Attention.VibeProfile>? = null;
 
     function kick() as Void {
         if (_kick == null) {
@@ -22,6 +23,16 @@ module Feedback {
             _hit = [new Attention.VibeProfile(100, 160)] as Array<Attention.VibeProfile>;
         }
         Attention.vibrate(_hit as Array<Attention.VibeProfile>);
+    }
+
+    // BACK held long enough for the menu on a two-button watch: let go now (6.7). Two short pulses,
+    // told apart from a kick's one.
+    function hold() as Void {
+        if (_hold == null) {
+            _hold = [new Attention.VibeProfile(50, 30), new Attention.VibeProfile(0, 60),
+                new Attention.VibeProfile(50, 30)] as Array<Attention.VibeProfile>;
+        }
+        Attention.vibrate(_hold as Array<Attention.VibeProfile>);
     }
 
     // Keeps the screen lit. Whether the watch allowed it: one with burn-in protection throws

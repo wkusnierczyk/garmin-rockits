@@ -22,6 +22,8 @@ base.resourcePath = $(base.resourcePath);premium/resources-base;premium/resource
 # BEGIN generated launcher icon mapping -- garmin-graphics-generator
 # Launcher icon size is per device, not per device family.
 # Regenerate with: garmin-graphics-generator icons -R tools/launcher_icon.py:render_premium --manifest manifest-premium.xml --jungle premium.jungle --icon-root premium --fallback-icon premium/resources-base/drawables/launcher_icon.png
+approachs7243mm.resourcePath = $(approachs7243mm.resourcePath);premium/resources-icon-60
+approachs7247mm.resourcePath = $(approachs7247mm.resourcePath);premium/resources-icon-65
 d2mach1.resourcePath = $(d2mach1.resourcePath);premium/resources-icon-60
 d2mach2.resourcePath = $(d2mach2.resourcePath);premium/resources-icon-65
 d2mach2pro.resourcePath = $(d2mach2pro.resourcePath);premium/resources-icon-65
@@ -73,4 +75,23 @@ instinct3amoled50mm.resourcePath = $(instinct3amoled50mm.resourcePath);premium/r
 marq2.resourcePath = $(marq2.resourcePath);premium/resources-icon-60
 marq2aviator.resourcePath = $(marq2aviator.resourcePath);premium/resources-icon-60
 marq3.resourcePath = $(marq3.resourcePath);premium/resources-icon-65
+venu3.resourcePath = $(venu3.resourcePath);premium/resources-icon-70
+venu3s.resourcePath = $(venu3s.resourcePath);premium/resources-icon-70
+venu441mm.resourcePath = $(venu441mm.resourcePath);premium/resources-icon-54
+venu445mm.resourcePath = $(venu445mm.resourcePath);premium/resources-icon-65
+vivoactive5.resourcePath = $(vivoactive5.resourcePath);premium/resources-icon-56
+vivoactive6.resourcePath = $(vivoactive6.resourcePath);premium/resources-icon-54
 # END generated launcher icon mapping
+
+# BEGIN generated two-button mapping -- tools/device-table.py
+# The products with two buttons, START and BACK (design/DESIGN.md, 6.7): their settings, over Premium's.
+# Regenerate with: make device-table
+approachs7243mm.resourcePath = $(approachs7243mm.resourcePath);premium/resources-two
+approachs7247mm.resourcePath = $(approachs7247mm.resourcePath);premium/resources-two
+venu3.resourcePath = $(venu3.resourcePath);premium/resources-two
+venu3s.resourcePath = $(venu3s.resourcePath);premium/resources-two
+venu441mm.resourcePath = $(venu441mm.resourcePath);premium/resources-two
+venu445mm.resourcePath = $(venu445mm.resourcePath);premium/resources-two
+vivoactive5.resourcePath = $(vivoactive5.resourcePath);premium/resources-two
+vivoactive6.resourcePath = $(vivoactive6.resourcePath);premium/resources-two
+# END generated two-button mapping

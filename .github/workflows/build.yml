@@ -127,17 +127,23 @@ jobs:
           make check-bundle BUNDLE="${bundles[0]}" SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
 
   test:
-    name: unit tests (${{ matrix.edition }})
+    name: unit tests (${{ matrix.label }})
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: read
-    # A job for each: a second run against one simulator hangs.
+    # A job for each: a second run against one simulator hangs. The owner's watch for each edition,
+    # and the development build once more on a watch with two buttons, START and BACK
+    # (design/DESIGN.md, 6.7, #44), whose build-time answer the tests then read as the game does.
     strategy:
       fail-fast: false
       matrix:
-        edition: [lite, premium, dev]
+        include:
+          - { label: lite, edition: lite, device: epix2pro47mm }
+          - { label: premium, edition: premium, device: epix2pro47mm }
+          - { label: dev, edition: dev, device: epix2pro47mm }
+          - { label: "dev, vivoactive6", edition: dev, device: vivoactive6 }
     container:
       image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:43c0f915cf5dbb721c87dabf36bcb0109ce33d42414e05c9472b53bc0b14914e  # 9.3.0-2026-11-16
       credentials:
@@ -160,7 +166,7 @@ jobs:
       - name: Unit tests
         timeout-minutes: 15
         run: |
-          xvfb-run -a make test EDITION=${{ matrix.edition }} DEVICE=epix2pro47mm \
+          xvfb-run -a make test EDITION=${{ matrix.edition }} DEVICE=${{ matrix.device }} \
             SDK_BIN=/connectiq/bin DEV_KEY=/tmp/ci_key
 
   # The playbook's device gate (reference/devices.md), which nothing else here would catch: the

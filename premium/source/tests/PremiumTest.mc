@@ -47,6 +47,7 @@ class PremiumTest {
     // Up before a contact, at the longest frame, whatever the approach; then down, then ready.
     (:test)
     static function theShieldIsUpInTime(logger as Test.Logger) as Boolean {
+        Check.five();
         for (var i = 0; i < 20; i++) {
             var g = game(config());
             Check.rock(g, 2, 0.0, -0.5 - i * 0.01, 0.0, 0.52);
@@ -65,6 +66,7 @@ class PremiumTest {
 
     (:test)
     static function aRockThatPassesWideDoesNotRaiseIt(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = game(config());
         Check.rock(g, 2, 0.2, -0.9, 0.0, 0.38);
         Check.run(g, 40, 0.1);
@@ -74,6 +76,7 @@ class PremiumTest {
 
     (:test)
     static function contactWhileRechargingKills(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = game(config());
         g.shield.phase = NoShield.RECHARGING;
         g.shield.left = 4.0;
@@ -87,6 +90,7 @@ class PremiumTest {
     // takes 0.4 u; with a medium one both change by u; off a large one the ship takes 2 u.
     (:test)
     static function shieldBouncesByMass(logger as Test.Logger) as Boolean {
+        Check.five();
         var u = 0.1;
         var rock = [0.0, 1.0, 1.6] as Array<Float>;
         var ship = [2.0, 1.0, 0.4] as Array<Float>;
@@ -113,6 +117,7 @@ class PremiumTest {
     // Two rocks head on: momentum holds, with masses as r squared, and so does energy.
     (:test)
     static function rocksBounceOffEachOther(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = config();
         cfg.rockHits = Config.BOUNCE;
         var g = game(cfg);
@@ -139,6 +144,7 @@ class PremiumTest {
     // do not.
     (:test)
     static function aPairJustTouchingStillBounces(logger as Test.Logger) as Boolean {
+        Check.five();
         for (var size = 0; size < Rocks.RADIUS.size(); size++) {
             Test.assert(RockPhysics.REACH > Rocks.RADIUS[size]);
         }
@@ -164,6 +170,7 @@ class PremiumTest {
 
     (:test)
     static function rocksSplitOnlyWhenSetTo(logger as Test.Logger) as Boolean {
+        Check.five();
         var want = [2, 2, 3];
         for (var mode = 0; mode < 3; mode++) {
             var cfg = config();
@@ -182,6 +189,7 @@ class PremiumTest {
     // New fragments overlap, and leave every rock alone for 0.4 s, even one they are closing on.
     (:test)
     static function fragmentsDoNotCascade(logger as Test.Logger) as Boolean {
+        Check.five();
         for (var fresh = 0; fresh < 2; fresh++) {
             var cfg = config();
             cfg.rockHits = Config.SPLIT;
@@ -198,6 +206,7 @@ class PremiumTest {
     // 2 R out and back through the far rim: a shot from the centre returns to it (5.2).
     (:test)
     static function aShotAcrossTheScreenComesBack(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = config();
         cfg.shield = 0;
         cfg.range = 2.0;
@@ -220,6 +229,7 @@ class PremiumTest {
 
     (:test)
     static function theAutopilotAimsAndShoots(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = config();
         cfg.autoRotate = true;
         cfg.autoShoot = true;
@@ -235,6 +245,7 @@ class PremiumTest {
     // mode (13, 6.6).
     (:test)
     static function theAutopilotYieldsToThePlayer(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = config();
         cfg.autoRotate = true;
         cfg.autoShoot = true;
@@ -255,6 +266,7 @@ class PremiumTest {
     // It kicks only when that widens the gap: away from a rock behind, not into one ahead.
     (:test)
     static function theAutopilotKicksOnlyToEscape(logger as Test.Logger) as Boolean {
+        Check.five();
         for (var side = -1; side <= 1; side += 2) {
             var cfg = config();
             cfg.shield = 0;
@@ -269,6 +281,7 @@ class PremiumTest {
 
     (:test)
     static function tiltHasADeadZoneAndAFullAngle(logger as Test.Logger) as Boolean {
+        Check.five();
         Check.near(Motion.band(4.0, 4.0, 22.0), 0.0, 0.0, "the edge");
         Check.near(Motion.band(-13.0, 4.0, 22.0), -0.5, Check.CLOSE, "half way");
         Check.near(Motion.band(60.0, 4.0, 22.0), 1.0, 0.0, "past full");
@@ -279,6 +292,7 @@ class PremiumTest {
     // Full roll turns the ship once in 1.6 s; pitch drives it, and braking stops it dead.
     (:test)
     static function tiltSteersAndBrakes(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = config();
         cfg.tilt = true;
         cfg.tau = 0.0;
@@ -305,6 +319,7 @@ class PremiumTest {
     // fire button, the first at once and then one each 0.22 s (11.1).
     (:test)
     static function noseUpFiresWhenSetTo(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = config();
         cfg.tilt = true;
         cfg.tau = 0.0;
@@ -342,6 +357,7 @@ class PremiumTest {
     // neutral one (6.2, 11.1), and turns nothing itself.
     (:test)
     static function aLevelButtonLevelsTilt(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = new Config();
         cfg.tilt = true;
         var g = Check.emptyGame(cfg);
@@ -369,6 +385,7 @@ class PremiumTest {
     // The neutral attitude is the first one read, and a jolt does not steer.
     (:test)
     static function tiltIsRelativeAndIgnoresJolts(logger as Test.Logger) as Boolean {
+        Check.five();
         var motion = new Motion();
         motion.sample(0.5, 0.0, 0.866);
         Check.near(motion.rollTo, 0.0, 0.0, "neutral");
@@ -383,6 +400,7 @@ class PremiumTest {
     // whichever way z points (11.2; the owner's epix Pro turned on pitch and thrust on roll).
     (:test)
     static function tiltReadsTheWatchsAxes(logger as Test.Logger) as Boolean {
+        Check.five();
         var s = 0.17365;
         var c = 0.98481;
         var up = [1.0, -1.0] as Array<Float>;
@@ -405,6 +423,7 @@ class PremiumTest {
     // A 5 Hz shake is one; a single 2.4 g flick is not (18.1), nor is a second one within 2 s.
     (:test)
     static function shakesAndFlicks(logger as Test.Logger) as Boolean {
+        Check.five();
         var flick = [0.2, 0.9, 2.4, 1.1, -0.6, -0.3, 0.1, 0.0, 0.0, 0.0] as Array<Float>;
         var detector = new ShakeDetector();
         for (var i = 0; i < flick.size(); i++) {
@@ -432,6 +451,7 @@ class PremiumTest {
     // shake askew runs along both axes, whose detectors finish apart, and is still one shake.
     (:test)
     static function oneShakeAcrossBatchesCountsOnce(logger as Test.Logger) as Boolean {
+        Check.five();
         for (var start = 0; start < 25; start++) {
             var motion = new Motion();
             var count = 0;
@@ -466,6 +486,7 @@ class PremiumTest {
     // shake is turned on.
     (:test)
     static function aShakeBeforeTheSettingIsDropped(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = config();
         cfg.tilt = true;
         var motion = new Motion();
@@ -491,6 +512,7 @@ class PremiumTest {
     // A rock shot in this frame is no threat: it does not raise the shield.
     (:test)
     static function aShotRockRaisesNoShield(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = game(config());
         var i = Check.rock(g, 2, 0.0, -0.15, 0.0, 0.52);
         g.w.adead[i] = true;
@@ -505,6 +527,7 @@ class PremiumTest {
     // A shake is told up to a second late, so one made during the explosion arrives after it.
     (:test)
     static function aShakeDuringTheExplosionIsIgnored(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = config();
         cfg.shake = true;
         var g = game(cfg);
@@ -538,6 +561,7 @@ class PremiumTest {
     // Changing a setting in play (16.2).
     (:test)
     static function settingsApplyAtOnce(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = game(config());
         g.h = 8;
         g.vx = 0.3;

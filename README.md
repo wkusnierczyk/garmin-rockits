@@ -60,7 +60,7 @@ Rockits comes in two editions, built from one source tree as two store apps:
 
 | | Lite | Premium |
 |:--|:--|:--|
-| Controls | buttons, layout A | buttons, four layouts, each customisable; tilt and tap; touch |
+| Controls | buttons, layout A; on a watch with two buttons, touch | buttons, four layouts, each customisable; tilt and tap; touch |
 | Shield | none: a hit costs the rocket | *Auto-shield*: goes up when a rock is about to hit, for 1 or 2 s, or permanent |
 | Assists | none | *Auto mode*: auto-shoot, auto-rotate, auto-thrust and auto-shield |
 | Rock against rock | pass through | pass through, bounce or split |
@@ -84,8 +84,12 @@ forward. Premium has three control modes:
   buttons work too. Only on a watch with a touch screen.
 
 Hold UP for the menu: in a game *Resume*, *Restart*, *Settings*, *About*, *Quit*; on the title and
-game-over screens *Settings*, *About*, *Quit*. The layouts, the watch's hot keys and every rule:
-[Controls](docs/controls.md).
+game-over screens *Settings*, *About*, *Quit*.
+
+On a round touch watch with two buttons, START and BACK (the Venu 3 and 4, the vívoactive 5 and 6,
+the Approach S72), both editions play by touch: drag to turn, swipe up or press BACK to kick, swipe
+down to brake, tap or press START to fire, and hold BACK for the menu. Premium offers touch and tilt
+and tap there. The layouts, the watch's hot keys and every rule: [Controls](docs/controls.md).
 
 ## Settings
 
@@ -95,10 +99,11 @@ score* works. Each setting with its values and defaults: [Settings](docs/setting
 
 ## Devices
 
-Rockits is built for **51 products**: every round Garmin watch with five buttons (LIGHT, UP, DOWN,
-START and BACK) and Connect IQ 5.2 or newer, but the Instinct Crossover AMOLED, whose hands would
-cover the game. It was designed and tested on an epix Pro (Gen 2)
-47 mm; the others are built and checked in CI, not on a watch. The list: [Devices](docs/devices.md).
+Rockits is built for **59 products**: every round Garmin watch with five buttons (LIGHT, UP, DOWN,
+START and BACK), or a touch screen with the two buttons START and BACK, and Connect IQ 5.2 or newer,
+but the Instinct Crossover AMOLED, whose hands would cover the game. It was designed and tested on an
+epix Pro (Gen 2) 47 mm; the others are built and checked in CI, not on a watch, and the eight with
+two buttons in the simulator only. The list: [Devices](docs/devices.md).
 
 ## Installation
 
