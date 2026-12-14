@@ -12,11 +12,10 @@ class Palette {
     var scenery as Number;
     var ship as Number;
     var flame as Number;
-    // The flame of a kick the autopilot gave.
-    var autoFlame as Number;
     var bullet as Number;
     var text as Number;
     var dim as Number;
+    // The banners (the title, WAVE n, GAME OVER), the shield up and its recharge.
     var accent as Number;
     var spark as Number;
     // Whether a colour can be dimmed by degrees.
@@ -30,7 +29,6 @@ class Palette {
         scenery = p["scenery"] as Number;
         ship = p["ship"] as Number;
         flame = p["flame"] as Number;
-        autoFlame = p["autoFlame"] as Number;
         bullet = p["bullet"] as Number;
         text = p["text"] as Number;
         dim = p["dim"] as Number;

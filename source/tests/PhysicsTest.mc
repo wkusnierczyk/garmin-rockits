@@ -125,4 +125,15 @@ class PhysicsTest {
         return true;
     }
 
+    // The flame's dot, at its largest (tilt's full thrust, 0.75 + 0.45, times 1.2), clears the flat
+    // back and stays within the shield's disc, which cuts it out in black (15.2, 10.5).
+    (:test)
+    static function theFlameClearsTheBackWithinTheShield(logger as Test.Logger) as Boolean {
+        var back = ShipShape.HULL[7];
+        var largest = ShipShape.FLAME_R * (0.75 + 0.45);
+        Test.assert(ShipShape.FLAME_AT - largest > back);
+        Test.assert((ShipShape.FLAME_AT + largest) * Physics.SHIP_R < Physics.SHIELD_R);
+        return true;
+    }
+
 }

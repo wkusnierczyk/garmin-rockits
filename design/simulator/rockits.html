@@ -1079,7 +1079,7 @@ function autopilot(dt, turn) {
       const h = heading(), kx = KICK * Math.sin(h), ky = -KICK * Math.cos(h);
       const before = missDistance(th.a, G.vx, G.vy), after = missDistance(th.a, G.vx + kx, G.vy + ky);
       if (after > before + 0.01) {
-        const k = applyKick(); G.autoKick = true; G.lastAutoKick = G.t;
+        const k = applyKick(); G.lastAutoKick = G.t;
         log('autopilot', '', 'escape ' + k.note + ', gap ' + before.toFixed(2) + ' → ' + after.toFixed(2) + ' R');
       }
     }
@@ -1237,7 +1237,7 @@ function applyKick() {
   const sp = Math.hypot(G.vx, G.vy);
   if (sp > VMAX) { G.vx *= VMAX / sp; G.vy *= VMAX / sp; note = 'kick, capped at VMAX'; }
   if (S.drag === 'none' && Math.hypot(G.vx, G.vy) < KICK / 2) { G.vx = 0; G.vy = 0; note = 'kick, deadband → stopped'; }
-  G.flameT = 0.15; G.autoKick = false;
+  G.flameT = 0.15;
   buzz('kick');
   return { note, dvx: G.vx - bx, dvy: G.vy - by };
 }
@@ -1654,8 +1654,9 @@ function resizeCanvas() {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, W);
 }
 const PAL = {
-  amoled: { line: '#e6efff', ship: '#ffffff', flame: '#ff5a4a', autoFlame: '#ffb24a', bullet: '#ffffff', hud: '#c9d4e0', dim: '#7d8a99', accent: '#79e2ee', glow: 'rgba(150,210,255,0.55)', part: '#ffd28a' },
-  mip:    { line: '#ffffff', ship: '#00ffff', flame: '#ff0000', autoFlame: '#ffaa00', bullet: '#ffff00', hud: '#ffffff', dim: '#aaaaaa', accent: '#00ffff', glow: null, part: '#ffaa00' },
+  // accent: the banners (ROCKITS, WAVE n, GAME OVER), the menu's highlight, the shield up and its recharge (15.1)
+  amoled: { line: '#e6efff', ship: '#ffffff', flame: '#ff5a4a', bullet: '#ffffff', hud: '#c9d4e0', dim: '#7d8a99', accent: '#ffb24a', glow: 'rgba(150,210,255,0.55)', part: '#ffd28a' },
+  mip:    { line: '#ffffff', ship: '#00ffff', flame: '#ff0000', bullet: '#ffff00', hud: '#ffffff', dim: '#aaaaaa', accent: '#ffaa00', glow: null, part: '#ffaa00' },
 };
 const FONT = '"Barlow Semi Condensed", "Arial Narrow", sans-serif';
 
@@ -1725,44 +1726,37 @@ function render() {
   }
   ctx.globalAlpha = 1;
 
-  // ship
+  // ship: filled, its flame a red dot behind it; the shield up, an amber disc with the ship cut out of
+  // it in black; recharging, a thick amber arc (10.5, 15.2)
   const showShip = (G.state === 'play' || (G.state === 'menu' && G.prevState === 'play'));
   const blink = G.invT > 0 && Math.floor(G.invT / 0.15) % 2 === 0;
-  if (showShip && !blink) {
-    const ang = heading(), sz = SHIP_R * s;
-    if (G.flameT > 0 || G.thrust > 0) {
-      const c2 = Math.cos(ang), s2 = Math.sin(ang);
-      // A thick line along the axis, a filled bar 0.4 wide, from 0.95 behind the centre or further,
-      // so that 2 px clear the back's stroke at 0.67, flickering in length from 0.8 to
-      // 1.0, times the thrust under tilt (§15.2).
-      const L = rnd(0.8, 1.0) * (G.flameT > 0 ? 1 : 0.75 + 0.45 * G.thrust);
-      const F = 0.2, A = Math.max(0.95, 0.67 + (lw / 2 + 2) / sz);
-      const pts = [[-F, A], [F, A], [F, A + L], [-F, A + L]];
-      ctx.beginPath();
-      pts.forEach(([x, y], i) => {
-        const px = X(G.sx) + (x * c2 - y * s2) * sz, py = Y(G.sy) + (x * s2 + y * c2) * sz;
-        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-      });
-      ctx.closePath();
-      ctx.fillStyle = G.flameT > 0 && G.autoKick ? P.autoFlame : P.flame; ctx.fill();
-    }
-    shipPath(X(G.sx), Y(G.sy), sz, ang);
-    ctx.strokeStyle = P.ship; ctx.lineWidth = lw * 1.1; ctx.stroke();
-  }
   if (showShip) {
     const sh = G.shield, X0 = X(G.sx), Y0 = Y(G.sy), rs = SHIELD_R * s;
-    if (sh.st === 'active') {
-      const warn = timedShield() && sh.t < 0.4 && Math.floor(sh.t / 0.08) % 2 === 0; // flicker before it drops
-      if (!warn) {
-        ctx.strokeStyle = P.accent; ctx.lineWidth = lw;
-        ctx.globalAlpha = 0.6 + 0.25 * Math.sin(G.t * 18);
-        ctx.beginPath(); ctx.arc(X0, Y0, rs, 0, 2 * Math.PI); ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
+    // the shield up; in a timed one's last 0.4 s it flickers, dimmed every other 0.08 s
+    const disc = sh.st === 'active';
+    if (disc) {
+      const warn = timedShield() && sh.t < 0.4 && Math.floor(sh.t / 0.08) % 2 === 0;
+      ctx.globalAlpha = warn ? 0.35 : 0.85 + 0.15 * Math.sin(G.t * 18);
+      ctx.fillStyle = P.accent; ctx.beginPath(); ctx.arc(X0, Y0, rs, 0, 2 * Math.PI); ctx.fill();
+      ctx.globalAlpha = 1;
     } else if (sh.st === 'recharging' && sh.max > 0) {
       const f = 1 - sh.t / sh.max;
-      ctx.strokeStyle = P.dim; ctx.lineWidth = Math.max(1, lw * 0.6);
+      ctx.strokeStyle = P.accent; ctx.lineWidth = lw * 1.1;
       ctx.beginPath(); ctx.arc(X0, Y0, rs, -Math.PI / 2, -Math.PI / 2 + f * 2 * Math.PI); ctx.stroke();
+    }
+    if (!blink) {
+      const ang = heading(), sz = SHIP_R * s;
+      if (G.flameT > 0 || G.thrust > 0) {
+        // A dot on the axis, 1.17 hull radii behind the centre, of radius 0.27 flickering from 0.85 to
+        // 1.0, times the thrust under tilt; red whoever kicks.
+        const k = rnd(0.85, 1.0) * (G.flameT > 0 ? 1 : 0.75 + 0.45 * G.thrust);
+        const d = 1.17, r = Math.max(1.5, 0.27 * sz * k);
+        ctx.fillStyle = disc ? '#000' : P.flame;
+        ctx.beginPath(); ctx.arc(X0 - Math.sin(ang) * d * sz, Y0 + Math.cos(ang) * d * sz, r, 0, 2 * Math.PI); ctx.fill();
+      }
+      shipPath(X0, Y0, sz, ang);
+      const body = disc ? '#000' : P.ship;
+      ctx.fillStyle = body; ctx.fill(); ctx.strokeStyle = body; ctx.lineWidth = lw * 0.4; ctx.stroke();
     }
   }
   ctx.shadowBlur = 0;
@@ -1787,8 +1781,8 @@ function render() {
     text(String(G.score), c, W * 0.13, W * 0.085, P.hud, 600, 1);
     const n = Math.max(0, G.lives - (G.state === 'play' || G.state === 'menu' ? 1 : 0));
     const isz = W * 0.022, gap = W * 0.06, x0 = c - (n - 1) * gap / 2;
-    ctx.strokeStyle = P.dim; ctx.lineWidth = Math.max(1, lw * 0.7);
-    for (let i = 0; i < n; i++) { shipPath(x0 + i * gap, W * 0.88, isz, 0); ctx.stroke(); }
+    ctx.fillStyle = P.dim;
+    for (let i = 0; i < n; i++) { shipPath(x0 + i * gap, W * 0.88, isz, 0); ctx.fill(); }
   }
   if (G.state === 'play' && G.waveMsgT > 0) text('WAVE ' + G.wave, c, c + W * 0.2, W * 0.06, P.accent, 600, 3);
 

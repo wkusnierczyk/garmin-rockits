@@ -227,8 +227,8 @@ function kick() as Void {
 }
 ```
 
-`ShipShape.flame` rewrites the corners of one array instead of making a new one each frame, `Render`
-places them on the screen in four pairs it made once, and it turns the score into text only when it
+`Render` places the ship's seven corners on the screen in seven pairs it made once, for one
+`fillPolygon`, rather than making new ones each frame, and it turns the score into text only when it
 changes. Some allocation is left, outside the frame's routine: a
 new score's text, and two shake detectors each time play resumes (`Motion.run`).
 
@@ -661,7 +661,6 @@ private function push(undoable as Boolean) as Void {
         kickY = vy - wasY;
     }
     flameT = FLAME;
-    autoKick = false;
     Feedback.kick();
 }
 ```
@@ -1357,14 +1356,13 @@ private function escape(g as Game) as Void {
     var before = missDistance(g, i, 0.0);
     if (missDistance(g, i, Physics.KICK) > before + ESCAPE_GAIN) {
         g.kick();
-        g.autoKick = true;
         _lastKick = g.t;
     }
 }
 ```
 
-`autoKick` makes `Render` draw that kick's flame orange instead of red, so the player sees which kicks
-were the assist's. The steering assists, auto-rotate and auto-thrust, interact through the heading: auto-rotate turns toward a threat to
+The assist's kick looks like the player's, its flame the same red dot (until 0.2.0 it was orange). The
+steering assists, auto-rotate and auto-thrust, interact through the heading: auto-rotate turns toward a threat to
 shoot it, and from that heading a kick would close the gap, so auto-thrust holds back. Combined,
 auto-rotate decides what auto-thrust can do, which is why they are separate settings.
 
