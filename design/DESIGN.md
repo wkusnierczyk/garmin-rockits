@@ -722,7 +722,7 @@ Vector lines on black, the ship and the shield filled. Line width W/190 on AMOLE
 | Element | AMOLED | MIP |
 |---|---|---|
 | Rocks | #E6EFFF | white |
-| Ship | white | white (cyan until 1.49) |
+| Ship | white | white (cyan until 1.50) |
 | Flame, every kick and tilt | #FF5A4A | red (#FF0000) |
 | Bullets | white | yellow |
 | HUD text | #C9D4E0 | white |
