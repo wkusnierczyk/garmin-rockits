@@ -131,8 +131,9 @@ tbody th { text-transform: none; letter-spacing: .04em; font-size: 16px; color: 
 .clip .toggle { font: 600 15px/1.2 var(--display); letter-spacing: .04em; padding: 8px 14px; border-radius: 4px; cursor: pointer;
   border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
 .clip .toggle:hover { border-color: var(--accent); }
-.shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-@media (max-width: 860px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.shots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 860px) { .shots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .shot { margin: 0; display: grid; gap: 8px; align-content: start; min-width: 0; }
 /* The renders come on white: a white card with rounded corners, so that they read as cards on the
    dark page too. */
@@ -172,7 +173,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <figcaption><b>Lite</b><br>the game</figcaption>
       </figure>
       <figure>
-        <div class="dial"><img src="images/RockitsPremiumCapture.webp" width="416" height="416" alt="Rockits Premium in play: the score 1580 at the top, the rocket inside a cyan shield ring with its flame lit, a rock meeting the ring and bouncing off, a shot flying towards the rocks and the specks of a rock just shattered, and two spare rockets at the bottom"></div>
+        <div class="dial"><img src="images/RockitsPremiumCapture.webp" width="416" height="416" alt="Rockits Premium in play: the score 1580 at the top, the rocket cut out of its amber shield disc, a rock meeting the disc and bouncing off, a shot flying towards the rocks and the specks of a rock just shattered, and two spare rockets at the bottom"></div>
         <figcaption><b>Premium</b><br>the shield bouncing a rock off</figcaption>
       </figure>
     </div>
@@ -209,7 +210,7 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <p>The shield goes up by itself when a rock is about to hit, looking 0.2 s ahead, so it is not wasted on a rock that would pass wide. It holds for 1 or 2 s and then recharges, or stays up for good, and a rock that meets it bounces off. Lite has no shield: a touch costs a rocket.</p>
         <a class="detail" href="game.html#shield">The shield, in detail</a></div>
       <div class="idea"><h3>Auto mode's assists <span class="tag premium">Premium only</span></h3>
-        <p><i>Auto mode</i> holds four assists: <i>Auto-shield</i>, on by default, and <i>Auto-rotate</i>, <i>Auto-shoot</i> and <i>Auto-thrust</i>, for you to switch on. Auto-rotate aims ahead of the rock that would reach you first, turning no faster than a held button; Auto-shoot fires when a shot would hit; Auto-thrust kicks out of the way, with an orange flame. The three step aside while you steer.</p>
+        <p><i>Auto mode</i> holds four assists: <i>Auto-shield</i>, on by default, and <i>Auto-rotate</i>, <i>Auto-shoot</i> and <i>Auto-thrust</i>, for you to switch on. Auto-rotate aims ahead of the rock that would reach you first, turning no faster than a held button; Auto-shoot fires when a shot would hit; Auto-thrust kicks out of the way. The three step aside while you steer.</p>
         <a class="detail" href="game.html#assists">The assists, in detail</a></div>
       <div class="idea"><h3>Three ways to play</h3>
         <p>Lite plays on the buttons, with a fixed layout. Premium adds three more button layouts, all four presets whose buttons you can change, and two more control modes: <i>Tilt and tap</i>, rolling the watch to turn, tipping it away to thrust and tapping the screen to fire; and <i>Touch</i>, dragging sideways to turn like a dial and swiping up to kick, on watches with a touch screen.</p>
@@ -286,10 +287,11 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
     <h2 id="gallery-h">Gallery</h2>
     <!-- How these are made. The screens: make graphics (tools/make-graphics.py) builds the game once per
          scene, the scene set up in code and held still, runs each in the Connect IQ simulator in a
-         container, and writes the store's watch renders, store/<edition>/graphics/<App>1..4.png, 200 x
+         container, and writes the store's watch renders, store/<edition>/graphics/<App>1..5.png, 200 x
          275 on epix2pro47mm. Here they are copies as lossless WebP (cwebp -lossless -z 9), since *.png
          is in Git LFS, which Pages does not serve: RockitsPremium1 (the shield bouncing a rock),
-         RockitsPremium2 (wave 6), Rockits3 (Lite's title) and Rockits4 (Lite's game over); the header's
+         RockitsPremium2 (wave 6), RockitsPremium5 (the settings at Touch), Rockits3 (Lite's title) and
+         Rockits4 (Lite's game over); the header's
          dials are the raw captures, <App>Capture.png, the same way. make graphics does not write the
          copies: convert them again after it.
          The clip, RockitsAuto.mp4 with its poster RockitsAuto.webp: Premium with every assist on, playing
@@ -297,25 +299,25 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
          on a fake clock, one frame every 50 ms, masked to the round screen) by the promo video's
          recorder, outside the repository; 416 x 416, 20 fps, 30 s, H.264 CRF 26, yuv420p, faststart,
          silent; the poster is a frame of it as lossless WebP. Nothing regenerates it: it shows the game
-         as it was when made (0.1.1).
+         as it was when made (0.2.0, the new look).
          preview.jpg, the link preview (game.html's too): three raw 416 x 416 captures as dials on
          1200 x 630, background #0b0e13, dials 379 px across at x 212.5, 600.5 and 988.5, a 2.5 px
          #474e57 edge and an #262a30 bezel round a black screen 352 px across, each capture 338 px
          inside it; JPEG quality 90. Left to right: RockitsCapture.png, Lite's title screen (make
-         graphics' title scene, seed 5, captured raw with garmin-graphics-generator shots, since make
-         graphics keeps only the first scene raw) and RockitsPremiumCapture.png; a script outside the
-         repository draws it. -->
+         graphics' raw screen of it, .dev/scratchpad/screens/Rockits3-screen.png) and
+         RockitsPremiumCapture.png; a script outside the repository draws it. -->
     <p class="muted">Premium's Auto mode playing by itself, recorded from the browser simulator, and the store's pictures, captured from the game itself in the Connect IQ simulator on an epix Pro (Gen 2) 47 mm, each a scene set up in the game's code and held still.</p>
     <div class="gallery">
       <figure class="clip">
         <div class="dial"><video id="clip-video" data-in-view aria-labelledby="clip-cap" src="images/RockitsAuto.mp4" poster="images/RockitsAuto.webp" width="416" height="416" muted loop playsinline preload="metadata" aria-describedby="clip-desc"></video></div>
         <button type="button" class="toggle" aria-controls="clip-video">Play</button>
-        <p id="clip-desc" class="visually-hidden">Thirty seconds of Rockits Premium with all four assists on and no hand on the buttons: it shoots wave 5's last rock, WAVE 6 comes in with six large rocks, and the rocket turns and fires at them as they split, raises its shield twice to bounce rocks off, and kicks itself out of the way with its orange flame.</p>
+        <p id="clip-desc" class="visually-hidden">Thirty seconds of Rockits Premium with all four assists on and no hand on the buttons: it shoots wave 5's last rock, WAVE 6 comes in with six large rocks, and the rocket turns and fires at them as they split, raises its shield twice to bounce rocks off, and kicks itself out of the way.</p>
         <figcaption id="clip-cap">Premium's Auto mode playing by itself</figcaption>
       </figure>
       <div class="shots">
-        <figure class="shot"><img src="images/RockitsPremium1.webp" width="200" height="275" alt="Rockits Premium in play on an epix Pro: the score 1580, the rocket inside a cyan shield ring, a rock meeting the ring and bouncing off"><figcaption>The shield, Premium</figcaption></figure>
-        <figure class="shot"><img src="images/RockitsPremium2.webp" width="200" height="275" alt="Rockits Premium as wave 6 starts: the score 5940, WAVE 6 under the rocket, its orange flame lit by Auto-thrust, and six large rocks around it"><figcaption>Wave 6, Auto-thrust kicking, Premium</figcaption></figure>
+        <figure class="shot"><img src="images/RockitsPremium1.webp" width="200" height="275" alt="Rockits Premium in play on an epix Pro: the score 1580, the rocket cut out of its amber shield disc, a rock meeting the disc and bouncing off"><figcaption>The shield, Premium</figcaption></figure>
+        <figure class="shot"><img src="images/RockitsPremium2.webp" width="200" height="275" alt="Rockits Premium as wave 6 starts: the score 5940, WAVE 6 under the rocket, its flame lit, and six large rocks around it"><figcaption>Wave 6, Premium</figcaption></figure>
+        <figure class="shot"><img src="images/RockitsPremium5.webp" width="200" height="275" alt="Rockits Premium's settings on the watch: Settings at the top, Control mode set to Touch, and the Buttons row under it"><figcaption>The settings on the watch, at Touch, Premium</figcaption></figure>
         <figure class="shot"><img src="images/Rockits3.webp" width="200" height="275" alt="Rockits Lite's title screen: LITE above ROCKITS, START to play, Hold UP for menu, with dim rocks drifting at the rim"><figcaption>The title screen, Lite</figcaption></figure>
         <figure class="shot"><img src="images/Rockits4.webp" width="200" height="275" alt="Rockits Lite's game over: the score 1240 at the top, Best 2310, GAME OVER, START to play again and BACK to exit"><figcaption>Game over, with the best score, Lite</figcaption></figure>
       </div>

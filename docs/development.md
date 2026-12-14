@@ -39,22 +39,43 @@ Each edition's store listing has its texts and images in `store/<edition>/`: `de
 
 | Command | Writes |
 |:--|:--|
-| `make graphics` | the gallery, `<App>1.png` to `<App>4.png` (the watch at 200 px wide), `<App>Capture.png` (the screen) and a draft hero, `<App>Hero-draft.png` (1440 × 720) and its 900 × 450 copy, for each edition |
+| `make graphics` | the gallery, `<App>1.png` to `<App>5.png` (the watch at 200 px wide) and `<App>Capture.png` (the first scene's screen), for each edition; and every scene's screen, `<App>1-screen.png` and on, in `.dev/scratchpad/screens/` |
 | `make preview` | the same scenes at full size, on a contact sheet in `.dev/scratchpad/preview/` |
 | `make icons` | the launcher icons and the store covers, `<App>Cover.png` (500 × 500); `make check-icons` checks them |
 
 `<App>` is `Rockits` or `RockitsPremium`. The captures are scenes the game draws in the Connect IQ
 simulator, run in a container (Docker, and the tester image CI uses): each is set up once from a
 fixed seed and never stepped, so the same scene gives the same picture (`tools/make-graphics.py`).
-Run `make graphics` again whenever what the game draws changes; nothing reports the images stale.
-The hero's placement is random: look at the draft, run again if it is poor, and adopt a good one as
-`<App>Hero.png` and `<App>Hero-small.png`, names no run overwrites.
+The five: in play (Premium's with the shield up, a rock bouncing off it), a later wave, the title,
+game over, and the pause menu (Lite) or the settings at *Control mode: Touch* (Premium). Run
+`make graphics` again whenever what the game draws changes; nothing reports the images stale.
+
+The heroes, `<App>Hero.png` (1440 × 720, the only size the store takes) and `<App>Hero-small.png`
+(900 × 450, the hero resized; the README's banner), come from the family's hero generator, `ghg`
+([garmin-hero-generator](https://github.com/wkusnierczyk/garmin-hero-generator)): a realistic picture
+of five watches drawn by an image model, each watch's screen filled with a raw screen by perspective
+warp. The layout is `5a-white`, the owner's: five in a row, the larger centre one facing forward, two
+smaller on each side turned slightly outwards. It is being added to the generator
+([#27](https://github.com/wkusnierczyk/garmin-hero-generator/issues/27)); until a release has it,
+`--layouts` names the directory it is in. After `make graphics`, with `S` the screens' directory:
+
+```sh
+ghg generate --layouts LAYOUTS --layout 5a-white \
+  --faces S/Rockits3-screen.png S/Rockits5-screen.png S/Rockits1-screen.png \
+          S/Rockits2-screen.png S/Rockits4-screen.png \
+  -o store/lite/graphics/RockitsHero.png --force
+```
+
+and the same with `RockitsPremium` for Premium. The faces go left to right: the title, the fifth
+scene, the first in the centre (Premium's shield), the later wave, game over. `make graphics` writes
+no hero, so an adopted one survives a capture run, and no CI step needs `ghg`.
 
 The product page shows copies of these in `docs/images/`, as WebP, since Pages serves no LFS file;
 `make graphics` does not write them, so convert the changed ones again after it, as the gallery's
 comment in `docs/index.html` says. The page's link preview, `docs/images/preview.jpg`, is three raw
-captures drawn as watch dials (Lite's, Lite's title screen and Premium's); that comment gives its
-recipe, and a script outside the repository draws it. Draw it again when a capture it shows changes.
+screens drawn as watch dials (Lite in play, Lite's title screen and Premium's shield); that comment
+gives its recipe, and a script outside the repository draws it. Draw it again when a screen it shows
+changes.
 
 The product page's *On the wrist* video, `docs/images/RockitsWrist.mp4` with its poster
 `RockitsWrist.webp`, is made outside the repository: a video model draws a wrist with a black watch
@@ -67,7 +88,7 @@ Auto mode playing by itself for 30 s, recorded from the browser simulator's fram
 repository too: the simulator is served with a seeded `Math.random` and a fake clock, a scripted
 player gets to wave 5 on the buttons and switches every assist on, and one frame is captured every
 50 ms, masked to the round screen. It ships 416 × 416, 20 fps, silent, H.264 at CRF 26; it shows the
-game as it was when made (0.1.1).
+game as it was when made (0.2.0, the new look).
 
 ## Releases
 
