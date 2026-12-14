@@ -411,7 +411,8 @@ and never breaks a golden test.
 bits as the vertex's share of the radius, 0.72 to 1.05. The rotation and the radius are folded into one
 sine and one cosine per rock, so each vertex is six multiplications and four additions from the
 unrotated direction tables `Outline.DX` and `Outline.DY`, and no sine of its own. This runs for every
-vertex of every rock in every frame, and on the watch a frame's time follows the instructions it runs
+vertex of every rock in every frame, and the simulator's instruction counts suggest that on the watch
+a frame's time goes with the instructions it runs
 ([performance](performance.md#frames-with-many-rocks-made-cheaper)), so the 11 vertices are written
 out rather than looped over, and everything they read is in a local first: the directions as `u0` to
 `u10` and `v0` to `v10`, the arrays, the centre and the scale. The first three vertices of

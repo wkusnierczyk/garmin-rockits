@@ -123,7 +123,9 @@ class GameTest {
     // rock just within reach of the path, either side of it, is hit, and one just past it is not.
     (:test)
     static function aShotGrazingARockStillHitsIt(logger as Test.Logger) as Boolean {
-        Test.assert(Game.BULLET_REACH > Rocks.RADIUS[0] + Physics.BULLET_R);
+        for (var size = 0; size < Rocks.RADIUS.size(); size++) {
+            Test.assert(Game.BULLET_REACH > Rocks.RADIUS[size] + Physics.BULLET_R);
+        }
         var reach = Rocks.RADIUS[0] + Physics.BULLET_R;
         var offsets = [reach - 0.0002, -(reach - 0.0002), reach + 0.0002, -(reach + 0.0002)];
         var want = [20, 20, 0, 0];

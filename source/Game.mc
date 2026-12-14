@@ -434,8 +434,9 @@ class Game {
     static const BULLET_REACH = 0.185;
 
     // Each bullet against each rock, in order. Most rocks are far from a bullet's path: the box round
-    // the path passes over them on their coordinates before the swept test (9.2).
-    private function hitRocks(count as Number) as Void {
+    // the path passes over them on their coordinates before the swept test (9.2). Not private, so
+    // that a test can hold it to the loop it replaced (ShotsTest).
+    function hitRocks(count as Number) as Void {
         var world = w;
         var ax = world.ax;
         var ay = world.ay;

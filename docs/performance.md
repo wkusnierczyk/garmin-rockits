@@ -13,9 +13,11 @@ In short:
   third of real time. That is the development build's *Worst case* scene. In a real game the waves
   stop growing before the watch gets there.
 - **Memory**: 95 of the 763 KB the watch gives the app. **Battery**: roughly 6 % an hour of play.
-- **Since then, frames with many rocks are cheaper** ([#86](https://github.com/wkusnierczyk/garmin-rockits/issues/86)):
-  in the simulator, a *Worst case* frame runs about 38 % fewer instructions, the game itself
-  unchanged. The figures above are from before; the watch has not been measured again yet.
+- **Since then, frames with many rocks are cheaper**
+  ([#86](https://github.com/wkusnierczyk/garmin-rockits/issues/86)): in the simulator, a *Worst
+  case* frame runs about 38 % fewer instructions, the game itself unchanged. The figures above are
+  from before; the watch is to be measured again in
+  [#136](https://github.com/wkusnierczyk/garmin-rockits/issues/136).
 
 ## The target
 
@@ -120,8 +122,9 @@ run, which agree: update 165 to 169 ms and draw 108 to 110 ms at the median, the
 ## Frames with many rocks made cheaper
 
 [#86](https://github.com/wkusnierczyk/garmin-rockits/issues/86), for release 0.3.0. **The figures
-on the watch are still to be measured again by the owner**; what follows was counted in the
-simulator.
+on the watch are still to be measured again by the owner**, in
+[#136](https://github.com/wkusnierczyk/garmin-rockits/issues/136); what follows was counted
+in the simulator.
 
 **How it was counted.** The simulator runs at the computer's speed, so its times say nothing about
 a watch. But its watchdog counts the instructions a callback runs and stops the app at a fixed
@@ -129,7 +132,10 @@ number, 240,000 for the `epix2pro47mm`, the same on any computer. A scratch buil
 build set up Premium's defaults in *Worst case* (32 rocks, 4 shots), played 40 frames, then in one
 timer call ran one piece of a frame, followed by a loop that counted until the watchdog stopped it.
 What the piece left of the budget, against the loop alone, is its cost, to about 230 instructions.
-In instructions for one frame:
+The scratch build is not in the repository; the method is the playbook's (`reference/performance.md`,
+*Count a frame's instructions with the watchdog*,
+[garmin-playbook#88](https://github.com/wkusnierczyk/garmin-playbook/pull/88)). In instructions for
+one frame:
 
 | Piece | Before | After |
 |:--|--:|--:|
@@ -138,7 +144,7 @@ In instructions for one frame:
 | shots against rocks | 16,700 | 3,800 |
 | moving the rocks and shots | 2,700 | 2,700 |
 | the shield looking ahead | 2,900 | 2,900 |
-| the autopilot, all three assists on | 3,200 | 3,200 |
+| the autopilot, all three assists on (not in the update above) | 3,200 | 3,200 |
 | draw | 30,800 | 21,500 |
 | the rocks' outlines | 28,300 | 19,000 |
 
@@ -154,15 +160,22 @@ In instructions for one frame:
 - **Drawing the rocks**: the 11 vertices of an outline are written out rather than looped over,
   with everything they read in local variables first. Same arithmetic, same lines.
 
-**How the game was kept the same.** The golden values and every unit test pass as before. A scratch
+**How the game was kept the same.** The golden values and every unit test pass as before. Two tests
+hold the new loops to copies of the old ones over random fields and the edges of reach (`ShotsTest`,
+`PairsTest`), comparing every place, velocity, split and hit. A scratch
 test played 600 frames of *Worst case* with rocks bouncing, 600 with rocks splitting and every assist
 on, and two games, and printed every rock's place: the same, bit for bit, from the code before and
 after. Frozen pictures of *Worst case* are the same, pixel for pixel.
 
 **What it should mean on the watch.** Before, the watch took about 3.9 µs per instruction of the
-update and 3.6 of the draw in *Worst case*: its time follows the instructions closely. If that holds,
-*Worst case* should run at about 6 frames a second rather than 3.5. That is a prediction for the
-next run on the watch, not a measurement. Ordinary play, with fewer rocks, was not counted. The compiler's optimisation levels (`-O 2`, `-O 3p`) were tried too and count the same.
+update and 3.6 of the draw in *Worst case*. That is consistent with its time following the
+instructions closely, but it is an inference from one time for each, and the watch run's settings
+were not recorded, while the counts are at Premium's defaults. If it holds, the simulator's counts
+suggest *Worst case* at about 6 frames a second rather than 3.5. That is a prediction for the next
+run on the watch,
+[#136](https://github.com/wkusnierczyk/garmin-rockits/issues/136), not a measurement. Ordinary
+play, with fewer rocks, was not counted. The compiler's optimisation levels (`-O 2`, `-O 3p`) were
+tried too and count the same.
 
 **The rest of the frame is timed now.** The development build's *Frames* page adds three lines,
 which with the update and the draw make up the interval to a millisecond or two:
@@ -172,6 +185,11 @@ which with the update and the draw make up the interval to a millisecond or two:
 - **own**: the instruments' own work after the draw, which holds *Worst case* and draws the page;
 - **after**: from there to the next timer call: the system bringing the frame to the screen, and,
   when the work takes less than the timer's 50 ms, the wait for the timer.
+
+A frame drawn twice has one *wait*, from its first draw, two *own* and one *after*, from its second.
+The instruments' bookkeeping in the timer's call, with the log's summary once a minute, falls in
+none of them. Reading these on the watch is
+[#136](https://github.com/wkusnierczyk/garmin-rockits/issues/136).
 
 ## Memory and battery
 
@@ -196,7 +214,8 @@ which with the update and the draw make up the interval to a millisecond or two:
   was timed: the development build's own bookkeeping after each drawing (`Probe.onDrawn`, which also
   keeps the *Worst case* scene full), and whatever the system does between the timer's call, the
   drawing and the screen. The development build now times these too (*wait*, *own* and *after*,
-  above), but they have not been read on a watch yet.
+  above), but they have not been read on a watch yet (
+  [#136](https://github.com/wkusnierczyk/garmin-rockits/issues/136)).
 - **Each part of the update.** The update is timed as a whole; how much of it is the rock pairs, and
   how much the assists (*Auto mode*'s shield looks ahead at every rock), is read from how it grows,
   not measured.
@@ -209,6 +228,7 @@ which with the update and the draw make up the interval to a millisecond or two:
 
 ## What comes next
 
-Frames with many rocks are cheaper since release 0.3.0 (above). Still to do: measure again on the
-watch, play and *Worst case*, with the new *Frames* lines that split the rest of the frame, and
-update this page with the figures.
+Frames with many rocks are cheaper since release 0.3.0 (above). Still to do, in
+[#136](https://github.com/wkusnierczyk/garmin-rockits/issues/136):
+measure again on the watch, play and *Worst case*, with the new *Frames* lines that split the rest
+of the frame, and update this page with the figures.

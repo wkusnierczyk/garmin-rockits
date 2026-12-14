@@ -139,7 +139,9 @@ class PremiumTest {
     // do not.
     (:test)
     static function aPairJustTouchingStillBounces(logger as Test.Logger) as Boolean {
-        Test.assert(RockPhysics.REACH > Rocks.RADIUS[0]);
+        for (var size = 0; size < Rocks.RADIUS.size(); size++) {
+            Test.assert(RockPhysics.REACH > Rocks.RADIUS[size]);
+        }
         var rr = Rocks.RADIUS[0] * 2;
         var ways = [[1.0, 0.0], [0.0, 1.0], [-0.70710677, 0.70710677]] as Array<Array<Float> >;
         for (var k = 0; k < ways.size(); k++) {

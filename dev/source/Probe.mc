@@ -46,8 +46,11 @@ class Probe extends NoProbe {
     private var _wait as FrameStats = new FrameStats("wait");
     private var _own as FrameStats = new FrameStats("own");
     private var _after as FrameStats = new FrameStats("after");
-    // When the last timer call ended and the last drawing's instruments were done, or -1 once the
-    // figure that each starts is taken, so that a frame drawn twice or not at all is not counted.
+    // When the last timer call ended, or -1 once a draw has taken it as its wait's start: a frame
+    // drawn twice has one wait, from its first draw, and one not drawn has none. When the last draw's
+    // instruments were done, or -1 once a timer call has taken it as its after's start: a frame drawn
+    // twice adds own twice and has one after, from its second draw. onFrame's own work, the log's
+    // summary once a minute among it, falls in no figure: it is between update and wait.
     private var _tickEnd as Number = -1;
     private var _drawnEnd as Number = -1;
     private var _recent as Float = 50.0;
