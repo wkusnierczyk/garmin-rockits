@@ -134,6 +134,32 @@ class PremiumTest {
         return true;
     }
 
+    // The box round each rock passes over no pair the exact test would find (#86): two large rocks
+    // closing, just within touch across x, across y or on the diagonal, bounce, and just past it
+    // do not.
+    (:test)
+    static function aPairJustTouchingStillBounces(logger as Test.Logger) as Boolean {
+        Test.assert(RockPhysics.REACH > Rocks.RADIUS[0]);
+        var rr = Rocks.RADIUS[0] * 2;
+        var ways = [[1.0, 0.0], [0.0, 1.0], [-0.70710677, 0.70710677]] as Array<Array<Float> >;
+        for (var k = 0; k < ways.size(); k++) {
+            for (var past = 0; past < 2; past++) {
+                var cfg = config();
+                cfg.rockHits = Config.BOUNCE;
+                var g = game(cfg);
+                var d = past == 0 ? rr - 0.0002 : rr + 0.0002;
+                var ux = ways[k][0];
+                var uy = ways[k][1];
+                var a = Check.rock(g, 0, 0.1, 0.1, 0.05 * ux, 0.05 * uy);
+                Check.rock(g, 0, 0.1 + d * ux, 0.1 + d * uy, -0.05 * ux, -0.05 * uy);
+                g.rockPhysics.collide(g, 2);
+                var turned = g.w.avx[a] * ux + g.w.avy[a] * uy < 0.0;
+                Test.assertMessage(turned == (past == 0), "way " + k + (past == 0 ? " within" : " past"));
+            }
+        }
+        return true;
+    }
+
     (:test)
     static function rocksSplitOnlyWhenSetTo(logger as Test.Logger) as Boolean {
         var want = [2, 2, 3];

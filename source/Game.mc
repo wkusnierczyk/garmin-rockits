@@ -428,18 +428,44 @@ class Game {
         }
     }
 
+    // How far from a bullet's path a rock's centre may be and the two still touch, in x or in y: the
+    // largest rock's radius and the bullet's, and a margin far above the floats' rounding, so that
+    // every rock the box test passes over is one the exact test would have missed too (9.2, #86).
+    static const BULLET_REACH = 0.185;
+
+    // Each bullet against each rock, in order. Most rocks are far from a bullet's path: the box round
+    // the path passes over them on their coordinates before the swept test (9.2).
     private function hitRocks(count as Number) as Void {
-        for (var b = 0; b < w.bullets; b++) {
-            if (w.blife[b] <= 0.0) {
+        var world = w;
+        var ax = world.ax;
+        var ay = world.ay;
+        for (var b = 0; b < world.bullets; b++) {
+            if (world.blife[b] <= 0.0) {
                 continue;
             }
+            var x0 = world.bpx[b];
+            var x1 = world.bx[b];
+            var y0 = world.bpy[b];
+            var y1 = world.by[b];
+            var loX = (x0 < x1 ? x0 : x1) - BULLET_REACH;
+            var hiX = (x0 < x1 ? x1 : x0) + BULLET_REACH;
+            var loY = (y0 < y1 ? y0 : y1) - BULLET_REACH;
+            var hiY = (y0 < y1 ? y1 : y0) + BULLET_REACH;
             for (var i = 0; i < count; i++) {
-                if (w.adead[i] || !w.bulletHits(b, w.ax[i], w.ay[i], Rocks.RADIUS[w.asize[i]] + Physics.BULLET_R)) {
+                var x = ax[i];
+                if (x >= hiX || x <= loX) {
                     continue;
                 }
-                w.blife[b] = 0.0;
+                var y = ay[i];
+                if (y >= hiY || y <= loY) {
+                    continue;
+                }
+                if (world.adead[i] || !world.bulletHits(b, x, y, Rocks.RADIUS[world.asize[i]] + Physics.BULLET_R)) {
+                    continue;
+                }
+                world.blife[b] = 0.0;
                 if (playing()) {
-                    score += Rocks.POINTS[w.asize[i]];
+                    score += Rocks.POINTS[world.asize[i]];
                 }
                 split(i);
                 break;

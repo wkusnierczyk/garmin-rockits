@@ -39,6 +39,17 @@ class Probe extends NoProbe {
     private var _interval as FrameStats = new FrameStats("interval");
     private var _update as FrameStats = new FrameStats("update");
     private var _draw as FrameStats = new FrameStats("draw");
+    // The rest of the frame, which neither update nor draw takes in (#86): from the end of the timer's
+    // call to the start of the draw, the instruments' own work after the draw, and from there to the
+    // next timer call. With the update and the draw they make up the interval, to a millisecond or two
+    // a frame.
+    private var _wait as FrameStats = new FrameStats("wait");
+    private var _own as FrameStats = new FrameStats("own");
+    private var _after as FrameStats = new FrameStats("after");
+    // When the last timer call ended and the last drawing's instruments were done, or -1 once the
+    // figure that each starts is taken, so that a frame drawn twice or not at all is not counted.
+    private var _tickEnd as Number = -1;
+    private var _drawnEnd as Number = -1;
     private var _recent as Float = 50.0;
     private var _summaryAt as Number = 0;
     private var _events as Array<String> = [] as Array<String>;
@@ -70,9 +81,24 @@ class Probe extends NoProbe {
         _interval.save();
         _update.save();
         _draw.save();
+        _wait.save();
+        _own.save();
+        _after.save();
+    }
+
+    // A gap while the view was hidden is no part of a frame.
+    function onShow() as Void {
+        _tickEnd = -1;
+        _drawnEnd = -1;
     }
 
     function onFrame(interval as Number, update as Number) as Void {
+        var end = System.getTimer();
+        if (_drawnEnd >= 0) {
+            // The timer's call began update ms ago.
+            _after.add(end - update - _drawnEnd);
+            _drawnEnd = -1;
+        }
         _interval.add(interval);
         _update.add(update);
         _recent += (interval - _recent) * 0.05;
@@ -87,6 +113,7 @@ class Probe extends NoProbe {
             _summaryAt = now;
             summary();
         }
+        _tickEnd = System.getTimer();
     }
 
     private function read() as Void {
@@ -104,6 +131,7 @@ class Probe extends NoProbe {
     private function summary() as Void {
         System.println("frames " + _interval.total() + " interval " + _interval.text()
             + " update " + _update.text() + " draw " + _draw.text()
+            + " wait " + _wait.text() + " own " + _own.text() + " after " + _after.text()
             + " battery " + System.getSystemStats().battery.format("%.1f")
             + " memory " + System.getSystemStats().usedMemory);
         if (_touch) {
@@ -290,19 +318,33 @@ class Probe extends NoProbe {
     }
 
     function onDrawn(dc as Graphics.Dc, g as Game, draw as Number) as Void {
+        var from = System.getTimer();
+        if (_tickEnd >= 0) {
+            // The draw began draw ms ago.
+            _wait.add(from - draw - _tickEnd);
+            _tickEnd = -1;
+        }
         _draw.add(draw);
         hold(g);
         _playing = g.playing();
-        if (_page == 0) {
-            return;
+        if (_page != 0) {
+            show(dc, g);
         }
+        var end = System.getTimer();
+        _own.add(end - from);
+        _drawnEnd = end;
+    }
+
+    // The page over the game.
+    private function show(dc as Graphics.Dc, g as Game) as Void {
         var lines = [] as Array<String>;
         if (_page == 1) {
             lines = [(1000 / _recent).format("%.1f") + " fps, " + g.w.rocks + " rocks, cap " + g.pace.cap] as Array<String>;
         } else if (_page == 2) {
             var stats = System.getSystemStats();
             lines = ["50 / 95 / worst, ms", "frame " + _interval.text(), "update " + _update.text(),
-                "draw " + _draw.text(), _interval.total() + " frames",
+                "draw " + _draw.text(), "wait " + _wait.text(), "own " + _own.text(),
+                "after " + _after.text(), _interval.total() + " frames",
                 "cap " + g.pace.cap + ", last wave lost " + Pace.percent(g.pace.last),
                 "memory " + stats.usedMemory / 1024 + " of " + stats.totalMemory / 1024 + " K",
                 "battery -" + (_battery - stats.battery).format("%.1f") + "% in "
@@ -355,6 +397,11 @@ class Probe extends NoProbe {
             _interval.clear();
             _update.clear();
             _draw.clear();
+            _wait.clear();
+            _own.clear();
+            _after.clear();
+            _tickEnd = -1;
+            _drawnEnd = -1;
             _readings = 0;
             _fresh = 0;
             LoggedMotion.peak = 0;

@@ -119,6 +119,33 @@ class GameTest {
         return true;
     }
 
+    // The box round a bullet's path passes over no rock the swept test would hit (#86): a large
+    // rock just within reach of the path, either side of it, is hit, and one just past it is not.
+    (:test)
+    static function aShotGrazingARockStillHitsIt(logger as Test.Logger) as Boolean {
+        Test.assert(Game.BULLET_REACH > Rocks.RADIUS[0] + Physics.BULLET_R);
+        var reach = Rocks.RADIUS[0] + Physics.BULLET_R;
+        var offsets = [reach - 0.0002, -(reach - 0.0002), reach + 0.0002, -(reach + 0.0002)];
+        var want = [20, 20, 0, 0];
+        for (var k = 0; k < offsets.size(); k++) {
+            var g = Check.emptyGame(new Config());
+            Check.rock(g, 0, offsets[k], -0.5, 0.0, 0.0);
+            g.fire(0.0);
+            Check.run(g, 12, 0.05);
+            Check.equal(g.score, want[k], "offset " + offsets[k]);
+        }
+        return true;
+    }
+
+    // Render draws an outline's vertices written out, one by one, for Outline's 11 (#86).
+    (:test)
+    static function anOutlineHasElevenVertices(logger as Test.Logger) as Boolean {
+        Check.equal(Outline.VERTICES, 11, "vertices");
+        Check.equal(Outline.DX.size(), 11, "DX");
+        Check.equal(Outline.DY.size(), 11, "DY");
+        return true;
+    }
+
     (:test)
     static function contactKillsAndTheShipComesBack(logger as Test.Logger) as Boolean {
         var g = Check.emptyGame(new Config());

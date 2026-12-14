@@ -10,6 +10,10 @@ class NoProbe {
     function initialize() {
     }
 
+    // The game's view shows again, after a menu or anything else that hid it.
+    function onShow() as Void {
+    }
+
     // A frame came: the time since the last, and what its update took, in milliseconds.
     function onFrame(interval as Number, update as Number) as Void {
     }
