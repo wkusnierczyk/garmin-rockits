@@ -14,9 +14,9 @@ A release of the site. Neither edition gets a new version: no app is uploaded, a
   a tram stop (Lite, buttons), on a park bench (Premium, tilt and tap), between sets in the gym
   (Premium, touch) and on a sunbed in the shade facing the sea (Premium, auto mode).
 - A favicon, the Rockits icon, on every page of the site.
-- The product page: the two editions right under the video, the edition cards' buttons aligned, the store buttons the same size (*Rockits Lite*, *free on Connect
-  IQ*; *Rockits Premium*, *paid on Connect IQ*) with the other links in a row below, and the
-  feature table's names on one line.
+- The product page: the two editions right under the video, the edition cards' buttons aligned,
+  the store buttons the same size (*Rockits Lite*, *free on Connect IQ*; *Rockits Premium*, *paid
+  on Connect IQ*) with the other links in a row below, and the feature table's names on one line.
 
 ## 0.2.0 -- 2026-12-14
 
