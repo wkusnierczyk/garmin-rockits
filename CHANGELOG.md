@@ -10,9 +10,10 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 A release of the repository: the design and the simulator catch up with the code. Neither edition
 gets a new version: nothing changes on the watch, and both stay at 0.2.0.
 
-- The design says what the game does: how long each kind of fire waits (a press or a tap 0.08 s
-  after any shot; held fire, continuous fire and the nose 0.22 s; auto-shoot 0.08 s after any shot
-  and 0.22 s after its own), that in Premium's *Split* only rocks meeting head-on split, and that
+- The design, and the page on how the code works, say what the game does: how long each kind of
+  fire waits (a press or a tap 0.08 s after any shot; held fire, continuous fire and the nose
+  0.22 s; auto-shoot 0.08 s after any shot and 0.22 s after its own), that in Premium's *Split*
+  only rocks closing on each other split (a touching pair already moving apart does not), and that
   the no-drag setting is called *None*.
 - The simulator names the no-drag setting *None*, as the watch does.
 
