@@ -1348,10 +1348,9 @@ function handleInput(type, key) {
     }
     if (key === 'KEY_ENTER') {
       const item = rows[G.menuIdx];
-      if (PREVIEW && item === 'Settings') { // the preview: the settings are beside the watch
-        G.state = G.prevState; clearHeld();
+      if (PREVIEW && item === 'Settings') { // the preview: the settings are beside the watch; the game stays paused, as on the watch
         document.querySelector('.rail .card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return 'Settings: the panel';
+        return 'Settings: the panel, the game paused';
       }
       if (PREVIEW && item === 'About') { G.about = true; return 'About: shown on the screen'; }
       if (item === 'Settings') return 'Settings: the watch\'s menu, the panel here';
