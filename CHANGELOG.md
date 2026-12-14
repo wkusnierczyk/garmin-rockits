@@ -9,10 +9,11 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
 Both editions at 0.2.0: the game's new look and the new launcher icon reach the watch.
 
-- The new look, in Lite, Premium and the simulator: the ship filled, its flame a red dot
-  behind it, red whoever kicks, the autopilot too; the shield, while up, a solid amber disc with the
-  ship cut out in black, dimming as it flickers in its last moments; its recharge a thick amber arc;
-  the title, wave and game-over banners amber; the spare ships filled.
+- The new look, in Lite, Premium and the simulator: the ship filled white, on MIP screens too,
+  where it was cyan; its flame a red dot behind it, red whoever kicks, the autopilot too; the
+  shield, while up, a solid amber disc with the ship cut out in black, dimming as it flickers in its
+  last moments; its recharge a thick amber arc; the title, wave and game-over banners amber; the
+  spare ships filled.
 - The launcher icon from 0.1.1 on the watch: the ship alone with a red dot, Premium with the gold
   star.
 - The store's pictures in the new look: five screenshots an edition (Lite adds the pause menu,
