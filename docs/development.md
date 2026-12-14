@@ -295,7 +295,8 @@ buttons and Lite's locked rows, 9's single behaviours, and every step on a secon
     none, and the game times the hold). Nothing here has run on one: the simulator replays only the
     device definitions. With the *Edition* row at Lite, then at Premium, *Instruments* at *Input*,
     whose first line is the buttons the watch reports, its touch screen and the game's answer
-    (`keys 129 touch two`; photograph it, on the epix Pro and the fēnix 7X too):
+    (`keys 129 touch two`; photograph it, on the fēnix 7X too; the epix Pro reads `keys 159 touch
+    five`, #139):
     1. Press BACK briefly, then hold it for two seconds, in a game and on the title screen: does each
        give `press`, `back` and `release`, in which order, and when does `back` come, at the press or
        the release? On the five whose firmware sends no menu, does the watch buzz twice at about
