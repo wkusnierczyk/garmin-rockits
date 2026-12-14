@@ -36,8 +36,9 @@ design. Do not invent a product name, a default `DEVICE` or a display-type polic
   only; never point a workflow of this public repository at one.
 - **The simulator is the behavioural reference.** `design/simulator/rockits.html` (published at
   https://claude.ai/artifact/BQ87RViffBSD9gAHwnt752). Goldens come from it via `make golden` (§18.2).
-  When the design changes a behaviour, change the simulator in the same PR, copy it to the product site
-  (`make simulator-page`) and regenerate the goldens.
+  When the design changes a behaviour, change the simulator in the same PR, regenerate the product
+  site's simulator from it (`make simulator-page`: the same file as a players' preview, which `make
+  check-simulator` holds to it) and regenerate the goldens.
 - **Originality (§15.5) is a requirement.** No "Asteroids" in any name, string, icon or store text; the
   ship is our own outline (`source/ShipShape.mc`, §15.2); never reproduce the original's
   sounds, saucers, rock shapes or artwork.

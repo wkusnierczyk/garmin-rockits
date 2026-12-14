@@ -149,7 +149,7 @@ One source tree builds three apps: Lite, Premium and the development build. Deta
 
 * [The game's site](https://wkusnierczyk.github.io/garmin-rockits/): the product page.
 * [How the game works](https://wkusnierczyk.github.io/garmin-rockits/game.html): the rules and numbers, for players.
-* [Simulator](https://wkusnierczyk.github.io/garmin-rockits/simulator.html): the game in a browser, and its behavioural reference.
+* [Simulator](https://wkusnierczyk.github.io/garmin-rockits/simulator.html): the game on a simulated watch, with the settings the watch has.
 * [Controls](docs/controls.md): the layouts, long presses, *Fire*, the hot keys, tilt and tap, and touch.
 * [Settings](docs/settings.md): every setting, its values and defaults.
 * [Devices](docs/devices.md): the watches it runs on, and the ones it could.
