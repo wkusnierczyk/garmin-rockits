@@ -354,7 +354,12 @@ class Probe extends NoProbe {
                 "battery -" + (_battery - stats.battery).format("%.1f") + "% in "
                     + (System.getTimer() - _since) / 60000 + " min"] as Array<String>;
         } else if (_page == 3) {
-            lines = _events;
+            // The buttons as the watch reports them, its touch screen, and the game's build-time
+            // answer, for the owner to read on any watch (6.7, #44), then the events.
+            var settings = System.getDeviceSettings();
+            lines = ["keys " + settings.inputButtons + (settings.isTouchScreen ? " touch" : " no touch")
+                + (Layouts.twoButtons() ? " two" : " five")] as Array<String>;
+            lines.addAll(_events);
         } else if (_page == TOUCH_PAGE) {
             lines = touchPage();
         } else {

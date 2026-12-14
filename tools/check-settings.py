@@ -77,6 +77,32 @@ def main():
     ok(values == [p[2] for p in phone], "the menu's values must be the phone's")
     ok([len(v) for v in values] == [n for _, n, _ in rows], 'each setting must have as many values as in 16.1')
 
+    # The two-button watches' overlay (design/DESIGN.md, 6.7, #44): settings that replace Premium's by
+    # key there, each with values among the design's and named as on Premium's screen, and defaults
+    # among the overlay's values.
+    over = REPO / 'premium/resources-two'
+    oscreen = (over / 'settings/settings.xml').read_text()
+    oprops = dict(re.findall(r'<property id="(\w+)" type="number">(\d+)</property>',
+                             (over / 'properties/properties.xml').read_text()))
+    titles = {p[0]: p[1] for p in phone}
+    names = {p[0]: p[2] for p in phone}
+    count = dict((k, n) for k, n, _ in rows)
+    overlay = {}
+    for key, title, body in re.findall(
+            r'<setting propertyKey="@Properties\.(\w+)" title="@Strings\.(\w+)">(.*?)</setting>', oscreen, re.S):
+        entries = [(int(n), v) for n, v in re.findall(r'<listEntry value="(\d+)">@Strings\.(\w+)</listEntry>', body)]
+        overlay[key] = [n for n, _ in entries]
+        ok(key in count, f'the two-button overlay: {key} is no setting of 16.1')
+        if key not in count:
+            continue
+        ok(title == titles[key], f'the two-button overlay: {key} must be titled as on Premium\'s screen')
+        ok(entries and all(0 <= n < count[key] and v == names[key][n] for n, v in entries),
+           f'the two-button overlay: {key} must offer values of 16.1, named as on Premium\'s screen')
+    for key, value in oprops.items():
+        ok(key in overlay and int(value) in overlay[key],
+           f'the two-button overlay: the default of {key} must be one of its values there')
+    ok(set(oprops) == set(overlay), 'the two-button overlay: a default for each setting it replaces')
+
     print(f'  {len(rows)} settings: ' + ('ALL CONSISTENT' if not fail else f'{len(fail)} PROBLEM(S)'))
     return 1 if fail else 0
 

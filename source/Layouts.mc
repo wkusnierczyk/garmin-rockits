@@ -1,6 +1,6 @@
+import Toybox.Application;
 import Toybox.Application.Properties;
 import Toybox.Lang;
-import Toybox.System;
 
 
 // The button layouts (design/DESIGN.md, 6.2): four presets, A, B, C and D, each giving UP, START,
@@ -37,32 +37,35 @@ module Layouts {
     const START = 1;
     const BACK = 3;
 
-    // Whether the watch has only START and BACK, as the watch says; a test sets it, null asks again.
+    // Whether the watch has only START and BACK, and whether its firmware sends onMenu for a held
+    // BACK; a test sets them, null reads them again.
     var two as Boolean? = null;
-    // Whether such a watch's held BACK is the firmware's menu, onMenu; likewise.
     var heldMenu as Boolean? = null;
 
+    // The watch's buttons, a build-time fact: five, or on the products monkey.jungle's two-button
+    // mapping names, two (#44). From the device definitions (make device-table), never from what a
+    // firmware reports, so that no five-button watch depends on an unproved report.
+    function read() as Void {
+        var buttons = Application.loadResource(Rez.Strings.WatchButtons) as String;
+        two = !buttons.equals("five");
+        heldMenu = buttons.equals("two-menu");
+    }
+
     // Whether the watch is a round touch watch with two buttons, START and BACK, and no UP or DOWN
-    // (3.1, #44): the buttons it reports lack UP and DOWN, on a touch screen. Read once. The
-    // simulator reports a product's definition, SELECT and ESC on the five that send no menu, MENU
-    // too on the three whose held BACK is one (SDK 9.3.0, 2026-12-14); what the watches report is
-    // unproved.
+    // (3.1, 6.7).
     function twoButtons() as Boolean {
         if (two == null) {
-            var settings = System.getDeviceSettings();
-            var buttons = settings.inputButtons;
-            two = settings.isTouchScreen && buttons != 0
-                && (buttons & (System.BUTTON_INPUT_UP | System.BUTTON_INPUT_DOWN)) == 0;
+            read();
         }
         return two as Boolean;
     }
 
-    // Whether a two-button watch sends onMenu for a held BACK, by the MENU it reports among its
-    // buttons: the definitions of `venu3`, `venu3s` and `vivoactive5` have it, a hold of BACK; the
-    // other five's have no menu at all, and there the game times the hold itself (Input.held, #44).
+    // Whether a two-button watch sends onMenu for a held BACK: `venu3`, `venu3s` and `vivoactive5`,
+    // whose definitions hold BACK for the menu; the other five's have no menu at all, and there the
+    // game times the hold itself (Input.held, 6.7).
     function firmwareMenu() as Boolean {
         if (heldMenu == null) {
-            heldMenu = twoButtons() && (System.getDeviceSettings().inputButtons & System.BUTTON_INPUT_MENU) != 0;
+            read();
         }
         return heldMenu as Boolean;
     }
@@ -70,15 +73,6 @@ module Layouts {
     // A two-button watch's buttons, a new array each time.
     function twoActions() as Array<Number> {
         return TWO.slice(0, null);
-    }
-
-    // Tilt and tap mode's level and fire buttons on a two-button watch (#44), as level then fire: the
-    // fire button keeps START or BACK, else it is START, the defaults' DOWN among them, and the level
-    // button is the other one. Never stored: the settings stay as the phone and a five-button watch
-    // read them.
-    function twoTilt(fire as Number) as Array<Number> {
-        var f = fire == BACK ? BACK : START;
-        return [f == START ? BACK : START, f] as Array<Number>;
     }
 
     // The action of a button's choice.

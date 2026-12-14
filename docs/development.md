@@ -197,7 +197,7 @@ The development build's pause menu has five more rows:
 | Row | Does |
 |:--|:--|
 | Edition | switches between Lite and Premium, at once |
-| Instruments | shows, over the game: the frame rate and the waves' cap; the frames' times (median, 95th percentile, worst: the interval, the update, the draw, and the rest of the frame as *wait* before the draw, the instruments' *own* work after it and *after* that until the next frame, [performance](performance.md#how-it-was-measured)), memory, battery, and the waves' cap with the share of the last wave's time the clamp lost (`design/DESIGN.md`, 8.4); the last button and touch events, each with the milliseconds since the one before; the accelerometer, whose samples also go to the log while this page shows; *Touch*, the touch probe's figures (below) |
+| Instruments | shows, over the game: the frame rate and the waves' cap; the frames' times (median, 95th percentile, worst: the interval, the update, the draw, and the rest of the frame as *wait* before the draw, the instruments' *own* work after it and *after* that until the next frame, [performance](performance.md#how-it-was-measured)), memory, battery, and the waves' cap with the share of the last wave's time the clamp lost (`design/DESIGN.md`, 8.4); the buttons the watch reports (`inputButtons`), whether it has a touch screen and whether the game takes it for five buttons or two, then the last button and touch events, each with the milliseconds since the one before; the accelerometer, whose samples also go to the log while this page shows; *Touch*, the touch probe's figures (below) |
 | Worst case | 32 rocks and 4 bullets, held there after every frame (rocks shot away come back, spent shots fire again) for nine minutes, the ship safe for ten |
 | Touch probe | off at every start; on, it keeps the touch screen on in play, whatever the control mode, and every touch event and every meaning the watch makes of one (`onBack`, `onSelect`, `onNextPage`...) goes to the log; off, only `onBack` and `onMenu` do, as before. A player who turned touch off with the watch's hot key keeps it off, and the row then reads *On, but touch is off* |
 | Clear figures | starts the figures again, the touch probe's too; until then the frames' are kept across restarts |
@@ -293,12 +293,15 @@ buttons and Lite's locked rows, 9's single behaviours, and every step on a secon
     the eight listed (`venu3`, `venu3s`, `vivoactive5` send a menu for a held BACK by their
     definitions; `approachs7243mm`, `approachs7247mm`, `venu441mm`, `venu445mm`, `vivoactive6` send
     none, and the game times the hold). Nothing here has run on one: the simulator replays only the
-    device definitions. With the *Edition* row at Lite, then at Premium, *Instruments* at *Input*:
+    device definitions. With the *Edition* row at Lite, then at Premium, *Instruments* at *Input*,
+    whose first line is the buttons the watch reports, its touch screen and the game's answer
+    (`keys 129 touch two`; photograph it, on the epix Pro and the fēnix 7X too):
     1. Press BACK briefly, then hold it for two seconds, in a game and on the title screen: does each
        give `press`, `back` and `release`, in which order, and when does `back` come, at the press or
-       the release? Does the hold open the menu, after about 0.6 s, with no kick and no `back`, and
-       does the menu stay open when BACK is let go? On the title screen, does a short BACK leave the
-       app, and a held one open the menu without leaving?
+       the release? On the five whose firmware sends no menu, does the watch buzz twice at about
+       0.6 s, and the menu open when BACK is let go, with no kick? On the other three, does the
+       watch's own hold open it, and when? Does the menu stay open after BACK is let go? On the title
+       screen, does a short BACK leave the app, and a held one open the menu without leaving?
     2. Hold START for two seconds: does the watch open a menu of its own, and does the game still
        get the press (a shot)?
     3. In a game: drag sideways, swipe up and down, tap, swipe to the right from the middle and from

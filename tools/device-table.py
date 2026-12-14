@@ -3,7 +3,8 @@
 
     python3 tools/device-table.py            (make check-device-table: exits 1 if the table is not current,
                                               or the manifest is not the products the rule selects)
-    python3 tools/device-table.py --write    (make device-table: rewrite it)
+    python3 tools/device-table.py --write    (make device-table: rewrite it, and monkey.jungle's
+                                              two-button mapping)
     python3 tools/device-table.py --list     (the products the rule selects, for the three manifests)
 
 One row per product in manifest.xml, from its device definition: the watch's name, the screen, the
@@ -21,7 +22,18 @@ products that pass it and are left out on purpose, with the reason. The check fa
 manifest lists that the rule does not select, DENIED or not, and on one the rule selects that the
 manifest does not list: the list is the rule's, so a definition that changes, or a product the SDK
 manager adds, shows here. Only the definitions present are judged, so a product whose definition is
-missing is reported by the table, not by the rule.
+missing is reported by the table, not by the rule. In CI that cuts both ways: the tester image's
+definitions are the ones judged, so an image that gains a product the rule selects turns any pull
+request red until the product is listed or DENIED, a change unrelated to the pull request; the fix is
+that one line in the three manifests, or in DENIED.
+
+It also writes, and checks, monkey.jungle's two-button mapping (#44): a resource path for each listed
+product with two buttons, which tells the game so at build time (source/Layouts.mc, twoButtons), so
+that no five-button watch depends on what its firmware reports. resources-two/ for the five whose
+definition sends no menu at all, the game timing BACK's hold; resources-two-menu/ for the three whose
+held BACK is the firmware's onMenu. And the same products' settings overlay in premium.jungle and
+dev.jungle, premium/resources-two/, whose phone settings and defaults replace Premium's there: no
+Buttons mode, the level and fire buttons START and BACK alone (make check-settings checks it).
 
 Needs nothing but Python 3 and the device definitions the SDK manager downloads (tools/ci-devices.py
 finds them: macOS's, then Linux's, or CIQ_DEVICES).
@@ -53,6 +65,12 @@ DISPLAYS = {'ARGB2222': 'MIP, 64 colours', ('amoled', 16): 'AMOLED'}
 FIVE = {'enter', 'up', 'down', 'esc'}
 TWO = {'enter', 'esc'}
 
+JUNGLE = REPO / 'monkey.jungle'
+OVERLAYS = [REPO / 'premium.jungle', REPO / 'dev.jungle']
+OVERLAY = 'premium/resources-two'
+JUNGLE_BEGIN = '# BEGIN generated two-button mapping -- tools/device-table.py'
+JUNGLE_END = '# END generated two-button mapping'
+
 BEGIN = '<!-- BEGIN generated device table -- tools/device-table.py; regenerate with: make device-table -->'
 END = '<!-- END generated device table -->'
 
@@ -76,6 +94,47 @@ def buttons(s):
     if s.get('display', {}).get('isTouch') and pressed == TWO:
         return 'two'
     return None
+
+
+def menu_held(s):
+    """Whether a simulator.json's held key is the menu: a hold of BACK sending onMenu."""
+    return any(k.get('isHold') and k.get('behavior') == 'onMenu' for k in s.get('keys', []))
+
+
+def jungle_block(root, ids):
+    """monkey.jungle's two-button mapping, markers included, as lines."""
+    lines = [JUNGLE_BEGIN,
+             '# The products with two buttons, START and BACK (design/DESIGN.md, 6.7): resources-two for those whose',
+             '# definition sends no menu, resources-two-menu for those whose held BACK is onMenu.',
+             '# Regenerate with: make device-table']
+    for p in sorted(ids):
+        s = simulator(root, p)
+        if s is not None and buttons(s) == 'two':
+            folder = 'resources-two-menu' if menu_held(s) else 'resources-two'
+            lines.append(f'{p}.resourcePath = $({p}.resourcePath);{folder}')
+    return lines + [JUNGLE_END]
+
+
+def overlay_block(root, ids):
+    """premium.jungle's and dev.jungle's two-button settings overlay, markers included, as lines."""
+    lines = [JUNGLE_BEGIN,
+             '# The products with two buttons, START and BACK (design/DESIGN.md, 6.7): their settings, over Premium\'s.',
+             '# Regenerate with: make device-table']
+    for p in sorted(ids):
+        s = simulator(root, p)
+        if s is not None and buttons(s) == 'two':
+            lines.append(f'{p}.resourcePath = $({p}.resourcePath);{OVERLAY}')
+    return lines + [JUNGLE_END]
+
+
+def jungle_replaced(text, lines):
+    """monkey.jungle with its two-button mapping replaced by lines, or appended if it has none."""
+    old = text.splitlines()
+    if JUNGLE_BEGIN not in old:
+        return '\n'.join(old + [''] + lines) + '\n'
+    b = old.index(JUNGLE_BEGIN)
+    e = old.index(JUNGLE_END, b)
+    return '\n'.join(old[:b] + lines + old[e + 1:]) + '\n'
 
 
 def why_not(root, product):
@@ -157,20 +216,34 @@ def main(argv):
     ids = ci.products(REPO / 'manifest.xml')
     text = DOC.read_text(encoding='utf-8')
     want = replaced(text, table(root, ids))
+    jungles = {JUNGLE: jungle_block(root, ids)}
+    jungles.update({j: overlay_block(root, ids) for j in OVERLAYS})
+    jungles = {j: (j.read_text(encoding='utf-8'), lines) for j, lines in jungles.items()}
+    jungles = {j: (old, jungle_replaced(old, lines)) for j, (old, lines) in jungles.items()}
     unlisted = [p for p in selected(root) if p not in ids]
     if unlisted:
         print('the rule selects products the manifest does not list (design/DESIGN.md, 3.3); add them to the\n'
               'three manifests, or to DENIED with the reason:\n  ' + '\n  '.join(unlisted), file=sys.stderr)
         return 1
-    if want == text:
-        print('docs/devices.md: the device table is current.')
-        return 0
     if write:
         DOC.write_text(want, encoding='utf-8')
-        print('docs/devices.md: the device table written.')
+        for j, (_, want_j) in jungles.items():
+            j.write_text(want_j, encoding='utf-8')
+        print('docs/devices.md: the device table written; the jungles: the two-button mappings written.')
         return 0
-    print('docs/devices.md: the device table is not current. Regenerate it with: make device-table', file=sys.stderr)
-    return 1
+    status = 0
+    if want == text:
+        print('docs/devices.md: the device table is current.')
+    else:
+        print('docs/devices.md: the device table is not current. Regenerate it with: make device-table', file=sys.stderr)
+        status = 1
+    for j, (old, want_j) in jungles.items():
+        if want_j == old:
+            print(f'{j.name}: the two-button mapping is current.')
+        else:
+            print(f'{j.name}: the two-button mapping is not current. Regenerate it with: make device-table', file=sys.stderr)
+            status = 1
+    return status
 
 
 if __name__ == '__main__':

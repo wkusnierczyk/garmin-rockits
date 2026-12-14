@@ -49,10 +49,11 @@ layout* and *Customise layout A* (named for the current layout), with a row for 
   shown on a watch without an accelerometer.
 * **On a watch with two buttons**, START and BACK (the Venu 3 and 4, the vívoactive 5 and 6, the
   Approach S72; [Controls](controls.md#watches-with-two-buttons)): *Control mode* offers *Touch*, the
-  default there, and *Tilt and tap*, not *Buttons*, and a *Buttons* set on the phone plays and reads as
-  *Touch*. Touch has no submenu there: START fires and BACK thrusts. *Level button* and *Fire button*
-  offer START and BACK only; with the defaults START fires and BACK levels. Lite shows *Control mode*
-  as `Touch · Premium`, which is how it plays there. The menu opens by holding BACK.
+  default there, and *Tilt and tap*, not *Buttons*; the phone's list offers the same two there. Touch
+  has no submenu there: START fires and BACK thrusts. Tilt and tap's submenu has *Nose up* alone: START
+  fires and BACK levels, fixed, and the phone's *Tilt: level button* and *Tilt: fire button*, and its
+  layouts' rows, do nothing there. Lite shows *Control mode* as `Touch · Premium`, which is how it
+  plays there. The menu opens by holding BACK.
 * **The phone's list** is flat: it has every setting, each layout's buttons (*Layout A: UP*) with a
   *reset* each, and the tilt and tap buttons (*Tilt: level button*). How a change there and one on
   the watch differ: [Controls](controls.md#changing-a-layout).

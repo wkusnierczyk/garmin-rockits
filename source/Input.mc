@@ -58,6 +58,9 @@ class Input {
     // its release leaves the app, if the menu has not opened first.
     private var _leaveOnRelease as Boolean = false;
     private var _leaving as Boolean = false;
+    // BACK, where the game times its hold, has been down MENU_HOLD: its release opens the menu.
+    private var _holdReady as Boolean = false;
+    private var _menuOnRelease as Boolean = false;
     // When UP went down, while a release may still kick.
     private var _upAt as Number? = null;
     // When UP went down, while its release may switch continuous fire on (6.4).
@@ -234,9 +237,13 @@ class Input {
         }
         if (key == WatchUi.KEY_ESC) {
             _backAt = null;
-            // Kept at its onBack on the title or game-over screen: a short BACK leaves now.
-            _leaving = _leaveOnRelease;
+            // Held MENU_HOLD where the game times it: the menu opens now, at the release, and BACK
+            // neither leaves nor kicks (6.7). Else, kept at its onBack on the title or game-over
+            // screen: a short BACK leaves now.
+            _menuOnRelease = _holdReady;
+            _leaving = _leaveOnRelease && !_holdReady;
             _leaveOnRelease = false;
+            _holdReady = false;
         }
         var action = actionOf(key);
         var button = buttonOf(key);
@@ -247,7 +254,8 @@ class Input {
         if (action == KICK && key == _menuKey) {
             var at = _upAt;
             _upAt = null;
-            _kicked = false;
+            // The menu opening at this release takes the press's kick back (6.7).
+            _kicked = _kicked && _menuOnRelease;
             if (at != null && now - at < SHORT_TAP && _g.state == Game.PLAY) {
                 _g.kick();
             }
@@ -310,16 +318,27 @@ class Input {
         return leaving;
     }
 
-    // Whether BACK has been held long enough to open the menu, on a two-button watch whose firmware
-    // sends no onMenu for it, asked every frame with the time: once a hold, on every screen (#44).
-    // Where the firmware sends one, the game leaves the hold to it: timed here as well, a release
-    // between the two would be a short press to the firmware, whose onBack would close the menu.
+    // Whether BACK's release just now opens the menu: held MENU_HOLD where the game times the hold.
+    // Asked once, after released.
+    function opensMenu() as Boolean {
+        var opens = _menuOnRelease;
+        _menuOnRelease = false;
+        return opens;
+    }
+
+    // Whether BACK has just been held long enough for the menu, on a two-button watch whose firmware
+    // sends no onMenu for it, asked every frame with the time: true once a hold, on every screen, when
+    // the game buzzes so that the player knows to let go; the menu opens at the release (opensMenu,
+    // 6.7). Not at the hold itself: a firmware that sends onBack at the release would send it into the
+    // menu just opened, which would close it at once. Where the firmware sends onMenu, the game leaves
+    // the hold to it: timed here as well, a release between the two would be a short press to the
+    // firmware, whose onBack would likewise close the menu.
     function held(now as Number) as Boolean {
         var at = _backAt;
-        if (!_timesHold || at == null || now - at < MENU_HOLD) {
+        if (!_timesHold || _holdReady || at == null || now - at < MENU_HOLD) {
             return false;
         }
-        _backAt = null;
+        _holdReady = true;
         return true;
     }
 
@@ -457,6 +476,8 @@ class Input {
         _backAt = null;
         _leaveOnRelease = false;
         _leaving = false;
+        _holdReady = false;
+        _menuOnRelease = false;
         for (var b = 0; b < _down.size(); b++) {
             _down[b] = false;
         }

@@ -65,7 +65,7 @@ class Config {
         buttons = Layouts.defaults(LAYOUT_A);
         // A round touch watch with two buttons plays Touch mode, START firing and BACK kicking, in
         // every edition, Lite's fixed (#44); its tilt and tap mode, Premium's, fires on START and
-        // levels on BACK.
+        // levels on BACK, fixed too (owner, 2026-12-14).
         if (Layouts.twoButtons()) {
             touch = true;
             buttons = Layouts.twoActions();

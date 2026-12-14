@@ -24,6 +24,12 @@ class GameDelegate extends WatchUi.BehaviorDelegate {
     function onKeyReleased(event as WatchUi.KeyEvent) as Boolean {
         _app.probe.onInput(:onKeyReleased, event.getKey());
         var used = _app.input.released(event.getKey(), System.getTimer());
+        // BACK held MENU_HOLD on a two-button watch whose firmware sends no menu: the menu, now that it
+        // is let go (6.7).
+        if (_app.input.opensMenu()) {
+            _app.openMenu();
+            return true;
+        }
         // A short BACK on the title or game-over screen of a two-button watch, kept while it was down
         // so that a hold could open the menu: the game's own view, the root, goes, and so the app.
         if (_app.input.leaves()) {

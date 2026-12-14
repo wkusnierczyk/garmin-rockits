@@ -1,0 +1,7 @@
+<!-- The settings' defaults on the round touch watches with two buttons, START and BACK (design/
+     DESIGN.md, 6.7, 16.1, #44), over premium/resources-base's: Touch. On the products premium.jungle's
+     and dev.jungle's two-button mapping names (make device-table); make check-settings holds it to
+     the design. -->
+<properties>
+    <property id="steer" type="number">2</property>
+</properties>

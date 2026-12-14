@@ -1,0 +1,6 @@
+<!-- The watch's buttons, for the game at build time (design/DESIGN.md, 6.7, #44): START and BACK, a
+     held BACK the firmware's onMenu. On the products monkey.jungle's two-button mapping names (make
+     device-table). -->
+<resources>
+    <string id="WatchButtons">two-menu</string>
+</resources>

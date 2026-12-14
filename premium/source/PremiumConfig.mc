@@ -212,12 +212,11 @@ class PremiumConfig extends Config {
             } catch (e) {
             }
         }
-        // On a two-button watch the two are START and BACK, fire's kept where it is one of them; not
-        // stored, so that the settings read as before on a five-button watch (#44).
+        // On a two-button watch the two are fixed, START firing and BACK levelling, whatever the
+        // settings say (owner, 2026-12-14, #44).
         if (two) {
-            var pair = Layouts.twoTilt(tiltFire);
-            tiltLevel = pair[0];
-            tiltFire = pair[1];
+            tiltLevel = Layouts.BACK;
+            tiltFire = Layouts.START;
         }
         noseFire = read("noseUp", 2) == 1;
         thrust = read("thrust", 2) == 1;

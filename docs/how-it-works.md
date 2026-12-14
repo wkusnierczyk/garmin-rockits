@@ -93,10 +93,10 @@ clamps that time and steps the game. `GameView.onTick`:
 ```monkey-c
 function onTick() as Void {
     var now = System.getTimer();
-    // BACK held on a two-button watch whose firmware sends no menu for it: the game's own (#44).
+    // BACK held on a two-button watch whose firmware sends no menu for it: a buzz, and the menu at
+    // the release (6.7).
     if (_app.input.held(now)) {
-        _app.openMenu();
-        return;
+        Feedback.hold();
     }
     var interval = now - _last;
     _last = now;
@@ -127,8 +127,8 @@ interval also goes to `Game.timed`, which the waves' cap counts
 gap of a pause.
 
 On a round touch watch with two buttons whose firmware sends no menu for a held BACK, the tick first
-asks `Input.held` whether BACK has been down for 0.6 s, and opens the menu itself if so
-([section 12](#12-the-long-up)).
+asks `Input.held` whether BACK has just been down for 0.6 s, and buzzes if so; the menu opens at
+BACK's release ([section 12](#12-the-long-up)).
 
 The tick also does the frame's housekeeping. It starts or stops the accelerometer as play starts and
 stops, switches the touch screen ([section 11](#11-buttons-become-actions); `_app.probe.touch()` is
@@ -794,9 +794,10 @@ phone's flat list cannot do that, `PremiumConfig.whole` mends a layout as the se
 layout A's defaults, fixed. Layout D,
 for one, puts the right turn on UP and the left on DOWN, fire on START and the kick on BACK. In tilt and
 tap mode there is no layout at all: one button levels, one fires, and the other two do nothing. A
-round touch watch with only START and BACK (#44), which `Layouts.twoButtons` finds from the buttons
-the watch reports, has no layout either: START fires and BACK kicks (`Layouts.TWO`), in every edition,
-while the screen steers, and its tilt and tap mode's two buttons are those two (`Layouts.twoTilt`).
+round touch watch with only START and BACK (#44), which `Layouts.twoButtons` knows from a string the
+build gives those products alone (`make device-table` maps them from the device definitions), has no
+layout either: START fires and BACK kicks (`Layouts.TWO`), in every edition,
+while the screen steers, and its tilt and tap mode's buttons are fixed, START firing and BACK levelling.
 The two are never the same button (#69): `SettingsMenu.swap` swaps them as it swaps a layout's
 buttons, its `peersOf` naming the settings that share the rule, and `PremiumConfig.apart` mends the
 phone's change against the last read, as `PremiumConfig.whole` does a layout's.
@@ -990,11 +991,14 @@ if (action == KICK) {
 
 On a round touch watch with two buttons, START and BACK (#44), BACK is the menu button: a held BACK
 opens the menu, and everything said here of UP holds for BACK there, `_menuKey` standing for either.
-Three of those watches send `onMenu` for a held BACK, as their device definitions say and as the
-MENU among the buttons they report shows (`Layouts.firmwareMenu`); the other five send none, and the
-game times the hold itself, 0.6 s from the press (`Input.held`, asked every frame). Where the firmware
-sends one, the game leaves the hold to it: timing it too, a release between the game's 0.6 s and the
-firmware's would be a short press to the firmware, whose `onBack` would close the menu just opened.
+Three of those watches send `onMenu` for a held BACK, as their device definitions say and as
+`make device-table` writes into the build (`Layouts.firmwareMenu`); the other five send none, and the
+game times the hold itself: 0.6 s from the press (`Input.held`, asked every frame) it buzzes, and the
+menu opens at BACK's release (`Input.opensMenu`), so that a firmware sending `onBack` at the release
+cannot close a menu opened under the finger. Where the firmware sends one, the game leaves the hold to
+it: timing it too, a release between the game's 0.6 s and the firmware's would be a short press to the
+firmware, with the same `onBack`. Either way the pause menu swallows the first `onBack` within a
+second of opening (`PauseMenuDelegate.swallows`), the hold's.
 
 When the long press arrives, `Input.menu` takes back whatever the press did. In layouts A and D, UP
 turns the ship, so the press that opens the menu turned it a step, and pausing must not change the

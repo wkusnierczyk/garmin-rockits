@@ -11,6 +11,9 @@
          with touch off the ship cannot turn there. -->
     <string id="TitleHintBack">Hold BACK for menu</string>
     <string id="TouchOffNote">Touch is off: no turning</string>
+    <!-- The watch's buttons, at build time: five here; two on the products monkey.jungle's two-button
+         mapping gives resources-two or resources-two-menu (6.7). Not shown. -->
+    <string id="WatchButtons">five</string>
     <string id="WaveMessage">WAVE $1$</string>
     <string id="GameOver">GAME OVER</string>
     <string id="BestScore">Best $1$</string>

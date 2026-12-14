@@ -103,3 +103,17 @@ venu445mm.resourcePath = $(venu445mm.resourcePath);resources-icon-65
 vivoactive5.resourcePath = $(vivoactive5.resourcePath);resources-icon-56
 vivoactive6.resourcePath = $(vivoactive6.resourcePath);resources-icon-54
 # END generated launcher icon mapping
+
+# BEGIN generated two-button mapping -- tools/device-table.py
+# The products with two buttons, START and BACK (design/DESIGN.md, 6.7): resources-two for those whose
+# definition sends no menu, resources-two-menu for those whose held BACK is onMenu.
+# Regenerate with: make device-table
+approachs7243mm.resourcePath = $(approachs7243mm.resourcePath);resources-two
+approachs7247mm.resourcePath = $(approachs7247mm.resourcePath);resources-two
+venu3.resourcePath = $(venu3.resourcePath);resources-two-menu
+venu3s.resourcePath = $(venu3s.resourcePath);resources-two-menu
+venu441mm.resourcePath = $(venu441mm.resourcePath);resources-two
+venu445mm.resourcePath = $(venu445mm.resourcePath);resources-two
+vivoactive5.resourcePath = $(vivoactive5.resourcePath);resources-two-menu
+vivoactive6.resourcePath = $(vivoactive6.resourcePath);resources-two
+# END generated two-button mapping

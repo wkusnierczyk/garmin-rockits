@@ -22,8 +22,8 @@ import Toybox.WatchUi;
 //   the other settings, Reset best score
 //
 // On a round touch watch with two buttons (#44), Control mode offers Touch and Tilt and tap, no
-// Buttons; Touch has no submenu, its two buttons being fixed, and tilt and tap's level and fire buttons
-// are START and BACK.
+// Buttons; Touch has no submenu, its two buttons being fixed, and tilt and tap's has Nose up alone, its
+// buttons fixed too, START firing and BACK levelling (owner, 2026-12-14).
 //
 // A row that cannot act is hidden, and comes back in its place when it can (#56): the four assists,
 // Auto-shield among them (#70), with Auto mode off, Shield recharge and Shield bounce with no shield,
@@ -73,7 +73,7 @@ module SettingsMenu {
 
     // A setting's value now: the stored one, or in Lite the one it shows. A control mode the watch
     // cannot play reads the one the game plays (16.3); on a two-button watch, the level and fire
-    // buttons read the two the game plays, START and BACK (#44).
+    // buttons read the two the game plays, BACK and START (#44).
     function valueOf(row as Number, premium as Boolean) as Number {
         if (!premium) {
             return liteValueOf(row);
@@ -84,9 +84,7 @@ module SettingsMenu {
             return playedMode(value, Edition.hasAccelerometer(), Edition.hasTouchScreen(), Layouts.twoButtons());
         }
         if (Layouts.twoButtons() && (key.equals("tiltLevel") || key.equals("tiltFire"))) {
-            var fire = key.equals("tiltFire") ? value
-                : PropertyUtils.getChoice("tiltFire", SettingRows.defaultOf("tiltFire"), Layouts.BUTTONS.size());
-            return Layouts.twoTilt(fire)[key.equals("tiltFire") ? 1 : 0];
+            return key.equals("tiltFire") ? Layouts.START : Layouts.BACK;
         }
         return value;
     }
@@ -251,6 +249,10 @@ module SettingsMenu {
     // too, whose buttons keep the layout (6.2); in tilt and tap mode what nose up does and the level
     // and fire buttons.
     function modeItems(premium as Boolean) as Array<Number> {
+        if (tiltMode(premium) && Layouts.twoButtons()) {
+            // Its buttons fixed, START firing and BACK levelling (owner, 2026-12-14, #44).
+            return [SettingRows.indexOf("noseUp")] as Array<Number>;
+        }
         if (tiltMode(premium)) {
             return [SettingRows.indexOf("noseUp"), SettingRows.indexOf("tiltLevel"), SettingRows.indexOf("tiltFire")]
                 as Array<Number>;
@@ -306,18 +308,13 @@ module SettingsMenu {
     // The values select steps through, or a picker lists: all of a setting's, but the control modes
     // the watch cannot play, tilt and tap without the accelerometer, Touch without a touch screen and
     // Buttons on a two-button watch. The level and fire buttons offer every button too, and a choice
-    // the other has swaps the two (#69); on a two-button watch START and BACK, the two it has (#44).
+    // the other has swaps the two (#69).
     function choicesOf(row as Number, premium as Boolean) as Array<Number> {
-        var key = SettingRows.KEYS[row];
-        var steer = key.equals("steer");
+        var steer = SettingRows.KEYS[row].equals("steer");
         var two = Layouts.twoButtons();
-        var tilt = two && (key.equals("tiltLevel") || key.equals("tiltFire"));
         var choices = [] as Array<Number>;
         for (var v = 0; v < SettingRows.valuesOf(row).size(); v++) {
-            if (steer && playedMode(v, Edition.hasAccelerometer(), Edition.hasTouchScreen(), two) != v) {
-                continue;
-            }
-            if (!tilt || v == Layouts.START || v == Layouts.BACK) {
+            if (!steer || playedMode(v, Edition.hasAccelerometer(), Edition.hasTouchScreen(), two) == v) {
                 choices.add(v);
             }
         }
@@ -387,7 +384,13 @@ module SettingsMenu {
     // layout's button or the level or fire button, whose choice takes from a sibling, so that a step
     // through the choices would swap at each one passed. Never in Lite, whose rows are locked.
     function picks(key as String, premium as Boolean) as Boolean {
-        return premium && peersOf(key).size() > 0;
+        return premium && peersOf(key).size() > 0 && !fixedOnTwo(key);
+    }
+
+    // Whether a setting is fixed on a two-button watch: the level and fire buttons, START firing and
+    // BACK levelling there (owner, 2026-12-14, #44). Their rows are not shown there.
+    function fixedOnTwo(key as String) as Boolean {
+        return Layouts.twoButtons() && (key.equals("tiltLevel") || key.equals("tiltFire"));
     }
 
     // A label or a resource, as text.
@@ -442,7 +445,7 @@ module SettingsMenu {
     function step(key as String) as Boolean {
         var premium = Edition.isPremium();
         var row = SettingRows.indexOf(key);
-        if (!premium || row < 0) {
+        if (!premium || row < 0 || fixedOnTwo(key)) {
             return false;
         }
         tried = key;

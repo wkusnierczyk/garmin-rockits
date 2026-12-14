@@ -35,7 +35,10 @@ class App extends Application.AppBase {
         if (input.menu()) {
             // Before the menu takes the screen: in the view's onHide the watch refuses (#24).
             Touch.set(true);
-            WatchUi.pushView(new PauseMenu(game.playing()), new PauseMenuDelegate(self), WatchUi.SLIDE_IMMEDIATE);
+            // On a two-button watch the menu came of a held BACK: its delegate swallows the one onBack a
+            // firmware may still send for that hold (6.7).
+            WatchUi.pushView(new PauseMenu(game.playing()),
+                new PauseMenuDelegate(self, Layouts.twoButtons() ? System.getTimer() : null), WatchUi.SLIDE_IMMEDIATE);
         }
     }
 

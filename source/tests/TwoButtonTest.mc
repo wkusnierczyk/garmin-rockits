@@ -1,3 +1,4 @@
+import Toybox.Application;
 import Toybox.Lang;
 import Toybox.Test;
 import Toybox.WatchUi;
@@ -29,8 +30,8 @@ class TwoButtonTest {
     }
 
     // Lite's values on a two-button watch: Touch mode, START firing and BACK kicking, the kick on a
-    // short release; tilt and tap's buttons START firing and BACK levelling. A layout cannot move
-    // them. A five-button watch keeps layout A.
+    // short release; tilt and tap's buttons START firing and BACK levelling, fixed (owner,
+    // 2026-12-14). A layout cannot move them. A five-button watch keeps layout A.
     (:test)
     static function liteOnTwoButtons(logger as Test.Logger) as Boolean {
         try {
@@ -60,17 +61,6 @@ class TwoButtonTest {
         } finally {
             own();
         }
-        return true;
-    }
-
-    // Tilt and tap's two buttons there: fire keeps START or BACK, else it is START, the defaults'
-    // DOWN among them; the level button is the other one.
-    (:test)
-    static function theTiltPair(logger as Test.Logger) as Boolean {
-        Test.assertEqual(Layouts.twoTilt(2).toString(), [Layouts.BACK, Layouts.START].toString());
-        Test.assertEqual(Layouts.twoTilt(0).toString(), [Layouts.BACK, Layouts.START].toString());
-        Test.assertEqual(Layouts.twoTilt(Layouts.START).toString(), [Layouts.BACK, Layouts.START].toString());
-        Test.assertEqual(Layouts.twoTilt(Layouts.BACK).toString(), [Layouts.START, Layouts.BACK].toString());
         return true;
     }
 
@@ -113,17 +103,29 @@ class TwoButtonTest {
             var input = new Input(g);
             input.pressed(WatchUi.KEY_ESC, 1000);
             Test.assert(!input.held(1599));
+            // The buzz, once; the menu only at the release.
             Test.assert(input.held(1600));
             Test.assert(!input.held(1700));
-            Test.assert(input.menu());
+            Test.assert(!input.opensMenu());
             input.released(WatchUi.KEY_ESC, 1800);
+            Test.assert(input.opensMenu());
+            Test.assert(!input.opensMenu());
+            Test.assert(!input.leaves());
+            Test.assert(input.menu());
             Check.near(g.vy, 0.0, 0.0, "no kick after the menu");
+            // A short one opens nothing.
+            input.pressed(WatchUi.KEY_ESC, 2000);
+            input.released(WatchUi.KEY_ESC, 2300);
+            Test.assert(!input.opensMenu());
+            g.vy = 0.0;
             var cfg = new Config();
             cfg.kickOnPress = true;
             g.configure(cfg);
             input.pressed(WatchUi.KEY_ESC, 3000);
             Check.near(g.vy, -0.18, Check.CLOSE, "kicked on the press");
             Test.assert(input.held(3600));
+            input.released(WatchUi.KEY_ESC, 3700);
+            Test.assert(input.opensMenu());
             input.menu();
             Check.near(g.vy, 0.0, 0.000001, "undone");
         } finally {
@@ -156,13 +158,14 @@ class TwoButtonTest {
             input.released(WatchUi.KEY_ESC, 1200);
             Test.assert(input.leaves());
             Test.assert(!input.leaves());
-            // Held: the menu.
+            // Held: the menu, at the release, and nothing leaves.
             input.pressed(WatchUi.KEY_ESC, 2000);
             Test.assert(input.back());
             Test.assert(input.held(2600));
-            input.menu();
             input.released(WatchUi.KEY_ESC, 2700);
             Test.assert(!input.leaves());
+            Test.assert(input.opensMenu());
+            input.menu();
             // The onBack after the release.
             input.pressed(WatchUi.KEY_ESC, 3000);
             input.released(WatchUi.KEY_ESC, 3100);
@@ -179,6 +182,19 @@ class TwoButtonTest {
         } finally {
             own();
         }
+        return true;
+    }
+
+    // The pause menu a held BACK opened swallows the hold's one onBack, within BACK_SWALLOW, once;
+    // on a five-button watch it swallows none.
+    (:test)
+    static function theMenuSwallowsTheHoldsBack(logger as Test.Logger) as Boolean {
+        var app = Application.getApp() as App;
+        var held = new PauseMenuDelegate(app, 1000);
+        Test.assert(held.swallows(1500));
+        Test.assert(!held.swallows(1600));
+        Test.assert(!new PauseMenuDelegate(app, 1000).swallows(1000 + PauseMenuDelegate.BACK_SWALLOW));
+        Test.assert(!new PauseMenuDelegate(app, null).swallows(1000));
         return true;
     }
 

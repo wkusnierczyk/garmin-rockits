@@ -37,6 +37,7 @@ class TouchModeTest {
     // 16 of 32, 32 of 64, 8 of 16. A still finger turns nothing more.
     (:test)
     static function aDragAcrossTheScreenTurnsHalfATurn(logger as Test.Logger) as Boolean {
+        Check.five();
         var counts = [16, 32, 64] as Array<Number>;
         for (var c = 0; c < counts.size(); c++) {
             var n = counts[c];
@@ -61,6 +62,7 @@ class TouchModeTest {
     // nothing and the next 13 a step; the rest of a drag is dropped at its end.
     (:test)
     static function theTravelIsKeptInFractions(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = touchGame(32);
         var input = inputOf(g);
         input.drag(WatchUi.DRAG_TYPE_START, 100, 200);
@@ -87,6 +89,7 @@ class TouchModeTest {
     // mostly sideways drag turns, from where it landed, and a mostly vertical one never turns.
     (:test)
     static function theAxisLocksAfterTheFirstTravel(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = touchGame(32);
         var input = inputOf(g);
         input.drag(WatchUi.DRAG_TYPE_START, 200, 200);
@@ -123,6 +126,7 @@ class TouchModeTest {
     // nothing; a swipe to the left does nothing.
     (:test)
     static function swipesKickAndBrake(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = touchGame(32);
         var input = inputOf(g);
         g.h = 8;
@@ -163,6 +167,7 @@ class TouchModeTest {
     // does not drift backwards (Codex on #81).
     (:test)
     static function theMenuUndoesOnlyWhatTheBrakeLeft(logger as Test.Logger) as Boolean {
+        Check.five();
         var cfg = new Config();
         cfg.touch = true;
         cfg.setLayout(Config.LAYOUT_B);
@@ -190,6 +195,7 @@ class TouchModeTest {
     // shot, and the next off.
     (:test)
     static function aTapFires(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = touchGame(32);
         var input = inputOf(g);
         Test.assert(input.tap());
@@ -218,6 +224,7 @@ class TouchModeTest {
     // In other modes touch does not steer: a drag turns nothing and a swipe is not the game's.
     (:test)
     static function touchSteersInTouchModeAlone(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = Check.emptyGame(new Config());
         var input = inputOf(g);
         dragBy(input, 0, 200, WIDTH, 0, 8);
@@ -232,6 +239,7 @@ class TouchModeTest {
     // The buttons keep the layout in Touch mode, and a long UP opens the menu, taking back its turn.
     (:test)
     static function theButtonsKeepTheirLayout(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = touchGame(32);
         var input = inputOf(g);
         Check.equal(input.actionOf(WatchUi.KEY_UP), Input.LEFT, "UP");
@@ -254,6 +262,7 @@ class TouchModeTest {
     // leaves the app, as the BACK key pressed there does.
     (:test)
     static function aSwipesBackIsToldFromTheKeys(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = touchGame(32);
         var input = inputOf(g);
         input.drag(WatchUi.DRAG_TYPE_START, 100, 200);
@@ -283,6 +292,7 @@ class TouchModeTest {
     // to the right is still a swipe, kept as the end of a drag begun in play.
     (:test)
     static function aBackPressWithoutItsBackIsForgotten(logger as Test.Logger) as Boolean {
+        Check.five();
         var g = touchGame(32);
         var input = inputOf(g);
         g.state = Game.OVER;

@@ -306,14 +306,12 @@ const LEVEL_FALLBACK = ['START', 'DOWN', 'UP', 'BACK'];
 function presetKey(layout, btn) { return layout.toLowerCase() + PRESET_BUTTONS[btn]; }
 // A round touch watch with two buttons, START and BACK (3.1, 6.2, #44): no buttons mode, Touch played
 // for it, START firing and BACK kicking; a held BACK the menu, as a long UP on five; tilt and tap's
-// buttons START and BACK, fire's kept where it is one of them, else START.
+// buttons fixed, START firing and BACK levelling (owner, 2026-12-14).
 const TWO_BUTTONS = ['START', 'BACK'];
 function two() { return S.watch === 'two'; }
 function menuBtn() { return two() ? 'BACK' : 'UP'; }
 function tiltButtons() {
-  if (!two()) return { level: S.tiltLevel, fire: S.tiltFire };
-  const fire = S.tiltFire === 'BACK' ? 'BACK' : 'START';
-  return { level: fire === 'START' ? 'BACK' : 'START', fire };
+  return two() ? { level: 'BACK', fire: 'START' } : { level: S.tiltLevel, fire: S.tiltFire };
 }
 // A setting as the watch plays it: Buttons is Touch on two buttons, and the level and fire buttons the two.
 function played(key) {
@@ -398,7 +396,7 @@ const SCHEMA = [
   { key: 'layout', label: 'Button layout', opts: [['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']], needs: 'buttons' },
   { key: 'thrust', label: 'Thrust', opts: [['off', 'Off'], ['kick', 'Kick on tap']], hide: 'tilt' },
   { key: 'kickTiming', label: 'Kick fires', opts: [['release', 'On short release'], ['press', 'On press, undo on menu']], needs: 'kick', hide: 'tilt' },
-  { key: 'fwUp', label: 'Firmware UP events', opts: [['raw', 'Raw press'], ['held', 'Held until release']], sim: true },
+  { key: 'fwUp', label: 'Firmware menu-button events (UP, or BACK on two buttons)', opts: [['raw', 'Raw press'], ['held', 'Held until release']], sim: true },
   { key: 'headings', label: 'Heading steps', opts: [['16', '16'], ['32', '32'], ['64', '64']] },
   { key: 'shake', label: 'Shake the watch', opts: [['off', 'Off'], ['on', 'Restart wave, new layout']] },
 
@@ -661,10 +659,10 @@ function refreshSettingsUI() {
   document.getElementById('set-tier-' + tier).checked = true;
   document.getElementById('tierhint').textContent = PREVIEW
     ? (tier === 'lite'
-      ? 'Lite, the free edition, plays with the settings shown, and they cannot be changed: rocks pass through each other, and there are no assists, shield, tilt, touch or shake.'
+      ? (two() ? 'Lite, the free edition, plays with the settings shown, and they cannot be changed. On two buttons it plays by touch, START firing and BACK thrusting; rocks pass through each other, and there are no assists, shield, tilt or shake.' : 'Lite, the free edition, plays with the settings shown, and they cannot be changed: rocks pass through each other, and there are no assists, shield, tilt, touch or shake.')
       : 'Premium, the paid edition, lets you change every setting below. Your choices come back when you return from Lite.')
     : tier === 'lite'
-      ? 'Lite has no settings: layout A, kick thrust, arcade drag, faster waves, rocks pass through each other, no shield, assists, tilt or shake. Device knobs stay open for testing.'
+      ? (two() ? 'Lite has no settings: on two buttons Touch, START fires and BACK kicks on a short press, a held BACK the menu; kick thrust, arcade drag, faster waves, rocks pass through each other, no shield, assists, tilt or shake. Device knobs stay open for testing.' : 'Lite has no settings: layout A, kick thrust, arcade drag, faster waves, rocks pass through each other, no shield, assists, tilt or shake. Device knobs stay open for testing.')
       : 'Premium unlocks every setting below. Your choices are kept while you try Lite.';
   document.getElementById('tiltbox').hidden = S.steer !== 'tilt';
   document.getElementById('tilt-up').textContent = (PREVIEW ? 'tip back · ' : 'pitch up · ') + (S.noseUp === 'fire' ? 'fire' : 'brake');
@@ -675,8 +673,9 @@ function refreshSettingsUI() {
     fieldEls[f.key].classList.toggle('off', off);
     // A row that cannot act is hidden, as on the watch, and comes back in its place (#56).
     fieldEls[f.key].hidden = (f.hide === 'auto' && S.autoMode !== 'on') || (f.hide === 'shield' && shieldOf() === 'off') || (f.hide === 'timed' && !timedShield()) || (f.hide === 'tilt' && S.steer === 'tilt');
-    // On two buttons Buttons is not offered, nor UP and DOWN for the level and fire buttons (#44).
-    const absent = v => two() && ((f.key === 'steer' && v === 'buttons') || ((f.key === 'tiltLevel' || f.key === 'tiltFire') && !TWO_BUTTONS.includes(v)));
+    // On two buttons Buttons is not offered, and the level and fire buttons are fixed, hidden (#44).
+    const absent = v => two() && f.key === 'steer' && v === 'buttons';
+    if (two() && (f.key === 'tiltLevel' || f.key === 'tiltFire')) fieldEls[f.key].hidden = true;
     fieldEls[f.key].querySelectorAll('input').forEach(i => { i.disabled = off || absent(i.value); i.checked = played(f.key) === i.value; });
     fieldEls[f.key].querySelectorAll('button').forEach(b => { b.disabled = off; });
   }
@@ -724,8 +723,7 @@ function setSetting(key, val) {
   if (key === 'steer') { T.keys = { l: false, r: false, f: false, b: false }; T.pad = null; levelTilt(); }
   // The level and fire buttons: the other, if it had the button, takes this one's (#69).
   const peer = key === 'tiltLevel' ? 'tiltFire' : key === 'tiltFire' ? 'tiltLevel' : null;
-  if (peer && two()) S[peer] = val === 'START' ? 'BACK' : 'START'; // the other of the two (#44)
-  else if (peer && old !== val && S[peer] === val) S[peer] = old;
+  if (peer && old !== val && S[peer] === val) S[peer] = old;
   if (key === 'watch') releaseAllPhysical();
   clearHeld();
   saveSettings();
@@ -855,16 +853,18 @@ const phys = {};
 function physDown(btn) {
   if (phys[btn]) return;
   if (two() && !TWO_BUTTONS.includes(btn)) return; // not on this watch
-  const p = phys[btn] = { t: performance.now(), menuFired: false, timer: 0 };
+  const p = phys[btn] = { t: performance.now(), menuFired: false, holdReady: false, timer: 0 };
   btnEls[btn].classList.add('down');
   labelEls[btn].classList.add('on');
   if (btn === 'LIGHT') { log('system', 'LIGHT', 'backlight, never reaches the app', 'fw'); return; }
-  // The menu button: UP, or on two buttons BACK, whose hold is the menu: the firmware's onMenu on three
-  // of the eight, the game's own timing of the hold on the other five, both 0.6 s here (6.1, #44).
-  if (btn === menuBtn()) {
-    p.timer = setTimeout(() => { p.menuFired = true; deliver('onMenu', ''); }, MENU_HOLD_MS);
-    if (btn === 'UP' && S.fwUp === 'held') return; // firmware withholds the press until it knows it is not a long press
-  }
+  // The menu button: UP, or on two buttons BACK (6.1, 6.7, #44). A held UP is the firmware's onMenu, at
+  // 0.6 s. On two buttons this models the five whose firmware sends no menu: the game times BACK's hold,
+  // buzzes at 0.6 s, and opens the menu at the release, so that a firmware sending onBack at the release
+  // cannot close it; the other three send onMenu at their own time, and their menu swallows the hold's
+  // one onBack.
+  if (btn === menuBtn() && S.fwUp === 'held') return; // firmware withholds the press until it knows it is not a long press
+  if (btn === 'UP') p.timer = setTimeout(() => { p.menuFired = true; deliver('onMenu', ''); }, MENU_HOLD_MS);
+  else if (btn === menuBtn()) p.timer = setTimeout(() => { p.holdReady = true; buzz('kick'); log('game', 'KEY_ESC', 'held 0.6 s: buzz, the menu at the release'); }, MENU_HOLD_MS);
   deliver('onKeyPressed', KEYCODE[btn]);
 }
 function physUp(btn) {
@@ -875,13 +875,19 @@ function physUp(btn) {
   btnEls[btn].classList.remove('down');
   labelEls[btn].classList.remove('on');
   if (btn === 'LIGHT') return;
-  if (btn === 'UP' && S.fwUp === 'held') {
-    if (p.menuFired) { log('firmware', 'KEY_UP', 'long press swallowed', 'fw'); return; }
-    deliver('onKeyPressed', 'KEY_UP');
-    deliver('onKeyReleased', 'KEY_UP');
-    deliver('onKey', 'KEY_UP');
+  if (btn === menuBtn() && S.fwUp === 'held') {
+    if (btn === 'UP' && p.menuFired) { log('firmware', 'KEY_UP', 'long press swallowed', 'fw'); return; }
+    // On two buttons a withheld press reaches the game only at the release: it cannot time the hold,
+    // and the long BACK is a short one to it (6.7, unproved 2).
+    if (btn === 'BACK') log('firmware', 'KEY_ESC', 'press withheld until release: the game cannot time the hold', 'fw');
+    deliver('onKeyPressed', KEYCODE[btn]);
+    deliver('onKeyReleased', KEYCODE[btn]);
+    deliver('onKey', KEYCODE[btn]);
     return;
   }
+  // BACK held 0.6 s on two buttons: the game opens the menu at the release, which takes back a kick
+  // made on the press; the release itself then reaches the menu, which ignores it.
+  if (p.holdReady) { deliver('onMenu', ''); deliver('onKeyReleased', KEYCODE[btn]); return; }
   deliver('onKeyReleased', KEYCODE[btn]);
   if (!p.menuFired) deliver('onKey', KEYCODE[btn]);
 }
