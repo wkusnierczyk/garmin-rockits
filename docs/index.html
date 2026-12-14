@@ -386,21 +386,21 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
   </section>
 
   <!-- Performance: the family's note (wkusnierczyk/garmin-rockits#11), from docs/performance.md, which
-       has the method and every figure. Keep the two in step when the watch is measured again (#86). -->
+       has the method and every figure. Keep the two in step whenever the watch is measured again (last: #136, release 0.3.0). -->
   <section id="performance" aria-labelledby="performance-h">
     <h2 id="performance-h">Performance</h2>
     <p>Measured on an epix Pro (Gen 2) 47 mm, the only watch measured so far. The game asks for a frame every 50 ms, 20 a second, and keeps its speed at any rate down to 10 a second: a slower frame only moves things less smoothly.</p>
     <div class="table-wrap buttons">
       <table>
         <tbody>
-          <tr><th scope="row">In play</th><td>about 17.5 frames a second; 19 frames in 20 come at 11.6 a second or faster</td></tr>
-          <tr><th scope="row">32 rocks at once</th><td>about 3.5 frames a second, in a test scene of the development build; a real game holds fewer, since the waves stop growing where the watch slows</td></tr>
-          <tr><th scope="row">Memory</th><td>95 of the 763 KB the watch gives the game, in the development build, instruments included; the store builds' code is smaller</td></tr>
-          <tr><th scope="row">Battery</th><td>roughly 6 % an hour of play, from a short first run</td></tr>
+          <tr><th scope="row">In play</th><td>about 19.6 frames a second, the game's 20 at best; 19 frames in 20 come at 12.8 a second or faster</td></tr>
+          <tr><th scope="row">32 rocks at once</th><td>about 5.7 frames a second, in a test scene of the development build; a real game holds fewer, since the waves stop growing where the watch slows</td></tr>
+          <tr><th scope="row">Memory</th><td>101 of the 763 KB the watch gives the game, in the development build, instruments included; the store builds' code is smaller</td></tr>
+          <tr><th scope="row">Battery</th><td>roughly 6 to 7.5 % an hour of play, from short runs</td></tr>
         </tbody>
       </table>
     </div>
-    <p>How it was measured, what the figures mean, and what is still unknown: <a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/performance.md">Performance</a>. Since release 0.3.0 frames with many rocks are cheaper, the game itself unchanged; the watch is still to be measured again.</p>
+    <p>How it was measured, what the figures mean, and what is still unknown: <a href="https://github.com/wkusnierczyk/garmin-rockits/blob/main/docs/performance.md">Performance</a>. These are release 0.3.0's figures, in which frames with many rocks got cheaper, the game itself unchanged: before it, about 17.5 frames a second in play and 3.5 with 32 rocks.</p>
   </section>
 
   <section id="more" aria-labelledby="more-h">
