@@ -5,6 +5,25 @@ every release carries both editions' bundles, so an edition that did not change 
 version reaches its players when its bundle is uploaded to the Connect IQ store. Release headings
 read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
+## 0.3.0 -- 2026-12-14
+
+Both editions at 0.3.0: frames with many rocks run faster, and the round touch watches with two
+buttons join.
+
+- Faster frames with many rocks, in Lite and Premium. Rock pairs and shots skip rocks too far apart
+  to touch before the exact test, and the rock outlines take less work to draw. On the epix Pro
+  (Gen 2) 47 mm, play runs at about 19.6 frames a second (51 ms a frame, from 57), and 32 rocks
+  with Premium's rock collisions at about 5.7 (from 3.5 or fewer). The game plays and draws
+  exactly as before.
+- Eight round touch watches with two buttons join, 59 watches in all: the Venu 3, 3S and 4 (41 and
+  45 mm), the vívoactive 5 and 6, and the Approach S72 (43 and 47 mm). On them, Lite plays by
+  touch: drag sideways to turn, swipe up to kick, swipe down to brake, and tap or press START to
+  fire. BACK kicks, and holding BACK opens the menu. Premium offers Touch and Tilt and tap, with
+  START firing and BACK levelling. Five-button watches play as before. These watches were checked
+  in the simulator; none was at hand.
+- The development build times the whole frame, and `docs/performance.md` has the new figures.
+- The simulator has a two-button watch.
+
 ## 0.2.2 -- 2026-12-14
 
 A release of the repository: the design and the simulator catch up with the code. Neither edition
