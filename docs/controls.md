@@ -16,6 +16,7 @@ and *Touch*. A summary is in the README's [Controls](../README.md#controls), the
 * [The watch's hot keys](#the-watchs-hot-keys)
 * [Tilt and tap](#tilt-and-tap)
 * [Touch](#touch)
+* [Watches with two buttons](#watches-with-two-buttons)
 * [The menus](#the-menus)
 
 ## Buttons
@@ -123,9 +124,41 @@ and a long UP opens the menu; the submenu under *Control mode* is *Buttons*, wit
 is not offered on a watch without a touch screen, the Forerunner 255 and the Instinct 3 AMOLED among
 those listed.
 
+## Watches with two buttons
+
+The round touch watches with two buttons, START (the upper) and BACK (the lower), are played by touch
+in both editions: the Venu 3 and 3S, the Venu 4, the vívoactive 5 and 6, and the Approach S72. There
+is no UP or DOWN, so no layout of the table above.
+
+| Action | Lite, and Premium's *Touch* (the default there) | Premium's *Tilt and tap* |
+|:--|:--|:--|
+| Turn | drag a finger sideways, like a dial | tilt the watch left or right |
+| Thrust | swipe up, or a short press of BACK | tip it away from you |
+| Brake | swipe down | tip it towards you (or fire, with *Nose up* at *Fire*) |
+| Fire | tap the screen, or press START; hold START to keep firing | tap the screen, or the fire button, START as it comes |
+| Level | | the level button, BACK as it comes |
+| Menu | hold BACK | hold BACK |
+
+* **The menu** opens when BACK is held for about 0.6 s, on every screen: *Resume*, *Restart*,
+  *Settings*, *About*, *Quit* in a game; *Settings*, *About*, *Quit* on the title and game-over
+  screens. A short BACK in a game thrusts, when it is let go; with Premium's *Kick fires* at *On press*
+  it thrusts at once, and holding on for the menu takes that back.
+* **Starting and leaving**: START or a tap starts a game. On the title and game-over screens, BACK
+  (let go before the menu opens) or a swipe to the right leaves the app. In a game neither does:
+  leave by *Quit* in the menu.
+* **The touch screen stays on during a game**, since it is how the ship turns. If you have turned
+  touch off on the watch, the game does not turn it back on: the title and game-over screens say
+  *Touch is off: no turning*, and START still fires and BACK still thrusts.
+* In Premium, *Control mode* offers *Touch* and *Tilt and tap*, not *Buttons*. In tilt and tap,
+  *Level button* and *Fire button* are START and BACK, and choosing one for the other swaps them.
+
+These watches have not been played on yet: the controls are checked in the simulator only, which
+follows Garmin's description of each watch, not its firmware. If a long BACK, a long START or a
+swipe does something else on your watch, say so on the issue tracker.
+
 ## The menus
 
-Hold UP in a game to pause it: *Resume*, *Restart*, *Settings*, *About* and *Quit*. Hold UP on the
+Hold UP in a game to pause it (on a watch with two buttons, hold BACK): *Resume*, *Restart*, *Settings*, *About* and *Quit*. Hold UP on the
 title or game-over screen for the menu there too: *Settings*, *About* and *Quit*, without starting a
 game. BACK goes back to the screen. *About* shows the version, the build and a contact, from either
 menu.

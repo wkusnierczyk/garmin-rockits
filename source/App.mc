@@ -29,6 +29,16 @@ class App extends Application.AppBase {
         probe.onStop();
     }
 
+    // The menu a long UP opens, or a held BACK on a two-button watch: the firmware's onMenu, or the
+    // game's own timing of the hold (Input.held, #44).
+    function openMenu() as Void {
+        if (input.menu()) {
+            // Before the menu takes the screen: in the view's onHide the watch refuses (#24).
+            Touch.set(true);
+            WatchUi.pushView(new PauseMenu(game.playing()), new PauseMenuDelegate(self), WatchUi.SLIDE_IMMEDIATE);
+        }
+    }
+
     // A setting changed, on the phone or on the watch: it applies at once (design/DESIGN.md, 16.2).
     function onSettingsChanged() as Void {
         // A button held across the change may now stand for another action: let go of them all.

@@ -28,7 +28,8 @@ class Config {
     var tiltLevel as Number = 1;
     var tiltFire as Number = 2;
     // Steered by touch (6.6): a drag turns, a swipe up kicks, a swipe down brakes, a tap fires. The
-    // layout's buttons keep working beside it (6.2).
+    // layout's buttons keep working beside it (6.2); on a two-button watch START fires and BACK kicks,
+    // and Lite plays it there too (#44).
     var touch as Boolean = false;
     // In tilt and tap mode, pitching the nose up fires at the autofire rate rather than brakes (11.1).
     var noseFire as Boolean = false;
@@ -62,6 +63,15 @@ class Config {
 
     function initialize() {
         buttons = Layouts.defaults(LAYOUT_A);
+        // A round touch watch with two buttons plays Touch mode, START firing and BACK kicking, in
+        // every edition, Lite's fixed (#44); its tilt and tap mode, Premium's, fires on START and
+        // levels on BACK.
+        if (Layouts.twoButtons()) {
+            touch = true;
+            buttons = Layouts.twoActions();
+            tiltLevel = Layouts.BACK;
+            tiltFire = Layouts.START;
+        }
     }
 
     // Whether the ship can leave the centre.
@@ -69,10 +79,10 @@ class Config {
         return thrust || tilt;
     }
 
-    // A layout with its preset's default buttons.
+    // A layout with its preset's default buttons; a two-button watch keeps its two.
     function setLayout(next as Number) as Void {
         layout = next;
-        buttons = Layouts.defaults(next);
+        buttons = Layouts.twoButtons() ? Layouts.twoActions() : Layouts.defaults(next);
     }
 
     function timedShield() as Boolean {

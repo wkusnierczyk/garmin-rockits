@@ -93,6 +93,11 @@ clamps that time and steps the game. `GameView.onTick`:
 ```monkey-c
 function onTick() as Void {
     var now = System.getTimer();
+    // BACK held on a two-button watch whose firmware sends no menu for it: the game's own (#44).
+    if (_app.input.held(now)) {
+        _app.openMenu();
+        return;
+    }
     var interval = now - _last;
     _last = now;
     var game = _app.game;
@@ -120,6 +125,10 @@ for half a second does not throw the ship across the screen: the game slows down
 interval also goes to `Game.timed`, which the waves' cap counts
 ([section 8](#the-cap-the-watch-sets)); not the first after the view shows again, which would hold the
 gap of a pause.
+
+On a round touch watch with two buttons whose firmware sends no menu for a held BACK, the tick first
+asks `Input.held` whether BACK has been down for 0.6 s, and opens the menu itself if so
+([section 12](#12-the-long-up)).
 
 The tick also does the frame's housekeeping. It starts or stops the accelerometer as play starts and
 stops, switches the touch screen ([section 11](#11-buttons-become-actions); `_app.probe.touch()` is
@@ -756,7 +765,10 @@ phone's flat list cannot do that, `PremiumConfig.whole` mends a layout as the se
 `PremiumConfig` reads the four of the current layout into `Config.buttons`, and Lite's `Config` has
 layout A's defaults, fixed. Layout D,
 for one, puts the right turn on UP and the left on DOWN, fire on START and the kick on BACK. In tilt and
-tap mode there is no layout at all: one button levels, one fires, and the other two do nothing.
+tap mode there is no layout at all: one button levels, one fires, and the other two do nothing. A
+round touch watch with only START and BACK (#44), which `Layouts.twoButtons` finds from the buttons
+the watch reports, has no layout either: START fires and BACK kicks (`Layouts.TWO`), in every edition,
+while the screen steers, and its tilt and tap mode's two buttons are those two (`Layouts.twoTilt`).
 The two are never the same button (#69): `SettingsMenu.swap` swaps them as it swaps a layout's
 buttons, its `peersOf` naming the settings that share the rule, and `PremiumConfig.apart` mends the
 phone's change against the last read, as `PremiumConfig.whole` does a layout's.
@@ -814,7 +826,7 @@ if (action == FIRE && _g.cfg.continuousFire) {
     // fire on the way.
     if (alive && _g.fireOn) {
         _g.fireOn = false;
-    } else if (alive && key == WatchUi.KEY_UP) {
+    } else if (alive && key == _menuKey) {
         _upFireAt = now;
     } else if (alive) {
         startFiring();
@@ -847,6 +859,10 @@ function back() as Boolean {
     var kept = _backInPlay || _g.playing() || (swipe && _dragInPlay);
     _backInPlay = false;
     _dragInPlay = false;
+    if (!kept && !swipe && _backAt != null) {
+        _leaveOnRelease = true;
+        return true;
+    }
     return kept;
 }
 ```
@@ -857,6 +873,12 @@ A swipe to the right reaches the game only as `onBack`, never as a swipe, and wi
 before it, which `_backKey` records: that is how the two are told apart *(proved)*. In Touch mode a
 swipe ends many drags, so one ending a drag begun in play, `_dragInPlay`, is kept the same way.
 
+On a watch with two buttons, START and BACK, a held BACK is the menu ([section 12](#12-the-long-up)),
+on the title and game-over screens too. There a BACK whose `onBack` comes while the button is still
+down, `_backAt`, is kept, and its release leaves the app instead (`Input.leaves`, which the delegate
+answers by popping the game's view), so that a hold can open the menu first. One whose `onBack` comes
+after the release leaves at once, as on a five-button watch.
+
 ### The touch screen
 
 On a watch with a touch screen, a stray touch in play would do whatever the firmware maps it to. The
@@ -865,7 +887,9 @@ Touch mode, which steers by it ([design 6.6](../design/DESIGN.md#66-touch)). [`s
 only ever turns it off and back to what the player had, never on against a player who turned it off.
 It switches only while the game has the screen: called from the view's `onHide`,
 `WatchUi.configureTouchEvents` threw on the owner's watch and quit the app *(proved)*.
-`make check-touch` holds the code to that.
+`make check-touch` holds the code to that. On a round touch watch with two buttons, START and BACK, the
+screen is how the ship turns, so touch stays on in play in both of its modes; a player who turned it
+off is told so on the title and game-over screens, and the ship then only fires and kicks.
 
 ### Touch mode
 
@@ -923,8 +947,8 @@ back leaves the velocity the ship would have had without it. `Input.pressed`, th
 <!-- snippet: source/Input.mc -->
 ```monkey-c
 if (action == KICK) {
-    if (alive && key != WatchUi.KEY_UP) {
-        // Off UP, a kick is on the press: no other button has a long press to tell it from.
+    if (alive && key != _menuKey) {
+        // Off the menu button, a kick is on the press: no other has a long press to tell it from.
         _g.kick();
     } else if (alive && _g.cfg.kickOnPress) {
         _g.kickToUndo();
@@ -935,6 +959,14 @@ if (action == KICK) {
     return true;
 }
 ```
+
+On a round touch watch with two buttons, START and BACK (#44), BACK is the menu button: a held BACK
+opens the menu, and everything said here of UP holds for BACK there, `_menuKey` standing for either.
+Three of those watches send `onMenu` for a held BACK, as their device definitions say and as the
+MENU among the buttons they report shows (`Layouts.firmwareMenu`); the other five send none, and the
+game times the hold itself, 0.6 s from the press (`Input.held`, asked every frame). Where the firmware
+sends one, the game leaves the hold to it: timing it too, a release between the game's 0.6 s and the
+firmware's would be a short press to the firmware, whose `onBack` would close the menu just opened.
 
 When the long press arrives, `Input.menu` takes back whatever the press did. In layouts A and D, UP
 turns the ship, so the press that opens the menu turned it a step, and pausing must not change the

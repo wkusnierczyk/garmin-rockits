@@ -620,11 +620,17 @@ class MenuTest {
         Test.assertEqual(choices.indexOf(1) >= 0, Edition.hasAccelerometer());
         Test.assertEqual(choices.indexOf(2) >= 0, Edition.hasTouchScreen());
         // On a watch without what a mode needs, the row reads the mode the game plays, Buttons.
-        Check.equal(SettingsMenu.playedMode(2, true, false), 0, "Touch without a touch screen");
-        Check.equal(SettingsMenu.playedMode(1, false, true), 0, "tilt without the accelerometer");
-        Check.equal(SettingsMenu.playedMode(2, false, true), 2, "Touch with a touch screen");
-        Check.equal(SettingsMenu.playedMode(1, true, false), 1, "tilt with the accelerometer");
-        Check.equal(SettingsMenu.playedMode(0, false, false), 0, "buttons");
+        Check.equal(SettingsMenu.playedMode(2, true, false, false), 0, "Touch without a touch screen");
+        Check.equal(SettingsMenu.playedMode(1, false, true, false), 0, "tilt without the accelerometer");
+        Check.equal(SettingsMenu.playedMode(2, false, true, false), 2, "Touch with a touch screen");
+        Check.equal(SettingsMenu.playedMode(1, true, false, false), 1, "tilt with the accelerometer");
+        Check.equal(SettingsMenu.playedMode(0, false, false, false), 0, "buttons");
+        // A two-button watch has no buttons mode: it plays Touch for it, and for tilt and tap without
+        // the accelerometer (#44).
+        Check.equal(SettingsMenu.playedMode(0, true, true, true), 2, "buttons on two buttons");
+        Check.equal(SettingsMenu.playedMode(1, false, true, true), 2, "tilt without the accelerometer, two buttons");
+        Check.equal(SettingsMenu.playedMode(1, true, true, true), 1, "tilt on two buttons");
+        Check.equal(SettingsMenu.playedMode(2, true, true, true), 2, "Touch on two buttons");
         if (!Edition.isPremium() || !Edition.hasTouchScreen()) {
             return true;
         }
@@ -644,6 +650,45 @@ class MenuTest {
             Check.equal(SettingsMenu.valueOfKey("steer", true), 0, "after Touch");
         } finally {
             Properties.setValue("steer", steer);
+        }
+        return true;
+    }
+
+    // On a round touch watch with two buttons (#44): Lite shows Control mode at Touch, locked, with no
+    // submenu; Premium offers Touch and Tilt and tap, no Buttons, Touch with no submenu and tilt and
+    // tap's with its level and fire buttons, which offer START and BACK alone and read the two the
+    // game plays.
+    (:test)
+    static function theTwoButtonWatchesRows(logger as Test.Logger) as Boolean {
+        var row = SettingRows.indexOf("steer");
+        try {
+            TwoButtonTest.two(false);
+            Test.assertEqual(SettingsMenu.subLabel(row, SettingsMenu.valueOf(row, false), false), "Touch · Premium");
+            Test.assert(SettingsMenu.mainItems(false).indexOf(SettingsMenu.MODE) < 0);
+            if (!Edition.isPremium() || !Edition.hasTouchScreen()) {
+                return true;
+            }
+            var steer = SettingsMenu.valueOfKey("steer", true);
+            try {
+                Test.assert(SettingsMenu.choicesOf(row, true).indexOf(0) < 0);
+                Test.assert(SettingsMenu.choicesOf(row, true).indexOf(2) >= 0);
+                Properties.setValue("steer", 0);
+                Check.equal(SettingsMenu.valueOfKey("steer", true), 2, "Buttons reads Touch");
+                Test.assert(SettingsMenu.mainItems(true).indexOf(SettingsMenu.MODE) < 0);
+                if (Edition.hasAccelerometer()) {
+                    Properties.setValue("steer", 1);
+                    Test.assert(SettingsMenu.mainItems(true).indexOf(SettingsMenu.MODE) >= 0);
+                    var fire = SettingRows.indexOf("tiltFire");
+                    Test.assertEqual(SettingsMenu.choicesOf(fire, true).toString(),
+                        [Layouts.START, Layouts.BACK].toString());
+                    Test.assertEqual(SettingsMenu.choicesOf(SettingRows.indexOf("tiltLevel"), true).toString(),
+                        [Layouts.START, Layouts.BACK].toString());
+                }
+            } finally {
+                Properties.setValue("steer", steer);
+            }
+        } finally {
+            TwoButtonTest.own();
         }
         return true;
     }

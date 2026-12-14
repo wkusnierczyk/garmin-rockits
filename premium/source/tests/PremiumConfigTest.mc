@@ -118,6 +118,39 @@ class PremiumConfigTest {
         return true;
     }
 
+    // On a round touch watch with two buttons (#44) there is no buttons mode: it plays Touch, START
+    // firing and BACK kicking whatever the layout; tilt and tap keeps its buttons to START and BACK,
+    // fire where it has one of them, else START, and stores nothing of that.
+    (:test)
+    static function theTwoButtonWatches(logger as Test.Logger) as Boolean {
+        if (!Edition.hasTouchScreen()) {
+            return true;
+        }
+        try {
+            TwoButtonTest.two(false);
+            var two = [Input.NONE, Input.FIRE, Input.NONE, Input.KICK].toString();
+            var buttons = with("steer", 0);
+            Test.assert(buttons.touch && !buttons.tilt);
+            Test.assertEqual(buttons.buttons.toString(), two);
+            var touch = with("steer", 2);
+            Test.assert(touch.touch && !touch.tilt);
+            Test.assertEqual(with("layout", 2).buttons.toString(), two);
+            var tilt = with("steer", 1);
+            Test.assertEqual(tilt.tilt, Edition.hasAccelerometer());
+            Test.assertEqual(tilt.touch, !Edition.hasAccelerometer());
+            // The defaults, START levelling and DOWN firing: START fires, BACK levels.
+            Check.equal(tilt.tiltFire, Layouts.START, "fire, by default");
+            Check.equal(tilt.tiltLevel, Layouts.BACK, "level, by default");
+            Check.equal(with("tiltFire", Layouts.BACK).tiltFire, Layouts.BACK, "fire on BACK");
+            Check.equal(with("tiltFire", Layouts.BACK).tiltLevel, Layouts.START, "level on START");
+            Check.equal(PropertyUtils.getChoice("tiltFire", SettingRows.defaultOf("tiltFire"), 4),
+                SettingRows.defaultOf("tiltFire"), "stored as it was");
+        } finally {
+            TwoButtonTest.own();
+        }
+        return true;
+    }
+
     // The assists, Auto-shield among them, act only with Auto mode on; off, each keeps its own
     // setting (13, #56, #70).
     (:test)

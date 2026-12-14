@@ -21,6 +21,10 @@ import Toybox.WatchUi;
 //       other's when it is that one's, so the two are never the same button
 //   the other settings, Reset best score
 //
+// On a round touch watch with two buttons (#44), Control mode offers Touch and Tilt and tap, no
+// Buttons; Touch has no submenu, its two buttons being fixed, and tilt and tap's level and fire buttons
+// are START and BACK.
+//
 // A row that cannot act is hidden, and comes back in its place when it can (#56): the four assists,
 // Auto-shield among them (#70), with Auto mode off, Shield recharge and Shield bounce with no shield,
 // Shield recharge with a permanent one too, Thrust and Kick fires in tilt and tap mode. Each follows the row that governs it, so nothing above
@@ -68,29 +72,44 @@ module SettingsMenu {
     }
 
     // A setting's value now: the stored one, or in Lite the one it shows. A control mode the watch
-    // cannot play reads Buttons, as the game plays it (16.3).
+    // cannot play reads the one the game plays (16.3); on a two-button watch, the level and fire
+    // buttons read the two the game plays, START and BACK (#44).
     function valueOf(row as Number, premium as Boolean) as Number {
         if (!premium) {
             return liteValueOf(row);
         }
-        var value = PropertyUtils.getChoice(SettingRows.KEYS[row], SettingRows.DEFAULTS[row], SettingRows.valuesOf(row).size());
-        return SettingRows.KEYS[row].equals("steer")
-            ? playedMode(value, Edition.hasAccelerometer(), Edition.hasTouchScreen())
-            : value;
+        var key = SettingRows.KEYS[row];
+        var value = PropertyUtils.getChoice(key, SettingRows.DEFAULTS[row], SettingRows.valuesOf(row).size());
+        if (key.equals("steer")) {
+            return playedMode(value, Edition.hasAccelerometer(), Edition.hasTouchScreen(), Layouts.twoButtons());
+        }
+        if (Layouts.twoButtons() && (key.equals("tiltLevel") || key.equals("tiltFire"))) {
+            var fire = key.equals("tiltFire") ? value
+                : PropertyUtils.getChoice("tiltFire", SettingRows.defaultOf("tiltFire"), Layouts.BUTTONS.size());
+            return Layouts.twoTilt(fire)[key.equals("tiltFire") ? 1 : 0];
+        }
+        return value;
     }
 
     // The control mode the game plays for a stored one: tilt and tap needs the accelerometer and
-    // Touch a touch screen; without, the game plays buttons, 0 (3.1, 6.6).
-    function playedMode(value as Number, accelerometer as Boolean, touchScreen as Boolean) as Number {
-        return (value == 1 && !accelerometer) || (value == 2 && !touchScreen) ? 0 : value;
+    // Touch a touch screen; without, the game plays buttons, 0 (3.1, 6.6). A two-button watch has no
+    // buttons mode: it plays Touch, 2, instead (#44).
+    function playedMode(value as Number, accelerometer as Boolean, touchScreen as Boolean, two as Boolean) as Number {
+        var played = (value == 1 && !accelerometer) || (value == 2 && !touchScreen) ? 0 : value;
+        return two && played == 0 && touchScreen ? 2 : played;
     }
 
     // What Lite shows, Premium's default but in one row (16.3, #56, #70): Auto mode on, Premium's
     // default, so that the four assists show below it as a teaser, each off; Auto-shield is the one
     // whose default is not, off as Lite plays, so that its recharge and bounce are hidden.
     function liteValueOf(row as Number) as Number {
-        if (SettingRows.KEYS[row].equals("shield")) {
+        var key = SettingRows.KEYS[row];
+        if (key.equals("shield")) {
             return 0;
+        }
+        // On a two-button watch Lite plays Touch, Premium's default there (#44).
+        if (key.equals("steer") && Layouts.twoButtons()) {
+            return 2;
         }
         return SettingRows.DEFAULTS[row];
     }
@@ -214,12 +233,18 @@ module SettingsMenu {
             if (!inSubmenu(key) && shown(key, premium)) {
                 items.add(row);
             }
-            if (key.equals("steer")) {
+            if (key.equals("steer") && hasModeItems(premium)) {
                 items.add(MODE);
             }
         }
         items.add(RESET_BEST);
         return items;
+    }
+
+    // Whether the control mode has a submenu: every mode has but Touch on a two-button watch, whose
+    // two buttons are fixed (#44).
+    function hasModeItems(premium as Boolean) as Boolean {
+        return !Layouts.twoButtons() || tiltMode(premium);
     }
 
     // The control mode's submenu: in buttons mode the layout and its customising, and in Touch mode
@@ -279,14 +304,20 @@ module SettingsMenu {
     }
 
     // The values select steps through, or a picker lists: all of a setting's, but the control modes
-    // the watch cannot play, tilt and tap without the accelerometer and Touch without a touch screen.
-    // The level and fire buttons offer every button too, and a choice the other has swaps the two
-    // (#69).
+    // the watch cannot play, tilt and tap without the accelerometer, Touch without a touch screen and
+    // Buttons on a two-button watch. The level and fire buttons offer every button too, and a choice
+    // the other has swaps the two (#69); on a two-button watch START and BACK, the two it has (#44).
     function choicesOf(row as Number, premium as Boolean) as Array<Number> {
-        var steer = SettingRows.KEYS[row].equals("steer");
+        var key = SettingRows.KEYS[row];
+        var steer = key.equals("steer");
+        var two = Layouts.twoButtons();
+        var tilt = two && (key.equals("tiltLevel") || key.equals("tiltFire"));
         var choices = [] as Array<Number>;
         for (var v = 0; v < SettingRows.valuesOf(row).size(); v++) {
-            if (!steer || playedMode(v, Edition.hasAccelerometer(), Edition.hasTouchScreen()) == v) {
+            if (steer && playedMode(v, Edition.hasAccelerometer(), Edition.hasTouchScreen(), two) != v) {
+                continue;
+            }
+            if (!tilt || v == Layouts.START || v == Layouts.BACK) {
                 choices.add(v);
             }
         }

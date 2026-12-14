@@ -7,6 +7,10 @@
 
     <string id="StartPrompt">START to play</string>
     <string id="TitleHint">Hold UP for menu</string>
+    <!-- On a round touch watch with two buttons, START and BACK (#44): its menu is a held BACK, and
+         with touch off the ship cannot turn there. -->
+    <string id="TitleHintBack">Hold BACK for menu</string>
+    <string id="TouchOffNote">Touch is off: no turning</string>
     <string id="WaveMessage">WAVE $1$</string>
     <string id="GameOver">GAME OVER</string>
     <string id="BestScore">Best $1$</string>

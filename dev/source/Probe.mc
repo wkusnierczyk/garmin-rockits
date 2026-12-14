@@ -267,7 +267,8 @@ class Probe extends NoProbe {
             } catch (e) {
             }
         }
-        var first = on == null ? "touch asked " + (Touch.on ? "on" : "off") : "touch " + (on ? "on" : "off");
+        // Short enough for the top of the smallest circle the largest font is drawn in (venu3s, #44).
+        var first = on == null ? "asked " + (Touch.on ? "on" : "off") : "touch " + (on ? "on" : "off");
         var lines = [_touch ? first : first + ", no probe"] as Array<String>;
         return lines.addAll(tally.lines()) as Array<String>;
     }

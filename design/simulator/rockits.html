@@ -304,7 +304,25 @@ const CHOICES = [['ROT_L', 'Turn ↺'], ['ROT_R', 'Turn ↻'], ['KICK', 'Thrust'
 // cannot tell which of the two the phone changed (#37, #69).
 const LEVEL_FALLBACK = ['START', 'DOWN', 'UP', 'BACK'];
 function presetKey(layout, btn) { return layout.toLowerCase() + PRESET_BUTTONS[btn]; }
-const DEFAULTS = { steer: 'buttons', layout: 'A', tiltLevel: 'START', tiltFire: 'DOWN', noseUp: 'brake', thrust: 'kick', kickTiming: 'release', fwUp: 'raw', drag: 'arcade', headings: '32', display: 'amoled', jitter: 'off', hitboxes: 'off', rocks: 'on', shield: '2', recharge: '4', bounce: 'mass',
+// A round touch watch with two buttons, START and BACK (3.1, 6.2, #44): no buttons mode, Touch played
+// for it, START firing and BACK kicking; a held BACK the menu, as a long UP on five; tilt and tap's
+// buttons START and BACK, fire's kept where it is one of them, else START.
+const TWO_BUTTONS = ['START', 'BACK'];
+function two() { return S.watch === 'two'; }
+function menuBtn() { return two() ? 'BACK' : 'UP'; }
+function tiltButtons() {
+  if (!two()) return { level: S.tiltLevel, fire: S.tiltFire };
+  const fire = S.tiltFire === 'BACK' ? 'BACK' : 'START';
+  return { level: fire === 'START' ? 'BACK' : 'START', fire };
+}
+// A setting as the watch plays it: Buttons is Touch on two buttons, and the level and fire buttons the two.
+function played(key) {
+  if (key === 'steer' && two() && S.steer === 'buttons') return 'touch';
+  if (two() && key === 'tiltLevel') return tiltButtons().level;
+  if (two() && key === 'tiltFire') return tiltButtons().fire;
+  return S[key];
+}
+const DEFAULTS = { watch: 'five', steer: 'buttons', layout: 'A', tiltLevel: 'START', tiltFire: 'DOWN', noseUp: 'brake', thrust: 'kick', kickTiming: 'release', fwUp: 'raw', drag: 'arcade', headings: '32', display: 'amoled', jitter: 'off', hitboxes: 'off', rocks: 'on', shield: '2', recharge: '4', bounce: 'mass',
   fireMode: 'single', range: '1.5', selfShoot: 'off', autoMode: 'on', autoShoot: 'off', autoRotate: 'off', autoThrust: 'off', difficulty: 'speed', shake: 'on', rockHits: 'bounce' };
 for (const [L, p] of Object.entries(PRESETS)) {
   for (const b of Object.keys(p)) DEFAULTS[presetKey(L, b)] = p[b];
@@ -350,6 +368,7 @@ for (const L of Object.keys(PRESETS)) wholeLayout(L);
 for (const k of ['tiltLevel', 'tiltFire']) if (!PRESET_BUTTONS[S[k]]) S[k] = DEFAULTS[k];
 if (S.noseUp !== 'brake' && S.noseUp !== 'fire') S.noseUp = DEFAULTS.noseUp;
 if (S.fireMode !== 'single' && S.fireMode !== 'continuous') S.fireMode = DEFAULTS.fireMode;
+if (S.watch !== 'five' && S.watch !== 'two') S.watch = DEFAULTS.watch;
 function levelBesides(fire) { return LEVEL_FALLBACK.find(b => b !== fire); }
 // The panel swaps, as the watch's menu does (setSetting), so only settings stored before that can have
 // the two on one button: fire keeps it, as the game does with nothing read before. The game, which also
@@ -416,7 +435,8 @@ const SCHEMA = [
   { key: 'difficulty', label: 'Later waves', opts: [['count', 'More rocks'], ['speed', 'More and faster']] },
   { key: 'drag', label: 'Drag', opts: [['none', 'None'], ['light', 'Light, τ 4 s'], ['arcade', 'Arcade, τ 1.5 s']], needs: 'move' },
 
-  { group: 'Device' },
+  { group: 'Device', hint: 'Watch: five buttons, as the epix Pro, or a round touch watch with two, START and BACK, as the Venu 3 and the vívoactive 6 (#44). On two buttons there is no buttons mode: Touch plays instead, START fires and BACK kicks on a short press, and a held BACK opens the menu; in tilt and tap the two buttons are START and BACK. That watch is checked in this simulator only: its firmware\'s own events are unproved.' },
+  { key: 'watch', label: 'Watch', opts: [['five', 'Five buttons'], ['two', 'START and BACK, touch']], sim: true },
   { key: 'display', label: 'Display', opts: [['amoled', 'AMOLED 454 px'], ['mip', 'MIP 260 px']], sim: true },
   { key: 'jitter', label: 'Timer', opts: [['off', 'Steady 50 ms'], ['on', 'Jitter and long frames'], ['slow', 'Slow watch: and 2 ms a rock']], sim: true },
   { key: 'hitboxes', label: 'Hitboxes', opts: [['off', 'Hidden'], ['on', 'Shown']], sim: true },
@@ -432,7 +452,8 @@ const PLAYER_SCHEMA = [
   row('autoMode', { opts: OFF_ON }), row('autoShoot', { opts: OFF_ON }), row('autoRotate', { opts: OFF_ON }), row('autoThrust', { opts: OFF_ON }),
   row('shield'), row('recharge'), row('bounce'),
   { note: 'On the watch only Auto-shield starts on; here every assist does, so that the game plays itself. With Auto mode off there is no shield.' },
-  { group: 'Controls', hint: 'Play with the buttons, by tilting the watch, or by touching the screen. With Thrust off the ship stays put and only turns. Kick fires sets when thrust on UP kicks: at the release of a short press, or at once on the press. Heading steps is how many ways the ship can point.' },
+  { group: 'Controls', hint: 'Play with the buttons, by tilting the watch, or by touching the screen. With Thrust off the ship stays put and only turns. Kick fires sets when thrust on UP kicks: at the release of a short press, or at once on the press. Heading steps is how many ways the ship can point. On a watch with two buttons, START and BACK, Touch plays instead of the buttons: START fires, BACK thrusts, and holding BACK opens the menu.' },
+  row('watch', { label: 'Your watch', opts: [['five', 'Five buttons'], ['two', 'Two buttons, touch']] }),
   row('steer'), row('thrust'), row('kickTiming', { opts: [['release', 'On short release'], ['press', 'On press']] }), row('headings'),
   row('shake', { label: 'Shake restarts wave', opts: OFF_ON }),
   { group: 'Buttons', hint: 'Give each button one of four actions. Each action is on one button: picking one swaps it with the button that had it. Holding UP opens the menu; holding DOWN or BACK keeps turning or firing.' },
@@ -526,8 +547,9 @@ function actionText(a) { return a === 'FIRE' && S.fireMode === 'continuous' ? 'F
 // other two doing nothing (6.2, #37). Fire first, as the phone's settings would have it.
 function bindingFor(btn) {
   if (!PRESET_BUTTONS[btn]) return null;
-  if (S.steer === 'tilt') return btn === S.tiltFire ? 'FIRE' : btn === S.tiltLevel ? 'LEVEL' : null;
-  const a = S[presetKey(S.layout, btn)];
+  if (two() && !TWO_BUTTONS.includes(btn)) return null;
+  if (S.steer === 'tilt') { const tb = tiltButtons(); return btn === tb.fire ? 'FIRE' : btn === tb.level ? 'LEVEL' : null; }
+  const a = two() ? (btn === 'START' ? 'FIRE' : 'KICK') : S[presetKey(S.layout, btn)];
   if (a === 'KICK' && S.thrust !== 'kick') return null;
   return a;
 }
@@ -535,6 +557,7 @@ function bindingFor(btn) {
 const ACTION_KEYS = { ArrowLeft: 'ROT_L', ArrowRight: 'ROT_R', ArrowUp: 'KICK', ' ': 'FIRE' };
 const ACTION_KEY_GLYPH = { ROT_L: '←', ROT_R: '→', KICK: '↑', FIRE: 'Space' };
 function buttonForAction(act) {
+  if (two()) return act === 'FIRE' ? 'START' : act === 'KICK' ? 'BACK' : null; // the drag turns
   for (const b of Object.keys(PRESET_BUTTONS)) if (S[presetKey(S.layout, b)] === act) return b;
   return act === 'KICK' ? 'UP' : null; // without a kick, ↑ still reaches the menu
 }
@@ -610,7 +633,7 @@ layoutHint.className = 'hint';
 groupBodies.Controls.append(layoutHint);
 
 function moving() { return S.thrust === 'kick' || S.steer === 'tilt'; }
-function touchMode() { return S.steer === 'touch'; }
+function touchMode() { return S.steer === 'touch' || (two() && S.steer !== 'tilt'); }
 
 function applyTier(next) {
   if (next === tier) return;
@@ -648,19 +671,23 @@ function refreshSettingsUI() {
   if (PREVIEW) for (const [id, t] of [['tilt-down', 'tip forward · thrust'], ['tilt-left', 'tilt left'], ['tilt-right', 'tilt right']]) document.getElementById(id).textContent = t;
   for (const f of FIELDS) {
     if (!f.key) continue;
-    const off = (tier === 'lite' && !f.sim) || (f.needs === 'buttons' && S.steer === 'tilt') || (f.needs === 'tilt' && S.steer !== 'tilt') || (f.needs === 'kick' && S.thrust !== 'kick') || (f.needs === 'move' && !moving()) || (f.needs === 'timed' && !timedShield()) || (f.needs === 'shield' && shieldOf() === 'off') || (f.needs === 'rocks' && S.rocks === 'off');
+    const off = (tier === 'lite' && !f.sim) || (f.needs === 'buttons' && (S.steer === 'tilt' || two())) || (f.needs === 'tilt' && S.steer !== 'tilt') || (f.needs === 'kick' && S.thrust !== 'kick') || (f.needs === 'move' && !moving()) || (f.needs === 'timed' && !timedShield()) || (f.needs === 'shield' && shieldOf() === 'off') || (f.needs === 'rocks' && S.rocks === 'off');
     fieldEls[f.key].classList.toggle('off', off);
     // A row that cannot act is hidden, as on the watch, and comes back in its place (#56).
     fieldEls[f.key].hidden = (f.hide === 'auto' && S.autoMode !== 'on') || (f.hide === 'shield' && shieldOf() === 'off') || (f.hide === 'timed' && !timedShield()) || (f.hide === 'tilt' && S.steer === 'tilt');
-    fieldEls[f.key].querySelectorAll('input').forEach(i => { i.disabled = off; i.checked = S[f.key] === i.value; });
+    // On two buttons Buttons is not offered, nor UP and DOWN for the level and fire buttons (#44).
+    const absent = v => two() && ((f.key === 'steer' && v === 'buttons') || ((f.key === 'tiltLevel' || f.key === 'tiltFire') && !TWO_BUTTONS.includes(v)));
+    fieldEls[f.key].querySelectorAll('input').forEach(i => { i.disabled = off || absent(i.value); i.checked = played(f.key) === i.value; });
     fieldEls[f.key].querySelectorAll('button').forEach(b => { b.disabled = off; });
   }
   layoutHint.textContent = S.steer === 'tilt'
-    ? 'Tilt and tap: ' + S.tiltLevel + ' levels, ' + S.tiltFire + ' fires, the other two do nothing. Change them under Tilt and tap.'
+    ? 'Tilt and tap: ' + tiltButtons().level + ' levels, ' + tiltButtons().fire + ' fires' + (two() ? '' : ', the other two do nothing') + '. Change them under Tilt and tap.'
+    : two() ? (PREVIEW ? 'Two buttons: drag to turn, START fires, BACK thrusts, hold BACK for the menu.' : 'Two buttons, Touch: a drag turns, START fires, BACK kicks on a short press, a held BACK opens the menu.')
     : (PREVIEW ? (touchMode() ? 'Touch, and the buttons: ' : '') : (touchMode() ? 'Touch, and the buttons by layout ' : 'Layout ') + S.layout + ': ') + Object.keys(PRESET_BUTTONS)
       .map(b => b + ' ' + (PREVIEW ? { ROT_L: 'turns left', ROT_R: 'turns right', FIRE: 'fires', KICK: 'thrusts' } : { ROT_L: 'turns ↺', ROT_R: 'turns ↻', FIRE: 'fires', KICK: 'thrusts' })[S[presetKey(S.layout, b)]])
       .join(', ') + '. Change them under ' + (PREVIEW ? 'Buttons.' : 'Layout buttons.');
   screenEl.classList.toggle('mip', S.display === 'mip');
+  for (const b of Object.keys(btnEls)) { const gone = two() && !TWO_BUTTONS.includes(b); btnEls[b].hidden = gone; labelEls[b].hidden = gone; }
   renderBindings();
 }
 
@@ -697,7 +724,9 @@ function setSetting(key, val) {
   if (key === 'steer') { T.keys = { l: false, r: false, f: false, b: false }; T.pad = null; levelTilt(); }
   // The level and fire buttons: the other, if it had the button, takes this one's (#69).
   const peer = key === 'tiltLevel' ? 'tiltFire' : key === 'tiltFire' ? 'tiltLevel' : null;
-  if (peer && old !== val && S[peer] === val) S[peer] = old;
+  if (peer && two()) S[peer] = val === 'START' ? 'BACK' : 'START'; // the other of the two (#44)
+  else if (peer && old !== val && S[peer] === val) S[peer] = old;
+  if (key === 'watch') releaseAllPhysical();
   clearHeld();
   saveSettings();
   refreshSettingsUI();
@@ -735,16 +764,16 @@ function playerButtonText(btn) {
   if (btn === 'LIGHT') return ['Light', 'Backlight'];
   const a = bindingFor(btn);
   const fire = S.fireMode === 'continuous' ? 'Fire, a press starts or stops' : 'Fire, hold to keep firing';
-  if (btn === 'UP') return ['Up', (a === 'FIRE' && S.fireMode === 'continuous' ? 'Fire, starts or stops · ' : a ? PLAYER_ACTION[a] + ' · ' : '') + 'hold: menu'];
-  const name = { DOWN: 'Down', START: 'Start', BACK: 'Back' }[btn];
+  if (btn === menuBtn()) return [btn === 'UP' ? 'Up' : 'Back', (a === 'FIRE' && S.fireMode === 'continuous' ? 'Fire, starts or stops · ' : a ? PLAYER_ACTION[a] + ' · ' : '') + 'hold: menu'];
+  const name = { DOWN: 'Down', START: 'Start', BACK: 'Back', UP: 'Up' }[btn];
   return [name, a === 'FIRE' ? fire : a ? PLAYER_ACTION[a] : '–'];
 }
 function buttonText(btn) {
   if (PREVIEW) return playerButtonText(btn);
   if (btn === 'LIGHT') return ['Light', 'Backlight, system'];
   const a = bindingFor(btn);
-  if (btn === 'UP') return ['Up', (a === 'KICK' ? 'Thrust tap · ' : a === 'FIRE' ? (S.fireMode === 'continuous' ? 'Fire, continuous on or off · ' : 'Fire · ') : a ? ACTION_TEXT[a] + ' · ' : '') + 'hold: menu'];
-  const name = { DOWN: 'Down', START: 'Start', BACK: 'Back' }[btn];
+  if (btn === menuBtn()) return [btn === 'UP' ? 'Up' : 'Back', (a === 'KICK' ? 'Thrust tap · ' : a === 'FIRE' ? (S.fireMode === 'continuous' ? 'Fire, continuous on or off · ' : 'Fire · ') : a ? ACTION_TEXT[a] + ' · ' : '') + 'hold: menu'];
+  const name = { DOWN: 'Down', START: 'Start', BACK: 'Back', UP: 'Up' }[btn];
   return [name, a ? actionText(a) : '–'];
 }
 
@@ -767,6 +796,7 @@ function renderBindings() {
   const tb = document.querySelector('#legend tbody');
   tb.innerHTML = '';
   for (const btn of ['START', 'BACK', 'UP', 'DOWN', 'LIGHT']) {
+    if (two() && !TWO_BUTTONS.includes(btn)) continue;
     const [name, act] = buttonText(btn);
     const tr = document.createElement('tr');
     if (btn === 'LIGHT') tr.className = 'sys';
@@ -784,14 +814,17 @@ function renderBindings() {
     l.lastChild.textContent = act;
   }
   document.getElementById('keyhint').textContent = PREVIEW ? playerKeyHint() : S.steer === 'tilt'
-    ? 'Tilt and tap mode, while playing: ← → roll the wrist, ↑ pitches down for thrust, ↓ pitches up to ' + (S.noseUp === 'fire' ? 'fire' : 'brake') + ', Space or a click on the screen is a tap that fires. ' + S.tiltLevel + ' levels and ' + S.tiltFire + ' fires; the other two buttons do nothing. In menus and on the title screen the arrows press buttons again.'
-    : touchMode()
+    ? 'Tilt and tap mode, while playing: ← → roll the wrist, ↑ pitches down for thrust, ↓ pitches up to ' + (S.noseUp === 'fire' ? 'fire' : 'brake') + ', Space or a click on the screen is a tap that fires. ' + tiltButtons().level + ' levels and ' + tiltButtons().fire + ' fires' + (two() ? '' : '; the other two buttons do nothing') + '. In menus and on the title screen the arrows press buttons again.'
+    : two()
+      ? 'Two buttons, Touch, while playing: drag on the screen sideways to turn; drag up or down and let go to kick or brake; click to fire. Space presses START, which fires, ↑ BACK, which kicks on a short press; hold BACK (or L) for the menu, where a drag up or down moves, a click or START picks and BACK goes back.'
+      : touchMode()
       ? 'Touch mode, while playing: drag on the screen sideways to turn, a screen\'s width half a turn; drag up or down and let go to kick or brake; click to fire. The arrow keys and Space still press the layout\'s buttons.'
       : 'Arrow keys and Space are bound to actions. Switching the layout moves them to other buttons, as the key column shows.';
   placeLabels();
 }
 function playerKeyHint() {
-  if (S.steer === 'tilt') return 'Tilt and tap, while playing: ← → tilt the watch to turn, ↑ tips it forward to thrust, ↓ tips it back to ' + (S.noseUp === 'fire' ? 'fire' : 'brake') + ', and Space or a click on the screen is a tap that fires. ' + S.tiltLevel + ' levels and ' + S.tiltFire + ' fires. In the menus the arrows press buttons.';
+  if (S.steer === 'tilt') return 'Tilt and tap, while playing: ← → tilt the watch to turn, ↑ tips it forward to thrust, ↓ tips it back to ' + (S.noseUp === 'fire' ? 'fire' : 'brake') + ', and Space or a click on the screen is a tap that fires. ' + tiltButtons().level + ' levels and ' + tiltButtons().fire + ' fires. In the menus the arrows press buttons.';
+  if (two()) return 'Two buttons, while playing: drag on the screen sideways to turn, drag up or down and let go to thrust or brake, click to fire. Space presses START, ↑ BACK; hold BACK (or L) for the menu, where a drag moves and a click picks.';
   if (touchMode()) return 'Touch, while playing: drag on the screen sideways to turn, drag up or down and let go to thrust or brake, click to fire. The arrow keys and Space still press the buttons.';
   return 'The arrow keys and Space follow the actions: give a button another action and its key moves with it, as the key column shows.';
 }
@@ -821,13 +854,16 @@ function log(type, key, note, cls) {
 const phys = {};
 function physDown(btn) {
   if (phys[btn]) return;
+  if (two() && !TWO_BUTTONS.includes(btn)) return; // not on this watch
   const p = phys[btn] = { t: performance.now(), menuFired: false, timer: 0 };
   btnEls[btn].classList.add('down');
   labelEls[btn].classList.add('on');
   if (btn === 'LIGHT') { log('system', 'LIGHT', 'backlight, never reaches the app', 'fw'); return; }
-  if (btn === 'UP') {
+  // The menu button: UP, or on two buttons BACK, whose hold is the menu: the firmware's onMenu on three
+  // of the eight, the game's own timing of the hold on the other five, both 0.6 s here (6.1, #44).
+  if (btn === menuBtn()) {
     p.timer = setTimeout(() => { p.menuFired = true; deliver('onMenu', ''); }, MENU_HOLD_MS);
-    if (S.fwUp === 'held') return; // firmware withholds the press until it knows it is not a long press
+    if (btn === 'UP' && S.fwUp === 'held') return; // firmware withholds the press until it knows it is not a long press
   }
   deliver('onKeyPressed', KEYCODE[btn]);
 }
@@ -890,10 +926,10 @@ function clearHeld() { G.held.ROT_L = G.held.ROT_R = G.held.FIRE = false; G.hold
 function syncHeld() {
   G.held.ROT_L = G.held.ROT_R = G.held.FIRE = false; G.holdsL = G.holdsR = false;
   for (const b of Object.keys(G.btnDown || {})) {
-    const a = bindingFor(b), holds = b === 'DOWN' || b === 'BACK';
+    const a = bindingFor(b), holds = (b === 'DOWN' || b === 'BACK') && b !== menuBtn();
     if (a === 'ROT_L') { G.held.ROT_L = true; G.holdsL = G.holdsL || holds; }
     else if (a === 'ROT_R') { G.held.ROT_R = true; G.holdsR = G.holdsR || holds; }
-    else if (a === 'FIRE' && b !== 'UP' && S.fireMode !== 'continuous') G.held.FIRE = true;
+    else if (a === 'FIRE' && b !== menuBtn() && S.fireMode !== 'continuous') G.held.FIRE = true;
   }
 }
 function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -1337,6 +1373,13 @@ function handleInput(type, key) {
 
   if (st === 'menu') {
     if (type === 'onMenu') return 'already in menu';
+    // On two buttons the menu answers touch, as Menu2 does: a drag moves, a tap picks (#44).
+    if (type === 'onSwipe' && two() && !G.about) {
+      const n = menuRows().length;
+      G.menuIdx = (G.menuIdx + (key === 'UP' ? 1 : n - 1)) % n;
+      return key === 'UP' ? 'menu ▼' : 'menu ▲';
+    }
+    if (type === 'onTap' && two()) { type = 'onKeyPressed'; key = 'KEY_ENTER'; }
     if (type === 'onTap') return 'ignored, use buttons';
     if (type !== 'onKeyPressed') return type === 'onKey' ? 'menu consumed' : null;
     if (G.about) { if (key === 'KEY_ESC' || key === 'KEY_ENTER') { G.about = false; return 'About closed'; } return null; }
@@ -1375,7 +1418,7 @@ function handleInput(type, key) {
 
   // play or dying
   if (type === 'onTap') {
-    if (S.steer === 'buttons') return 'touch is off in play with buttons (6.6)';
+    if (S.steer === 'buttons' && !two()) return 'touch is off in play with buttons (6.6)';
     if (st !== 'play') return 'ignored, ship down';
     // Touch mode's tap is the fire button's press: with Continuous it switches continuous fire (6.6);
     // tilt's stays a single shot (6.4).
@@ -1408,7 +1451,7 @@ function handleInput(type, key) {
     }
     if (act === 'KICK') {
       if (st !== 'play') return 'ignored, ship down';
-      if (btn !== 'UP') return applyKick().note + ' (on the press)'; // off UP, no long press to tell apart
+      if (btn !== menuBtn()) return applyKick().note + ' (on the press)'; // off the menu button, no long press to tell apart
       if (S.kickTiming === 'press') { const k = applyKick(); G.pendingKick = k; return k.note; }
       G.upPressAt = performance.now();
       return 'kick armed';
@@ -1420,23 +1463,23 @@ function handleInput(type, key) {
       // turning with DOWN while firing with START is the same chord.
       const dir = act === 'ROT_R' ? 1 : -1;
       G.h = (G.h + dir + N()) % N();
-      if (btn === 'UP') G.upTurn = dir; // the menu turns it back
+      if (btn === menuBtn()) G.upTurn = dir; // the menu turns it back
       return act === 'ROT_R' ? 'rotate ↻' : 'rotate ↺';
     }
     if (act === 'FIRE' && S.fireMode === 'continuous') { // a press switches it on, with a shot, and the next off (6.4)
       if (G.fireOn) { G.fireOn = false; return 'continuous fire off'; }
       // On UP at a short press's release, as the kick: a long UP opens the menu and must not fire.
-      if (btn === 'UP') { G.upFireAt = performance.now(); return 'continuous fire armed, on at a short release'; }
+      if (btn === menuBtn()) { G.upFireAt = performance.now(); return 'continuous fire armed, on at a short release'; }
       G.fireOn = true;
       return 'continuous fire on, ' + (tryFire(false) ? 'fire' : 'fire blocked (4 bullets max)');
     }
     if (act === 'FIRE') return tryFire(false) ? 'fire' : 'fire blocked (4 bullets max)';
   }
   if (type === 'onKeyReleased') {
-    if (btn === 'UP') G.upTurn = 0;
+    if (btn === menuBtn()) G.upTurn = 0;
     delete G.btnDown[btn];
     syncHeld();
-    if (act === 'FIRE' && btn === 'UP' && G.upFireAt !== null) { // continuous fire on UP, at a short release (6.4)
+    if (act === 'FIRE' && btn === menuBtn() && G.upFireAt !== null) { // continuous fire on UP, at a short release (6.4)
       const ms = performance.now() - G.upFireAt;
       G.upFireAt = null;
       if (st !== 'play') return null;
@@ -1444,7 +1487,7 @@ function handleInput(type, key) {
       G.fireOn = true;
       return 'continuous fire on, ' + (tryFire(false) ? 'fire' : 'fire blocked (4 bullets max)');
     }
-    if (act === 'KICK' && btn === 'UP') { // a kick off UP was made on the press
+    if (act === 'KICK' && btn === menuBtn()) { // a kick off the menu button was made on the press
       G.pendingKick = null;
       if (S.kickTiming === 'release' && G.upPressAt !== null) {
         const ms = performance.now() - G.upPressAt;
@@ -1791,7 +1834,7 @@ function render() {
     text('ROCKITS', c, c - W * 0.08, W * 0.11, P.accent, 700, W * 0.012);
     text(tier === 'lite' ? 'LITE' : 'PREMIUM', c, c - W * 0.18, W * 0.04, P.dim, 600, W * 0.008);
     text('START to play', c, c + W * 0.05, W * 0.06, P.hud, 600);
-    text(PREVIEW ? 'Hold UP for menu' : 'Layout ' + S.layout + ' · hold UP for menu', c, c + W * 0.15, W * 0.045, P.dim, 500);
+    text(two() ? 'Hold BACK for menu' : PREVIEW ? 'Hold UP for menu' : 'Layout ' + S.layout + ' · hold UP for menu', c, c + W * 0.15, W * 0.045, P.dim, 500);
   }
   if (G.state === 'over') {
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, W);
@@ -1964,6 +2007,7 @@ const fingerUp = e => {
   touchLog('onDrag', 'STOP', dragEvent('stop', p.x, p.y));
   if (e.type !== 'pointerup') return;
   const dx = p.x - f.x, dy = p.y - f.y;
+  if (G.state === 'menu') { if (Math.abs(dy) > Math.abs(dx)) deliver('onSwipe', dy < 0 ? 'UP' : 'DOWN'); return; }
   if (Math.abs(dy) > Math.abs(dx)) touchLog('onSwipe', dy < 0 ? 'UP' : 'DOWN', swipeEvent(dy < 0 ? 'UP' : 'DOWN'));
   else if (dx < 0) touchLog('onSwipe', 'LEFT', swipeEvent('LEFT'));
   else touchLog('onBack', 'swipe →', backSwipe());
