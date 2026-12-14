@@ -7,8 +7,8 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
 ## 0.1.1 -- 2026-12-14
 
-A release of the repository and the site. Neither edition gets a new version: nothing is uploaded
-to the store, and both stay at 0.1.0 on the watch.
+A release of the repository and the site. Neither edition gets a new version: no app is uploaded to
+the store, and both stay at 0.1.0 on the watch.
 
 - A new launcher icon and store covers: the ship alone, filled white, with a red dot for its flame,
   and in Premium the gold star. The covers are swapped on the store listings by hand; the icon
@@ -18,6 +18,8 @@ to the store, and both stay at 0.1.0 on the watch.
   option, stays in the repository.
 - The product page: one gallery that opens with a clip of Auto mode playing, and the link to the
   simulator named Simulator.
+- Premium's first screenshot shows the shield bouncing a rock off, and so do Premium's picture in
+  the README and the product page's header; it is swapped on the Premium listing by hand.
 - The README and the product page link both editions' store listings.
 
 ## 0.1.0 -- 2026-12-13
