@@ -665,7 +665,7 @@ private function push(undoable as Boolean) as Void {
 }
 ```
 
-With no drag (Premium's *Newtonian* setting), headings in fixed steps mean two kicks in different
+With no drag (Premium's *None* setting, Newtonian motion), headings in fixed steps mean two kicks in different
 directions can never cancel exactly, and the ship would never stop. So a kick that leaves less than half
 a kick's speed stops the ship, which a player reads as stopping. `undoable` records what this kick
 added, for the long UP to take back ([section 12](#12-the-long-up)).
@@ -1319,7 +1319,9 @@ bullet free, `Autopilot.shoot` simulates a bullet fired now along the heading, w
 and the bullet's lifetime, and asks `nearest2` how close it would pass each rock. A rock counts if the
 bullet would pass within 0.85 of its radius plus the bullet's, a little inside the real hit circle so that near misses do
 not waste shots. A rock that a bullet already in flight will hit is skipped, so two shots are not spent
-on one rock. `Autopilot.shoot`, the decision:
+on one rock. The 0.22 s counts from auto-shoot's own last shot; after any other, the player's included,
+it waits only `MIN_SHOT`, 0.08 s, as a press does: hence `g.fire(Game.MIN_SHOT)` below
+([design 6.4](../design/DESIGN.md#64-fire)). `Autopilot.shoot`, the decision:
 
 <!-- snippet: premium/source/Autopilot.mc -->
 ```monkey-c
