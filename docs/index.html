@@ -75,15 +75,13 @@ header { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
 .dial img { display: block; width: 100%; height: 100%; border-radius: 50%; }
 
 .links { display: flex; flex-wrap: wrap; gap: 10px; }
-.links a, .links .soon { font: 600 16px/1.2 var(--display); letter-spacing: .03em; padding: 10px 16px; border-radius: 4px; text-decoration: none;
+.links a { font: 600 16px/1.2 var(--display); letter-spacing: .03em; padding: 10px 16px; border-radius: 4px; text-decoration: none;
   border: 1px solid var(--line); background: var(--surface); color: var(--fg);
   display: grid; align-content: center; }
 .links small { display: block; font: 500 13px/1.3 var(--display); color: var(--muted); letter-spacing: .04em; }
 .links a.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .links a.primary small { color: var(--bg); opacity: .75; }
 .links a:hover { border-color: var(--accent); }
-/* A store listing not yet published: no link, a dashed border. */
-.links .soon { border-style: dashed; color: var(--muted); }
 nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 500 15px var(--display); letter-spacing: .08em; text-transform: uppercase; }
 nav a { text-decoration: none; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; }
 nav a:hover { color: var(--fg); border-color: var(--fg); }
@@ -158,12 +156,8 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
       <div class="rule" aria-hidden="true"></div>
       <p class="lede">A rock-shooting arcade game for round Garmin watches: a rocket among rocks. A Connect IQ device app with simple graphics, played with the buttons, and in Premium also by touch or by tilting the watch.</p>
       <div class="links">
-        <!-- STORE: when Lite is published, replace this span with
-             <a class="primary" href="https://apps.garmin.com/apps/LITE-APP-ID">Rockits<small>Lite · free · Connect IQ store</small></a> -->
-        <span class="soon">Rockits<small>Lite · free · Connect IQ store, coming soon</small></span>
-        <!-- STORE: when Premium is published, replace this span with
-             <a class="primary" href="https://apps.garmin.com/apps/PREMIUM-APP-ID">Rockits Premium<small>paid · Connect IQ store</small></a> -->
-        <span class="soon">Rockits Premium<small>paid · Connect IQ store, coming soon</small></span>
+        <a class="primary" href="https://apps.garmin.com/apps/33080bc3-1fad-4456-83bc-3eb9c047cf52">Rockits<small>Lite · free · Connect IQ store</small></a>
+        <a class="primary" href="https://apps.garmin.com/apps/327ad18f-d56c-442c-a359-4839b7a75d05">Rockits Premium<small>paid · Connect IQ store</small></a>
         <a href="game.html">How the game works</a>
         <a href="simulator.html">Simulator</a>
         <a href="https://github.com/wkusnierczyk/garmin-rockits">Sources</a>
@@ -257,17 +251,13 @@ footer { color: var(--muted); font-size: 15px; border-top: 1px solid var(--line)
         <div class="price">Free</div>
         <h3>Rockits</h3>
         <p>Lite: the game, on the buttons of layout A. Its settings menu lists Premium's settings too, marked Premium; <i>Reset best score</i> works in both.</p>
-        <!-- STORE: when Lite is published, replace this span with
-             <a class="primary" href="https://apps.garmin.com/apps/LITE-APP-ID">Get Lite<small>Connect IQ store</small></a> -->
-        <div class="links"><span class="soon">Get Lite<small>Connect IQ store, coming soon</small></span></div>
+        <div class="links"><a class="primary" href="https://apps.garmin.com/apps/33080bc3-1fad-4456-83bc-3eb9c047cf52">Get Lite<small>Connect IQ store</small></a></div>
       </div>
       <div class="edition">
         <div class="price">Paid</div>
         <h3>Rockits Premium</h3>
         <p>Everything in Lite, and auto mode with four assists, a shield that goes up by itself among them, rocks that bounce off each other, steering by tilt and tap or by touch, shaking the watch for a new layout of the wave, and a setting for each of these and more, on the phone and on the watch.</p>
-        <!-- STORE: when Premium is published, replace this span with
-             <a class="primary" href="https://apps.garmin.com/apps/PREMIUM-APP-ID">Get Premium<small>Connect IQ store</small></a> -->
-        <div class="links"><span class="soon">Get Premium<small>Connect IQ store, coming soon</small></span></div>
+        <div class="links"><a class="primary" href="https://apps.garmin.com/apps/327ad18f-d56c-442c-a359-4839b7a75d05">Get Premium<small>Connect IQ store</small></a></div>
       </div>
     </div>
     <div class="table-wrap">
