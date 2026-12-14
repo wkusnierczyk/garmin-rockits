@@ -104,8 +104,9 @@ cover the game. It was designed and tested on an epix Pro (Gen 2)
 
 Install Rockits from the
 [Connect IQ store](https://apps.garmin.com/apps/33080bc3-1fad-4456-83bc-3eb9c047cf52).
-Rockits Premium is a [separate app](https://apps.garmin.com/apps/327ad18f-d56c-442c-a359-4839b7a75d05): it
-installs alongside Lite and keeps its own best score.
+Rockits Premium is a
+[separate app](https://apps.garmin.com/apps/327ad18f-d56c-442c-a359-4839b7a75d05): it installs
+alongside Lite and keeps its own best score.
 
 To try a build from a checkout, sideload it with the watch connected by USB: `make sideload` builds
 for the watch it finds and copies the app over, through libmtp (`brew install libmtp` on macOS). A
