@@ -1,0 +1,1 @@
+A new look: the ship is solid, with a red dot for its flame, and the title, wave and game-over banners are amber. A new, calmer icon.
