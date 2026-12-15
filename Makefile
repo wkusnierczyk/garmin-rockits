@@ -250,25 +250,24 @@ check-golden:
 	@python3 tools/make-golden.py --check
 
 # The product site publishes the simulator as docs/simulator.html (#100): design/simulator's, with its first
-# line's <html> made <html data-preview>, the players' preview (#108). Nothing else changes, so that
+# line's <html> made <html data-preview>, the players' preview (#108), and the link preview's tags
+# (design/simulator/preview-head.html) before its </head> (#143). Nothing else changes, so that
 # check-simulator stays a byte comparison and the two cannot drift.
 SIM_SOURCE = design/simulator/rockits.html
+SIM_HEAD = design/simulator/preview-head.html
 SIM_PAGE = docs/simulator.html
-SIM_PREVIEW = sed '1s/^<!doctype html><html>/<!doctype html><html data-preview>/' $(SIM_SOURCE)
-SIM_MARK = ^<!doctype html><html data-preview>
-SIM_NO_MARK = echo "$(SIM_SOURCE)'s first line no longer starts <!doctype html><html>: make simulator-page cannot set the preview."
+SIM_PREVIEW = python3 tools/simulator-page.py $(SIM_SOURCE) $(SIM_HEAD)
 
 ## Write docs/simulator.html, the product site's simulator: design/simulator's as a players' preview
 simulator-page:
-	@$(SIM_PREVIEW) > $(SIM_PAGE).tmp
-	@if head -n 1 $(SIM_PAGE).tmp | grep -q '$(SIM_MARK)'; then mv $(SIM_PAGE).tmp $(SIM_PAGE); \
-	  else rm -f $(SIM_PAGE).tmp; $(SIM_NO_MARK); exit 1; fi
+	@$(SIM_PREVIEW) > $(SIM_PAGE).tmp || { rm -f $(SIM_PAGE).tmp; exit 1; }
+	@mv $(SIM_PAGE).tmp $(SIM_PAGE)
 
 ## Check that docs/simulator.html is what simulator-page writes from design/simulator
 check-simulator:
+	@$(SIM_PREVIEW) > /dev/null
 	@$(SIM_PREVIEW) | cmp -s - $(SIM_PAGE) || { \
 	  echo "$(SIM_PAGE) is not $(SIM_SOURCE) in preview: run make simulator-page."; exit 1; }
-	@head -n 1 $(SIM_PAGE) | grep -q '$(SIM_MARK)' || { $(SIM_NO_MARK); exit 1; }
 
 # The launcher icons: each product's size, and the mapping in monkey.jungle, come from the device
 # definitions by garmin-graphics-generator, with tools/launcher_icon.py drawing.
