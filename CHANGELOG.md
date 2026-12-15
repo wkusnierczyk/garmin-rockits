@@ -5,6 +5,14 @@ every release carries both editions' bundles, so an edition that did not change 
 version reaches its players when its bundle is uploaded to the Connect IQ store. Release headings
 read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
+## 0.3.1 -- 2026-12-15
+
+A release of the repository: the product site's simulator page gets a link preview. Neither edition
+gets a new version: nothing changes on the watch, and both stay at 0.3.0.
+
+- Shared in a chat or a post, the simulator page (`simulator.html` on the product site) shows the
+  site's picture of three watches, a title and a description, as the product page does.
+
 ## 0.3.0 -- 2026-12-14
 
 Both editions at 0.3.0: frames with many rocks run faster, and the round touch watches with two
