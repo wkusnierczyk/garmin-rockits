@@ -42,7 +42,11 @@ def main(argv):
     except ValueError as e:
         print(f"{argv[1]}: {e}", file=sys.stderr)
         return 1
-    sys.stdout.write(out)
+    try:   # bytes, so that the page is the same whatever the locale's encoding
+        sys.stdout.buffer.write(out.encode("utf-8"))
+        sys.stdout.flush()
+    except BrokenPipeError:   # cmp -s stops reading at the first difference: its exit says so
+        sys.stdout = None
     return 0
 
 

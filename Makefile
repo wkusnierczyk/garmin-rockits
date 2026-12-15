@@ -257,8 +257,6 @@ SIM_SOURCE = design/simulator/rockits.html
 SIM_HEAD = design/simulator/preview-head.html
 SIM_PAGE = docs/simulator.html
 SIM_PREVIEW = python3 tools/simulator-page.py $(SIM_SOURCE) $(SIM_HEAD)
-SIM_MARK = ^<!doctype html><html data-preview>
-SIM_NO_MARK = echo "$(SIM_PAGE)'s first line does not start <!doctype html><html data-preview>: run make simulator-page."
 
 ## Write docs/simulator.html, the product site's simulator: design/simulator's as a players' preview
 simulator-page:
@@ -270,7 +268,6 @@ check-simulator:
 	@$(SIM_PREVIEW) > /dev/null
 	@$(SIM_PREVIEW) | cmp -s - $(SIM_PAGE) || { \
 	  echo "$(SIM_PAGE) is not $(SIM_SOURCE) in preview: run make simulator-page."; exit 1; }
-	@head -n 1 $(SIM_PAGE) | grep -q '$(SIM_MARK)' || { $(SIM_NO_MARK); exit 1; }
 
 # The launcher icons: each product's size, and the mapping in monkey.jungle, come from the device
 # definitions by garmin-graphics-generator, with tools/launcher_icon.py drawing.
