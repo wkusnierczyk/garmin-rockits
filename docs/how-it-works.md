@@ -927,8 +927,23 @@ six listed products without one a string of their own (`resources-notouch`), whi
 read once by `Touch.read` before the game switches anything: off if the watch's touch events are off
 (`getTouchEventsConfiguration`) or the watch says no touch screen is in use (`isTouchScreen`, which
 Garmin documents as false with touch turned off in the watch's settings). `Touch.disabled` is that,
-on a watch that has one; then *Control mode* names the two modes that use the screen *Tilt and press*
-and *Touch (disabled)*, and `Touch.note` picks what the screens between games say is lost.
+on a watch that has one; then Premium's *Control mode* names the two modes that use the screen *Tilt
+and press* and *Touch (disabled)*, and `Touch.note` picks what the screens between games say is lost.
+
+*Control mode* steps in every edition (#150), through every mode the watch's hardware can play
+(skipping tilt and tap without an accelerometer is Premium's: Lite's `hasAccelerometer` is `true`,
+every listed product having one), and `SettingsMenu.available` says which the edition plays as it
+is: in Lite its own alone, in Premium all but Touch with touch off. A step onto one it does not play
+is no write: `SettingsMenu.showing` holds it, the row shows it marked (*Tilt and tap · Premium*,
+*Touch (disabled)*), and one `Timer.Timer`, stopped and started again at each such step, calls
+`SettingsMenu.revert` after 3 s, which refreshes only the open menu and asks for it to be drawn
+again (`WatchUi.requestUpdate`): a timer's callback is no input, after which the watch would redraw
+by itself (unproved: the development notes' watch check 8). The menu's `onHide` stops the timer and clears the mode shown, and so does select on any
+other row while a mode shows, before it changes or covers the list, so leaving reverts at once and a
+late callback finds no menu to touch. `ModeShowTimer` wraps the timer: a test sets
+`ModeShowTimer.calls` and its starts and stops are recorded there, its callback kept to be called,
+the watch's timer left alone. Lite, and the development build switched to it, never store: the one
+mode Lite plays is the one it has.
 
 ### Touch mode
 

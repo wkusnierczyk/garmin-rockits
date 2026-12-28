@@ -271,6 +271,18 @@ buttons and Lite's locked rows, 9's single behaviours, and every step on a secon
    they were? Then in tilt and tap mode, *Fire button*: do the buttons read *Nothing*, *Level
    button*, *This one*, *Nothing*, and does START on START swap the two buttons' rows? Last, with the
    *Edition* row at Lite: does select on UP open nothing?
+   *Control mode* (#150), with the *Edition* row at Premium and touch on: does select step Buttons,
+   *Tilt and tap*, *Touch*, each kept, and does the step to *Tilt and tap* remove *Thrust* and *Kick
+   fires* below it at once, the focus staying on *Control mode*, and the step back to Buttons bring
+   them back in their place? Turn touch off (LIGHT + BACK) and restart the app: does it step
+   Buttons, *Tilt and press* (kept), *Touch (disabled)*, which goes back to *Tilt and press* after
+   about three seconds, nothing kept? Hands off the watch after that step: does the row change back
+   by itself, with no press or scroll (the menu redraws on the timer, #150)? Select twice quickly
+   from *Tilt and press*: does the second step on to Buttons? Step onto *Touch (disabled)* and press
+   BACK at once: does the row read *Tilt and press* when *Settings* opens again? With the *Edition*
+   row at Lite: does it step *Buttons*, *Tilt and tap · Premium*, *Touch · Premium*, each marked one
+   going back to *Buttons* by itself after three seconds, untouched, and does a game then play by
+   the buttons? Does every value fit on one line?
 9. *Touch mode* (`design/DESIGN.md`, 6.6, #75), with the *Edition* row at Premium and touch on on
    the watch (LIGHT + BACK): *Settings*, *Control mode* to *Touch*; is the submenu below it
    *Buttons*, with the layout? Start a game:
