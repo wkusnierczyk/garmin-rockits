@@ -121,6 +121,7 @@ class MenuTest {
     (:test)
     static function rowsThatCannotActAreHidden(logger as Test.Logger) as Boolean {
         Check.five();
+        Check.touchOn();
         if (!Edition.isPremium()) {
             return true;
         }
@@ -627,6 +628,7 @@ class MenuTest {
     (:test)
     static function theTouchModesRows(logger as Test.Logger) as Boolean {
         Check.five();
+        Check.touchOn();
         var row = SettingRows.indexOf("steer");
         Check.equal(SettingRows.valuesOf(row).size(), 3, "three control modes");
         Test.assertEqual(SettingsMenu.subLabel(row, SettingsMenu.valueOf(row, false), false), "Buttons · Premium");
@@ -668,12 +670,76 @@ class MenuTest {
         return true;
     }
 
+    // With the watch's touch turned off (#148), Control mode offers Tilt and tap and Touch still,
+    // wherever the watch has a touch screen, as Tilt and press and Touch (disabled), and so does tilt
+    // and tap's submenu's name; Buttons keeps its name. On a watch without a touch screen nothing is
+    // marked, and Touch is not offered, whatever the touch events say.
+    (:test)
+    static function touchTurnedOffKeepsBothModesMarked(logger as Test.Logger) as Boolean {
+        Check.five();
+        var row = SettingRows.indexOf("steer");
+        var steer = PropertyUtils.getChoice("steer", SettingRows.defaultOf("steer"), 3);
+        try {
+            Check.touch(true, true);
+            Test.assert(Touch.disabled());
+            Test.assertEqual(SettingsMenu.subLabel(row, 0, true), "Buttons");
+            Test.assertEqual(SettingsMenu.subLabel(row, 1, true), "Tilt and press");
+            Test.assertEqual(SettingsMenu.subLabel(row, 2, true), "Touch (disabled)");
+            // Lite's locked row is Buttons, unmarked.
+            Test.assertEqual(SettingsMenu.subLabel(row, SettingsMenu.valueOf(row, false), false), "Buttons · Premium");
+            if (Edition.isPremium()) {
+                var choices = SettingsMenu.choicesOf(row, true);
+                Test.assert(choices.indexOf(2) >= 0);
+                Test.assertEqual(choices.indexOf(1) >= 0, Edition.hasAccelerometer());
+                Properties.setValue("steer", 2);
+                Check.equal(SettingsMenu.valueOfKey("steer", true), 2, "Touch reads Touch with touch off");
+                if (Edition.hasAccelerometer()) {
+                    Properties.setValue("steer", 1);
+                    Test.assertEqual(text(SettingsMenu.labelOf(SettingsMenu.MODE, true)), "Tilt and press");
+                    var view = new SettingsMenuView("Settings", null);
+                    Test.assertEqual(text(itemOf(view, 0).getSubLabel()), "Tilt and press");
+                    Test.assertEqual(text(itemOf(view, 1).getLabel()), "Tilt and press");
+                    // Select steps on to Touch, marked too.
+                    SettingsMenu.step("steer");
+                    Check.equal(SettingsMenu.valueOfKey("steer", true), 2, "after Tilt and press");
+                    Test.assertEqual(SettingsMenu.subLabel(row, SettingsMenu.valueOf(row, true), true),
+                        "Touch (disabled)");
+                }
+            }
+            // Touch on again: the names the phone has.
+            Check.touch(true, false);
+            Test.assert(!Touch.disabled());
+            Test.assertEqual(SettingsMenu.subLabel(row, 1, true), "Tilt and tap");
+            Test.assertEqual(SettingsMenu.subLabel(row, 2, true), "Touch");
+            // The six products without a touch screen: nothing marked, whatever the touch events say,
+            // and no Touch in Premium; tilt and tap as before.
+            Check.touch(false, true);
+            Test.assert(!Touch.disabled());
+            Test.assertEqual(SettingsMenu.subLabel(row, 1, true), "Tilt and tap");
+            if (Edition.isPremium()) {
+                Test.assert(!Edition.hasTouchScreen());
+                var choices = SettingsMenu.choicesOf(row, true);
+                Test.assert(choices.indexOf(2) < 0);
+                Test.assertEqual(choices.indexOf(1) >= 0, Edition.hasAccelerometer());
+                Properties.setValue("steer", 2);
+                Check.equal(SettingsMenu.valueOfKey("steer", true), 0, "Touch reads Buttons without a touch screen");
+            }
+        } finally {
+            Check.touchOn();
+            if (Edition.isPremium()) {
+                Properties.setValue("steer", steer);
+            }
+        }
+        return true;
+    }
+
     // On a round touch watch with two buttons (#44): Lite shows Control mode at Touch, locked, with no
     // submenu; Premium offers Touch and Tilt and tap, no Buttons, Touch with no submenu and tilt and
     // tap's with Nose up alone, its level and fire buttons fixed (owner, 2026-12-14).
     (:test)
     static function theTwoButtonWatchesRows(logger as Test.Logger) as Boolean {
         Check.five();
+        Check.touchOn();
         var row = SettingRows.indexOf("steer");
         try {
             TwoButtonTest.two(false);
@@ -725,6 +791,7 @@ class MenuTest {
     (:test)
     static function theSubmenusFollowTheirSettings(logger as Test.Logger) as Boolean {
         Check.five();
+        Check.touchOn();
         if (!Edition.isPremium() || !Edition.hasAccelerometer()) {
             return true;
         }

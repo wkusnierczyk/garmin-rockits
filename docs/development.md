@@ -289,6 +289,14 @@ buttons and Lite's locked rows, 9's single behaviours, and every step on a secon
    6. BACK during a drag and just after one: does it do what the layout gives it (a kick in
       layout A), never leave the game? On the game-over screen, does BACK still close the app?
    7. Play to game over while swiping to the right: does the app stay open?
+   8. *Touch turned off* (#148): turn touch off (LIGHT + BACK, or the watch's settings), then start
+      the app. *Settings*, *Control mode*: does it read *Touch (disabled)*, and select step through
+      *Buttons*, *Tilt and press*, *Touch (disabled)*? With *Touch (disabled)*, does the title screen
+      say *Touch is off: buttons only*, the game play by the layout's buttons, and a drag or a tap do
+      nothing? With *Tilt and press*: *Touch is off: no tap* on the title screen, tilt steering, the
+      fire button firing, and a tap doing nothing? *Instruments* at *Input*: does the second line read
+      `screen touch, off`? Turn touch on again and restart the app: *Touch* and *Tilt and tap* again,
+      no note, and `screen touch, on`. Set *Touch* on the phone with touch off: does it play as above?
 10. *A watch with two buttons*, START and BACK (`design/DESIGN.md`, 6.7, #44), once one is at hand:
     the eight listed (`venu3`, `venu3s`, `vivoactive5` send a menu for a held BACK by their
     definitions; `approachs7243mm`, `approachs7247mm`, `venu441mm`, `venu445mm`, `vivoactive6` send

@@ -1,4 +1,5 @@
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.WatchUi;
 
 
@@ -9,29 +10,97 @@ import Toybox.WatchUi;
 // off and back to what the player had: never on against a player who turned it off.
 module Touch {
 
-    // What the player had when the game first switched it; read then.
+    // What the player had, read when the game first switches touch or first asks (read), so before
+    // the game has switched anything: whether touch is on. A test sets it.
     var start as Boolean? = null;
     // As last set here, and taken by the watch.
     var on as Boolean = true;
     // False after the watch threw, until the game's view shows again and retry() is called.
     var works as Boolean = true;
 
-    function set(want as Boolean) as Void {
-        if (!works || !(WatchUi has :configureTouchEvents)) {
+    // A test's stand-ins for the watch (#148): the two readings read() takes, null reading the
+    // watch's; and, not null, the switches set() asks for, each taken as the watch would, the watch
+    // left alone.
+    var eventsReading as Boolean? = null;
+    var screenReading as Boolean? = null;
+    var asked as Array<Boolean>? = null;
+
+    // The notes the screens between games show while touch is disabled (6.6, 6.7, #148), by the mode
+    // played: none; Touch on a two-button watch, whose ship cannot turn then; Touch on a five-button
+    // one, whose buttons keep the layout; tilt and tap, which fires by its button alone.
+    const NO_NOTE = 0;
+    const NO_TURNING = 1;
+    const BUTTONS_ONLY = 2;
+    const NO_TAP = 3;
+
+    // What the player had, once (#148). Off by either of two readings: the watch's touch events
+    // switched off (getTouchEventsConfiguration), and the watch saying it has no touch screen in use
+    // (isTouchScreen), which is false on a touch screen turned off in the watch's settings or by its
+    // hot key, and on a product with none. Both are read before the game switches touch, so neither
+    // is the game's own switching; a change the player makes later shows at the next start of the
+    // app.
+    function read() as Void {
+        if (start != null) {
             return;
         }
-        if (start == null) {
-            start = true;
+        var enabled = eventsReading;
+        if (enabled == null) {
+            enabled = true;
             if (WatchUi has :getTouchEventsConfiguration) {
                 try {
-                    start = WatchUi.getTouchEventsConfiguration()[:enabled] != false;
+                    enabled = WatchUi.getTouchEventsConfiguration()[:enabled] != false;
                 } catch (e) {
                 }
             }
-            on = start as Boolean;
         }
+        var screen = screenReading;
+        if (screen == null) {
+            screen = System.getDeviceSettings().isTouchScreen;
+        }
+        start = (enabled as Boolean) && (screen as Boolean);
+        on = start as Boolean;
+    }
+
+    // Whether the watch has a touch screen and its player turned touch off (#148): then the Touch and
+    // tilt and tap modes are still offered and played, under names that say so, and the screens
+    // between games say what is lost. Never on a product without a touch screen, which has no such
+    // mode to mark.
+    function disabled() as Boolean {
+        if (!Layouts.touchScreen()) {
+            return false;
+        }
+        read();
+        return start == false;
+    }
+
+    // The note for a game played by cfg, one of NO_NOTE to NO_TAP.
+    function note(cfg as Config) as Number {
+        if (!disabled()) {
+            return NO_NOTE;
+        }
+        if (cfg.tilt) {
+            return NO_TAP;
+        }
+        if (cfg.touch) {
+            return Layouts.twoButtons() ? NO_TURNING : BUTTONS_ONLY;
+        }
+        return NO_NOTE;
+    }
+
+    function set(want as Boolean) as Void {
+        // A test's stand-in switches on any product, one without the call too (fr255).
+        var spy = asked;
+        if (!works || (spy == null && !(WatchUi has :configureTouchEvents))) {
+            return;
+        }
+        read();
         var next = want && (start as Boolean);
         if (next == on) {
+            return;
+        }
+        if (spy != null) {
+            spy.add(next);
+            on = next;
             return;
         }
         try {
