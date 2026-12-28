@@ -349,16 +349,18 @@ function steerAvailable(v) { return tier === 'lite' ? v === liteSteer() : !(v ==
 // Lite stores nothing.
 // The mode shown is kept apart from the stored one, as the watch's row keeps it, so that a refresh in the
 // three seconds shows it still; it goes when the time is up, a mode is taken, or another setting changes,
-// as select on another row stops it on the watch (16.3).
+// as select on another row stops it on the watch (16.3). The watch's touch switched meanwhile is no row of
+// the menu: the mode shown stays, under the name it was shown with, until its own revert (#154).
 const SHOW_MS = 3000;
-let showTimer = null, shownSteer = null;
-function stopShowing() { clearTimeout(showTimer); showTimer = null; shownSteer = null; }
+let showTimer = null, shownSteer = null, shownLabel = null;
+function stopShowing() { clearTimeout(showTimer); showTimer = null; shownSteer = null; shownLabel = null; }
 function chooseSetting(key, val) {
-  if (key !== 'steer') { if (shownSteer) stopShowing(); setSetting(key, val); return; }
+  if (key !== 'steer') { if (shownSteer && key !== 'touchScreen') stopShowing(); setSetting(key, val); return; }
   stopShowing();
   if (!steerAvailable(val)) {
     shownSteer = val;
-    log('settings', '', steerLabel(val) + ' shown for 3 s, not taken');
+    shownLabel = steerLabel(val);
+    log('settings', '', shownLabel + ' shown for 3 s, not taken');
     showTimer = setTimeout(() => { stopShowing(); refreshSettingsUI(); }, SHOW_MS);
     refreshSettingsUI();
     return;
@@ -756,7 +758,7 @@ function refreshSettingsUI() {
   // plays marked Premium, never disabled (#148, #150).
   for (const [v] of DESIGN_ROW.steer.opts) {
     const l = fieldEls.steer && fieldEls.steer.querySelector('label[for="set-steer-' + v + '"]');
-    if (l) l.textContent = steerLabel(v);
+    if (l) l.textContent = shownSteer === v && shownLabel ? shownLabel : steerLabel(v);
   }
   for (const [g, [name, more]] of Object.entries(GROUP_OFF)) {
     if (groupHeads[g]) groupHeads[g].textContent = premiumOff() ? name : g;
@@ -811,7 +813,10 @@ function setSetting(key, val) {
   const peer = key === 'tiltLevel' ? 'tiltFire' : key === 'tiltFire' ? 'tiltLevel' : null;
   if (peer && old !== val && S[peer] === val) S[peer] = old;
   if (key === 'watch') releaseAllPhysical();
-  if (key === 'watch' || key === 'touchScreen') stopShowing(); // the modes on offer change
+  if (key === 'watch') stopShowing(); // the modes on offer change
+  // The watch's touch switched with the menu open: its names follow at once, as the watch's menu reads
+  // it about once a second (#154), but a mode shown for 3 s is left to its own revert there, so here
+  // (chooseSetting keeps it, and its label).
   clearHeld();
   saveSettings();
   refreshSettingsUI();
