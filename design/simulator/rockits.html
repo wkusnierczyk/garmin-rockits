@@ -794,7 +794,9 @@ function setSetting(key, val) {
   const peer = key === 'tiltLevel' ? 'tiltFire' : key === 'tiltFire' ? 'tiltLevel' : null;
   if (peer && old !== val && S[peer] === val) S[peer] = old;
   if (key === 'watch') releaseAllPhysical();
-  if (key === 'watch' || key === 'touchScreen') stopShowing(); // the modes on offer change
+  if (key === 'watch') stopShowing(); // the modes on offer change
+  // The watch's touch switched with the menu open: its names follow at once, as the watch's menu reads
+  // it about once a second (#154), but a mode shown for 3 s is left to its own revert there, so here.
   clearHeld();
   saveSettings();
   refreshSettingsUI();

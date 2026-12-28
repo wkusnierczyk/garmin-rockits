@@ -233,7 +233,8 @@ buttons and Lite's locked rows, 9's single behaviours, and every step on a secon
 5. *Touch*: in a game with buttons, tap and swipe the screen: nothing should happen. On the title
    and game-over screens a tap starts a game; with tilt steering (Premium) a tap fires. Then turn
    touch off with the watch's own hot key (LIGHT + BACK), play to game over and quit: is touch still
-   off? Last, with touch on, leave a game in play by the watch's own controls (a long START) rather
+   off? (Answered: it is, the game's switch on never undoing the player's off; `epix2pro47mm`,
+   `0d08584`, 2026-12-29, #154.) Last, with touch on, leave a game in play by the watch's own controls (a long START) rather
    than *Quit*: does touch work on the watch face?
 6. *Touch in play* (`design/DESIGN.md`, 18.3, #75). Before: `make sideload`, which creates the empty
    log the watch writes to, and touch on on the watch (LIGHT + BACK). Start a game with the buttons
@@ -316,17 +317,23 @@ buttons and Lite's locked rows, 9's single behaviours, and every step on a secon
       screen say *Touch is off: buttons only* and the page's second line read `screen touch, off`,
       with the first line's `no touch`? *Settings*: does *Control mode* read *Touch (disabled)*?
       Back on the title screen, LIGHT + BACK again: do the note and `off` go within a second, and
-      *Settings* read *Touch*? With *Settings* open on *Control mode* at *Tilt and tap*,
-      LIGHT + BACK (if the menu stays open), then select: does the row step to *Touch (disabled)*, shown and
-      not kept, and read *Tilt and press* once it goes back? Then play a game in *Buttons* to game
+      *Settings* read *Touch*? With *Settings* open, *Control mode* at *Touch*, LIGHT + BACK (does
+      the menu stay open?), then hands off: within about a second, does the row read *Touch
+      (disabled)*, and *Touch* again a second after LIGHT + BACK again (#154)? With *Tilt and tap*:
+      do the row and the submenu row below it read *Tilt and press*, and does the submenu opened then
+      say so in its title? Select onto *Touch (disabled)* and LIGHT + BACK while it shows: does the
+      row stay as shown until it goes back, about three seconds, then read *Tilt and tap*? Then with
+      touch off, select: does the row step to *Touch (disabled)*, shown and not kept, and read *Tilt
+      and press* once it goes back? Then play a game in *Buttons* to game
       over, touch on, and on the game-over screen press LIGHT + BACK: does the second line still
-      follow within a second, now that the game has switched touch itself? Last, in a *Buttons*
-      game, turn touch off with LIGHT + BACK and play to game over: is touch off on the game-over
-      screen (a tap starts no game, the second line reads `screen touch, off`), or did the game's
-      switch back on undo it? Then a quick START: in *Touch*, touch on, play to game over, press
-      LIGHT + BACK and START within a second: the game plays by the reading from before (the read is
-      held for a second after the game's own switch), and its game-over screen should say *Touch is
-      off: buttons only* within about a second; the same with *Settings* opened within a second of
+      follow within a second, now that the game has switched touch itself? Then a quick START: in
+      *Touch*, touch on, play to game over, press LIGHT + BACK and START within a second: the game
+      plays by the reading from before (the read is held for a second after the game's own switch),
+      and its game-over screen should say *Touch is off: buttons only* within about a second.
+      **Answered** (owner's `epix2pro47mm`, `0d08584`, SDK 9.3.1, 2026-12-29, #154): with touch
+      turned off at game over and START at once, the Buttons game switched touch off and back on,
+      and after quitting the watch's touch was still off: the game's switch on never undoes the
+      player's off *(proved)*. Still to check: the same with *Settings* opened within a second of
       the long UP in a *Buttons* game, which names the modes for touch as it was until the next step
       or the next time it shows.
 10. *A watch with two buttons*, START and BACK (`design/DESIGN.md`, 6.7, #44), once one is at hand:

@@ -969,6 +969,15 @@ late callback finds no menu to touch. `ModeShowTimer` wraps the timer: a test se
 the watch's timer left alone. Lite, and the development build switched to it, never store: the one
 mode Lite plays is the one it has.
 
+While a settings menu shows, a second repeating timer reads the watch's touch once a second (#154):
+`SettingsMenuView.onShow` starts it (`SettingsMenu.startPolling`) and `onHide` stops it, only if
+that menu started it (`SettingsMenu.pollFor`), so a submenu taking over keeps it running.
+`SettingsMenu.poll` calls `Touch.refresh`, and when `Touch.disabled` comes out different it
+refreshes the open menu and asks for a redraw, as the revert does. A mode shown for three seconds is
+left alone: the reading is taken, and the revert names the row by it. A watch starts three timers
+by default (`Toybox.Timer`), and the game's frame timer is stopped under every menu, so the menus'
+two fit. `MenuPollTimer` is the poll's seam for the tests, as `ModeShowTimer` is the show's.
+
 ### Touch mode
 
 Premium's Touch mode turns the ship by a drag, as a dial turns, rather than by a swipe: the watch
