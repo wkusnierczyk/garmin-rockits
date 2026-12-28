@@ -284,7 +284,10 @@ buttons and Lite's locked rows, 9's single behaviours, and every step on a secon
    does the row read *Tilt and press* when *Settings* opens again? With the *Edition* row at Lite:
    does it step *Buttons*, *Tilt and tap · Premium*, *Touch · Premium*, each marked one going back
    to *Buttons* by itself after three seconds, untouched, and does a game then play by the buttons?
-   Does every value fit on one line?
+   Does every value fit on one line? **Answered** (owner's `epix2pro47mm`, `0d08584`, SDK 9.3.1,
+   2026-12-29, *(proved)*): Buttons, *Tilt and tap*, *Touch*, each kept; with touch off *Tilt and
+   press* kept and *Touch (disabled)* going back by itself, hands off, after about three seconds;
+   Lite's marked modes going back by themselves; every value on one line.
 9. *Touch mode* (`design/DESIGN.md`, 6.6, #75), with the *Edition* row at Premium and touch on on
    the watch (LIGHT + BACK): *Settings*, *Control mode* to *Touch*; is the submenu below it
    *Buttons*, with the layout? Start a game:
@@ -312,6 +315,9 @@ buttons and Lite's locked rows, 9's single behaviours, and every step on a secon
       second line read `screen touch, off`? Turn touch on again on the title screen, the app not
       restarted: within about a second no note, and `screen touch, on`; in *Settings*, *Touch* and
       *Tilt and tap* again. Set *Touch* on the phone with touch off: does it play as above?
+      **Answered** in part (owner's `epix2pro47mm`, `0d08584`, SDK 9.3.1, 2026-12-29, *(proved)*):
+      the title screen's notes follow LIGHT + BACK within about a second, the app not restarted,
+      and *Settings* names the modes for it.
    9. *Touch changed while the app runs* (#152), with *Control mode* at *Touch* and *Instruments* at
       *Input*, touch on. On the title screen, LIGHT + BACK: within about a second, does the title
       screen say *Touch is off: buttons only* and the page's second line read `screen touch, off`,
@@ -320,22 +326,28 @@ buttons and Lite's locked rows, 9's single behaviours, and every step on a secon
       *Settings* read *Touch*? With *Settings* open, *Control mode* at *Touch*, LIGHT + BACK (does
       the menu stay open?), then hands off: within about a second, does the row read *Touch
       (disabled)*, and *Touch* again a second after LIGHT + BACK again (#154)? With *Tilt and tap*:
-      do the row and the submenu row below it read *Tilt and press*, and does the submenu opened then
-      say so in its title? Select onto *Touch (disabled)* and LIGHT + BACK while it shows: does the
-      row stay as shown until it goes back, about three seconds, then read *Tilt and tap*? Then with
-      touch off, select: does the row step to *Touch (disabled)*, shown and not kept, and read *Tilt
-      and press* once it goes back? Then play a game in *Buttons* to game
-      over, touch on, and on the game-over screen press LIGHT + BACK: does the second line still
-      follow within a second, now that the game has switched touch itself? Then a quick START: in
-      *Touch*, touch on, play to game over, press LIGHT + BACK and START within a second: the game
-      plays by the reading from before (the read is held for a second after the game's own switch),
-      and its game-over screen should say *Touch is off: buttons only* within about a second.
-      **Answered** (owner's `epix2pro47mm`, `0d08584`, SDK 9.3.1, 2026-12-29, #154): with touch
-      turned off at game over and START at once, the Buttons game switched touch off and back on,
-      and after quitting the watch's touch was still off: the game's switch on never undoes the
-      player's off *(proved)*. Still to check: the same with *Settings* opened within a second of
-      the long UP in a *Buttons* game, which names the modes for touch as it was until the next step
-      or the next time it shows.
+      do the row and the submenu row below it read *Tilt and press*, and does the submenu opened
+      then say so in its title? **Answered** (owner's `epix2pro47mm`, SDK 9.3.1, 2026-12-29,
+      *(proved)*): the title screen's notes follow within about a second (`0d08584`), and so does
+      tilt and tap's submenu title on return; with the settings open and hands off, LIGHT + BACK
+      leaves the menu open and turns *Touch* to *Touch (disabled)* and back, and *Tilt and tap* to
+      *Tilt and press* and back, within about a second, tilt and tap's page title too, and moving
+      between the settings and a mode's page several times shows no error (`ad5b3b8`). Still to
+      check: select onto *Touch (disabled)* and LIGHT + BACK while it shows: does the row stay as
+      shown until it goes back, about three seconds, then read *Tilt and tap*? Then with touch off,
+      select: does the row step to *Touch (disabled)*, shown and not kept, and read *Tilt and press*
+      once it goes back? Then play a game in *Buttons* to game over, touch on, and on the game-over
+      screen press LIGHT + BACK: does the second line still follow within a second, now that the
+      game has switched touch itself? Then a quick START: in *Touch*, touch on, play to game over,
+      press LIGHT + BACK and START within a second: the game plays by the reading from before (the
+      read is held for a second after the game's own switch), and its game-over screen should say
+      *Touch is off: buttons only* within about a second. **Answered** (owner's `epix2pro47mm`,
+      `0d08584`, SDK 9.3.1, 2026-12-29, #154): with touch turned off at game over and START at once,
+      the Buttons game switched touch off and back on, and after quitting the watch's touch was
+      still off: the game's switch on never undoes the player's off *(proved)*. Still to check:
+      *Settings* opened within a second of the long UP in a *Buttons* game, LIGHT + BACK just before
+      the long UP: does *Control mode* name the modes for touch as it was, then follow within about
+      two seconds, hands off (the open menu's poll after the settle, #154)?
 10. *A watch with two buttons*, START and BACK (`design/DESIGN.md`, 6.7, #44), once one is at hand:
     the eight listed (`venu3`, `venu3s`, `vivoactive5` send a menu for a held BACK by their
     definitions; `approachs7243mm`, `approachs7247mm`, `venu441mm`, `venu445mm`, `vivoactive6` send

@@ -962,16 +962,19 @@ is no write: `SettingsMenu.showing` holds it, the row shows it marked (*Tilt and
 *Touch (disabled)*), and one `Timer.Timer`, stopped and started again at each such step, calls
 `SettingsMenu.revert` after 3 s, which refreshes only the open menu and asks for it to be drawn
 again (`WatchUi.requestUpdate`): a timer's callback is no input, after which the watch would redraw
-by itself (unproved: the development notes' watch check 8). The menu's `onHide` stops the timer and clears the mode shown, and so does select on any
+by itself (the row reverts by itself, hands off, on the owner's epix Pro *(proved)*, watch check 8). The menu's `onHide` stops the timer and clears the mode shown, and so does select on any
 other row while a mode shows, before it changes or covers the list, so leaving reverts at once and a
 late callback finds no menu to touch. `ModeShowTimer` wraps the timer: a test sets
 `ModeShowTimer.calls` and its starts and stops are recorded there, its callback kept to be called,
 the watch's timer left alone. Lite, and the development build switched to it, never store: the one
 mode Lite plays is the one it has.
 
-While a settings menu shows, a second repeating timer reads the watch's touch once a second (#154):
-`SettingsMenuView.onShow` starts it (`SettingsMenu.startPolling`) and `onHide` stops it, only if
-that menu started it (`SettingsMenu.pollFor`), so a submenu taking over keeps it running.
+While a settings menu shows, in Premium (Lite's names never depend on touch), a second repeating
+timer reads the watch's touch once a second (#154): `SettingsMenuView.onShow` starts it
+(`SettingsMenu.startPolling`), and `onHide` stops it and forgets the open menu, each only if it is
+that menu's (`SettingsMenu.pollFor`, `SettingsMenu.open`). As a submenu opens, the watch hides the
+list first and then shows the submenu, which starts the poll again for itself; should the two come
+the other way round, the list's hiding leaves the submenu open and polled.
 `SettingsMenu.poll` calls `Touch.refresh`, and when `Touch.disabled` comes out different it
 refreshes the open menu and asks for a redraw, as the revert does. A mode shown for three seconds is
 left alone: the reading is taken, and the revert names the row by it. A watch starts three timers

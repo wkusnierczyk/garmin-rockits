@@ -603,9 +603,10 @@ module SettingsMenu {
     var redraws as Number = 0;
 
     // The watch's touch read about once a second while a menu shows (#154): a product without a touch
-    // screen has nothing to read, so no timer. The one timer there is, started again.
+    // screen has nothing to read, and Lite's names never depend on touch (#150), so no timer there.
+    // The one timer there is, started again.
     function startPolling(menu as SettingsMenuView) as Void {
-        if (!Layouts.touchScreen()) {
+        if (!Layouts.touchScreen() || !Edition.isPremium()) {
             return;
         }
         pollFor = menu;
@@ -807,10 +808,13 @@ class SettingsMenuView extends WatchUi.Menu2 {
     }
 
     // Leaving the menu, or covering it with a submenu, puts Control mode's row back at once (#150),
-    // and stops reading the watch's touch (#154).
+    // and stops reading the watch's touch (#154). The open menu is forgotten only if it is this one:
+    // a submenu shown before its parent hides stays the open one (#155's review).
     function onHide() as Void {
         Menu2.onHide();
-        SettingsMenu.open = null;
+        if (SettingsMenu.open == self) {
+            SettingsMenu.open = null;
+        }
         SettingsMenu.stopShowing();
         SettingsMenu.stopPolling(self);
     }

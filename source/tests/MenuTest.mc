@@ -2,6 +2,7 @@ import Toybox.Application;
 import Toybox.Application.Properties;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.Test;
 import Toybox.WatchUi;
 
@@ -1076,6 +1077,19 @@ class MenuTest {
             var redraws = SettingsMenu.redraws;
             Test.assert(!SettingsMenu.poll());
             Check.equal(SettingsMenu.redraws, redraws, "nothing changed, nothing drawn");
+            // A poll whose reading declines leaves the menu as it is: in the settle after the game's
+            // own switch, and while the game has touch otherwise than the player left it.
+            Touch.screenReading = false;
+            Touch.switchedAt = System.getTimer();
+            Test.assert(!SettingsMenu.poll());
+            Test.assertEqual(modeRow(view), "Touch");
+            Touch.switchedAt = null;
+            Touch.on = false;
+            Test.assert(!SettingsMenu.poll());
+            Test.assertEqual(modeRow(view), "Touch");
+            Touch.on = true;
+            Check.equal(SettingsMenu.redraws, redraws, "declined, nothing drawn");
+            Touch.screenReading = true;
             // Off by LIGHT + BACK, the menu open.
             Touch.screenReading = false;
             Test.assert(SettingsMenu.poll());
@@ -1121,16 +1135,29 @@ class MenuTest {
     }
 
     // The menu's poll runs while a menu shows (#154): started as one shows, a second a repeating
-    // timer, the one timer there is, stopped as it hides; a submenu over it, and back, moves it with
-    // the menu that shows; its callback polls; none on a product without a touch screen.
+    // timer, the one timer there is, stopped as it hides; its callback polls. A submenu taking over,
+    // in either order of the list's hiding and its showing, is the open menu and keeps the poll, which
+    // then retitles it (#155's review). None on a product without a touch screen, and none in Lite,
+    // whose names never depend on touch.
     (:test)
     static function theMenusPollRunsWhileItShows(logger as Test.Logger) as Boolean {
         Check.five();
+        var premium = Edition.isPremium();
+        var steer = premium ? PropertyUtils.getChoice("steer", SettingRows.defaultOf("steer"), 3) : 0;
         var view = new SettingsMenuView("Settings", null);
-        var sub = new SettingsMenuView("Buttons", SettingsMenu.modeItems(Edition.isPremium()));
         try {
             polled();
             Check.touch(true, false);
+            if (!premium) {
+                view.onShow();
+                Check.equal((MenuPollTimer.calls as Array<String>).size(), 0, "no poll in Lite");
+                view.onHide();
+                return true;
+            }
+            if (!Edition.hasAccelerometer()) {
+                return true;
+            }
+            Properties.setValue("steer", 1);
             view.onShow();
             var calls = MenuPollTimer.calls as Array<String>;
             Test.assertEqual(calls.toString(), ["stop", "start 1000 repeat"].toString());
@@ -1144,12 +1171,35 @@ class MenuTest {
             // Shown again: the same timer.
             view.onShow();
             Test.assert(SettingsMenu.pollTimer == timer);
-            // A submenu shown before the list hides: the list's hiding leaves it to the submenu.
+            // Tilt and tap's submenu over it, the list hiding first, as the watch does: the submenu
+            // is the open menu, polled, and retitled as touch goes off.
+            var sub = new SettingsMenuView("Tilt and tap", SettingsMenu.modeItems(true));
+            sub.tiltTitled();
+            view.onHide();
             sub.onShow();
+            Test.assert(SettingsMenu.open == sub);
+            Test.assertEqual(text(sub.title()), "Tilt and tap");
+            Touch.screenReading = false;
+            Test.assert(SettingsMenu.poll());
+            Test.assertEqual(text(sub.title()), "Tilt and press");
+            sub.onHide();
+            Test.assertEqual(calls[calls.size() - 1], "stop");
+            // The other order, the submenu shown before the list hides: the list's hiding leaves the
+            // submenu open and polled.
+            view.onShow();
+            var other = new SettingsMenuView("Tilt and tap", SettingsMenu.modeItems(true));
+            other.tiltTitled();
+            other.onShow();
+            Test.assertEqual(text(other.title()), "Tilt and press");
             var at = calls.size();
             view.onHide();
             Check.equal(calls.size(), at, "nothing stopped for the list");
-            sub.onHide();
+            Test.assert(SettingsMenu.open == other);
+            Touch.screenReading = true;
+            Test.assert(SettingsMenu.poll());
+            Test.assertEqual(text(other.title()), "Tilt and tap");
+            other.onHide();
+            Test.assert(SettingsMenu.open == null);
             Test.assertEqual(calls[calls.size() - 1], "stop");
             Test.assert(SettingsMenu.pollTimer == timer);
             // No touch screen: no poll.
@@ -1164,6 +1214,10 @@ class MenuTest {
             SettingsMenu.stopShowing();
             SettingsMenu.open = null;
             Check.touchOn();
+            if (premium) {
+                Properties.setValue("steer", steer);
+                (Application.getApp() as App).onSettingsChanged();
+            }
         }
         return true;
     }
