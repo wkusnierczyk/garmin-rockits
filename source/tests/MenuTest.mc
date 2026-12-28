@@ -507,8 +507,8 @@ class MenuTest {
     }
 
     // Only the rows whose choice takes from a sibling pick, a layout's four buttons and the level and
-    // fire buttons, and only in Premium: Lite's are locked and open nothing. Every other row steps
-    // on select, as before (16.3, #76).
+    // fire buttons, and only in Premium: Lite's are locked and open nothing; and Control mode, in both
+    // (#150). Every other row steps on select, as before (16.3, #76).
     (:test)
     static function onlyTheButtonsRowsPick(logger as Test.Logger) as Boolean {
         Check.five();
@@ -516,14 +516,15 @@ class MenuTest {
         for (var row = 0; row < SettingRows.KEYS.size(); row++) {
             var key = SettingRows.KEYS[row];
             var button = SettingsMenu.inLayout(key) && Layouts.BUTTONS.indexOf(key.substring(1, null) as String) >= 0;
-            var want = button || key.equals("tiltLevel") || key.equals("tiltFire");
-            Test.assertMessage(!SettingsMenu.picks(key, false), key + " picks in Lite");
+            var steer = key.equals("steer");
+            var want = button || key.equals("tiltLevel") || key.equals("tiltFire") || steer;
+            Test.assertMessage(SettingsMenu.picks(key, false) == steer, key + " in Lite");
             Test.assertMessage(SettingsMenu.picks(key, true) == want, key);
             if (want) {
                 picking++;
             }
         }
-        Check.equal(picking, 18, "four layouts' four buttons, the level and fire buttons");
+        Check.equal(picking, 19, "four layouts' four buttons, the level and fire buttons, Control mode");
         Test.assert(!SettingsMenu.picks(SettingsMenu.MODE_ID, true) && !SettingsMenu.picks(SettingsMenu.CUSTOMISE_ID, true));
         if (!Edition.isPremium()) {
             return true;
@@ -729,6 +730,133 @@ class MenuTest {
             if (Edition.isPremium()) {
                 Properties.setValue("steer", steer);
             }
+        }
+        return true;
+    }
+
+    // The labels under a picker's items, as text, "" for none.
+    private static function subLabelsOf(picker as ChoicePickerView) as String {
+        var all = [] as Array<String>;
+        for (var i = 0; picker.getItem(i) != null; i++) {
+            var sub = (picker.getItem(i) as WatchUi.MenuItem).getSubLabel();
+            all.add(sub == null ? "" : text(sub));
+        }
+        return all.toString();
+    }
+
+    // What Control mode's picker shows under each mode, as text, "" for none (#150).
+    private static function marksOf(choices as Array<Number>, premium as Boolean) as String {
+        var all = [] as Array<String>;
+        for (var i = 0; i < choices.size(); i++) {
+            var label = SettingsMenu.pickedLabel("steer", choices[i], premium);
+            all.add(label == null ? "" : text(label));
+        }
+        return all.toString();
+    }
+
+    // Lite's Control mode (#150): select opens its picker, which lists the modes the watch can play,
+    // the ones only Premium plays marked Premium, and takes none of them, staying open; the mode Lite
+    // plays reads This one. The row never says disabled: Touch · Premium on two buttons, touch off.
+    (:test)
+    static function liteControlModesPickerMarksAndTakesNothing(logger as Test.Logger) as Boolean {
+        Check.five();
+        var row = SettingRows.indexOf("steer");
+        try {
+            Check.touch(true, false);
+            var all = [0, 1, 2] as Array<Number>;
+            if (Edition.hasAccelerometer()) {
+                Test.assertEqual(SettingsMenu.choicesOf(row, false).toString(), all.toString());
+                Test.assertEqual(marksOf(all, false), ["This one", "Premium", "Premium"].toString());
+            }
+            Test.assert(!SettingsMenu.ignores("steer", 0, false));
+            Test.assert(SettingsMenu.ignores("steer", 1, false));
+            Test.assert(SettingsMenu.ignores("steer", 2, false));
+            // Two buttons: no Buttons, Touch Lite's own, tilt and tap Premium's; touch off says nothing.
+            TwoButtonTest.two(false);
+            Check.touch(true, true);
+            Test.assert(SettingsMenu.choicesOf(row, false).indexOf(0) < 0);
+            Test.assertEqual(marksOf([1, 2] as Array<Number>, false), ["Premium", "This one"].toString());
+            Test.assert(!SettingsMenu.ignores("steer", 2, false));
+            Test.assertEqual(SettingsMenu.subLabel(row, SettingsMenu.valueOf(row, false), false), "Touch · Premium");
+            // No touch screen: no Touch, in Lite too.
+            Check.five();
+            Check.touch(false, false);
+            Test.assert(SettingsMenu.choicesOf(row, false).indexOf(2) < 0);
+            if (Edition.isPremium()) {
+                return true;
+            }
+            // Lite's own build: the picker opens on Control mode, START on a marked mode writes
+            // nothing and keeps it open, and START on Buttons goes back.
+            Check.touch(true, false);
+            var picker = new ChoicePickerView("steer", null);
+            Test.assertEqual(text((picker.getItem(0) as WatchUi.MenuItem).getLabel()), "Buttons");
+            var delegate = new PickerDelegateStub(picker);
+            SettingsMenu.tried = null;
+            delegate.onSelect(picker.getItem(picker.getItem(2) != null ? 2 : 1) as WatchUi.MenuItem);
+            Check.equal(delegate.left, 0, "a marked mode keeps the picker");
+            Test.assert(SettingsMenu.tried == null);
+            Test.assert(!SettingsMenu.choose("steer", 2));
+            Check.equal(SettingsMenu.valueOf(row, false), 0, "still Buttons");
+            delegate.onSelect(picker.getItem(0) as WatchUi.MenuItem);
+            Check.equal(delegate.left, 1, "This one goes back");
+            Test.assert(SettingsMenu.tried == null);
+        } finally {
+            TwoButtonTest.own();
+            Check.touchOn();
+        }
+        return true;
+    }
+
+    // Premium's Control mode (#150): select opens its picker of the modes the watch can play, its
+    // names plain; with the watch's touch off the two that use the screen are marked Touch disabled,
+    // and a marked one picked is taken, the row reading #148's names. Without a touch screen no Touch,
+    // and nothing marked.
+    (:test)
+    static function premiumControlModesPickerMarksAndTakes(logger as Test.Logger) as Boolean {
+        Check.five();
+        if (!Edition.isPremium() || !Edition.hasAccelerometer()) {
+            return true;
+        }
+        var row = SettingRows.indexOf("steer");
+        var steer = PropertyUtils.getChoice("steer", SettingRows.defaultOf("steer"), 3);
+        var view = new SettingsMenuView("Settings", null);
+        try {
+            Properties.setValue("steer", 0);
+            Check.touch(true, false);
+            var all = [0, 1, 2] as Array<Number>;
+            Test.assertEqual(SettingsMenu.choicesOf(row, true).toString(), all.toString());
+            var picker = new ChoicePickerView("steer", view);
+            Test.assertEqual(text((picker.getItem(1) as WatchUi.MenuItem).getLabel()), "Tilt and tap");
+            Test.assertEqual(subLabelsOf(picker), ["This one", "", ""].toString());
+            // Touch off: marked, names plain in the picker.
+            Check.touch(true, true);
+            picker = new ChoicePickerView("steer", view);
+            Test.assertEqual(text((picker.getItem(2) as WatchUi.MenuItem).getLabel()), "Touch");
+            Test.assertEqual(subLabelsOf(picker), ["This one", "Touch disabled", "Touch disabled"].toString());
+            Test.assert(!SettingsMenu.ignores("steer", 2, true));
+            var delegate = new PickerDelegateStub(picker);
+            delegate.onSelect(picker.getItem(2) as WatchUi.MenuItem);
+            Check.equal(delegate.left, 1, "taken, and back");
+            Check.equal(SettingsMenu.valueOfKey("steer", true), 2, "Touch kept with touch off");
+            Test.assertEqual(text(itemOf(view, 0).getSubLabel()), "Touch (disabled)");
+            Check.equal(view.focused(), 0, "the focus on Control mode");
+            Test.assertEqual(marksOf(all, true), ["", "Touch disabled", "This one · Touch disabled"].toString());
+            // Two buttons, touch off: both marked, no Buttons.
+            TwoButtonTest.two(false);
+            Test.assertEqual(SettingsMenu.choicesOf(row, true).toString(), [1, 2].toString());
+            Test.assertEqual(marksOf([1, 2] as Array<Number>, true), ["Touch disabled", "This one · Touch disabled"].toString());
+            // No touch screen: Touch not listed, tilt and tap unmarked.
+            Check.five();
+            Check.touch(false, true);
+            Properties.setValue("steer", 1);
+            Test.assertEqual(SettingsMenu.choicesOf(row, true).toString(), [0, 1].toString());
+            Test.assertEqual(marksOf([0, 1] as Array<Number>, true), ["", "This one"].toString());
+            Test.assert(!SettingsMenu.choose("steer", 2));
+        } finally {
+            TwoButtonTest.own();
+            Check.touchOn();
+            Properties.setValue("steer", steer);
+            (Application.getApp() as App).onSettingsChanged();
         }
         return true;
     }

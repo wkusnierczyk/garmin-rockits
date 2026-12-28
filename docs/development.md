@@ -271,6 +271,13 @@ buttons and Lite's locked rows, 9's single behaviours, and every step on a secon
    they were? Then in tilt and tap mode, *Fire button*: do the buttons read *Nothing*, *Level
    button*, *This one*, *Nothing*, and does START on START swap the two buttons' rows? Last, with the
    *Edition* row at Lite: does select on UP open nothing?
+   *Control mode* (#150): does select open a list titled *Control mode*, *Buttons*, *Tilt and tap*,
+   *Touch*, the focus and *This one* on the mode in use, the others with nothing under them? START on
+   *Touch*: does the list close, the row read *Touch*, the focus stay on it? With touch off (LIGHT +
+   BACK, then restart the app): *Touch disabled* under *Tilt and tap* and *Touch*, *This one · Touch
+   disabled* on a marked mode in use, and START on one taking it? With the *Edition* row at Lite:
+   *Premium* under *Tilt and tap* and *Touch*; START on either: does the list stay open, and BACK
+   leave the row at *Buttons · Premium*? Does every sub-label fit on one line?
 9. *Touch mode* (`design/DESIGN.md`, 6.6, #75), with the *Edition* row at Premium and touch on on
    the watch (LIGHT + BACK): *Settings*, *Control mode* to *Touch*; is the submenu below it
    *Buttons*, with the layout? Start a game:

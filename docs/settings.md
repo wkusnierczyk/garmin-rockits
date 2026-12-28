@@ -38,9 +38,16 @@ layout* and *Customise layout A* (named for the current layout), with a row for 
 | Drag | None, Light, Arcade | Arcade | Arcade |
 | Reset best score | asks *Reset the best score?* | | works, as in Premium |
 
+* **Control mode** opens a list of the modes your watch can play, the one in use reading *This one*.
+  Choose one, and it is in use. A mode the edition or the watch's touch keeps from playing as it is
+  has a word under it: *Premium* in Lite, on the modes only Premium plays, and *Touch disabled* in
+  Premium, on Tilt and tap and Touch while the watch's touch is off (below). In Premium a mode
+  marked *Touch disabled* can still be chosen; in Lite choosing a mode marked *Premium* does
+  nothing, and the list stays open.
 * **Lite** has the same menu: every setting is a locked row whose value reads Premium's default
   followed by `· Premium` (`32 · Premium`; *Auto-shield* reads `Off · Premium`, as Lite plays), and
-  selecting it does nothing. *Reset best score* works in both. Lite has no settings on the phone.
+  selecting it does nothing, but on *Control mode*, which shows its list. *Reset best score* works
+  in both. Lite has no settings on the phone.
 * **Rows that cannot act are hidden** on the watch, and come back in their place when they can: the
   four assists while *Auto mode* is off, *Shield recharge* and *Shield bounce* while there is no
   shield (*Shield recharge* with a permanent one too), *Thrust* and *Kick fires* in tilt and tap
@@ -48,9 +55,11 @@ layout* and *Customise layout A* (named for the current layout), with a row for 
   one with a touch screen, and is not shown on a watch with neither. *Shake restarts wave* is not
   shown on a watch without an accelerometer.
 * **With the watch's touch turned off** (in its settings, or by its hot key, LIGHT and BACK on many
-  watches), *Control mode* still offers both modes that use the screen, under names that say so:
-  *Tilt and press* for tilt and tap, which then fires by its fire button alone, and *Touch
-  (disabled)* for Touch, which then plays by the buttons. The phone's list keeps the names *Tilt and
+  watches), Premium's *Control mode* still offers both modes that use the screen, marked *Touch
+  disabled* in its list, and its row names them for what is left: *Tilt and press* for tilt and
+  tap, which then fires by its fire button alone, and *Touch (disabled)* for Touch, which then plays
+  by the buttons. Lite's row never says disabled: on a watch with two buttons it reads `Touch ·
+  Premium`. The phone's list keeps the names *Tilt and
   tap* and *Touch*, and plays them the same way. The game reads whether touch is on as the app
   starts, so a change made while it runs shows at its next start.
   [Controls](controls.md#with-touch-turned-off).

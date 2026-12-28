@@ -927,8 +927,10 @@ six listed products without one a string of their own (`resources-notouch`), whi
 read once by `Touch.read` before the game switches anything: off if the watch's touch events are off
 (`getTouchEventsConfiguration`) or the watch says no touch screen is in use (`isTouchScreen`, which
 Garmin documents as false with touch turned off in the watch's settings). `Touch.disabled` is that,
-on a watch that has one; then *Control mode* names the two modes that use the screen *Tilt and press*
-and *Touch (disabled)*, and `Touch.note` picks what the screens between games say is lost.
+on a watch that has one; then Premium's *Control mode* names the two modes that use the screen *Tilt
+and press* and *Touch (disabled)*, its picker marks them *Touch disabled* (`SettingsMenu.markOf`, #150;
+in Lite it marks *Premium* the modes only Premium plays, and takes none), and `Touch.note` picks what
+the screens between games say is lost.
 
 ### Touch mode
 

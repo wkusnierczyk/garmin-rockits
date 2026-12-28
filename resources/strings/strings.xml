@@ -110,6 +110,12 @@
     <string id="PickerThisButton">This button</string>
     <string id="PickerThisOne">This one</string>
     <string id="PickerNothing">Nothing</string>
+    <!-- Control mode's picker (#150): under a mode, why it does not play as it is: only Premium plays
+         it, in Lite; the watch's touch is turned off, in Premium. On the mode the row has, after This
+         one. -->
+    <string id="PickerPremium">Premium</string>
+    <string id="PickerTouchDisabled">Touch disabled</string>
+    <string id="PickerThisOneMarked">This one · $1$</string>
     <!-- Reset best score, a row of the watch menu in every edition (14), and its question. -->
     <string id="MenuResetBest">Reset best score</string>
     <string id="ResetBestConfirm">Reset the best score?</string>

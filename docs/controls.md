@@ -104,9 +104,9 @@ held fire button does, with no brake. The layout is not used then.
   game next reads the settings.
 * The other two buttons do nothing, though a long UP still opens the menu.
 
-On the watch, *Settings*, *Control mode* picks the mode, and the submenu under it (*Buttons* or
-*Tilt and tap*) has that mode's settings: for tilt and tap, *Nose up*, *Level button* and *Fire
-button*. On a watch without an accelerometer the mode is not offered.
+On the watch, *Settings*, *Control mode* lists the modes to choose from, and the submenu under it
+(*Buttons* or *Tilt and tap*) has that mode's settings: for tilt and tap, *Nose up*, *Level button*
+and *Fire button*. On a watch without an accelerometer the mode is not offered.
 
 ## Touch
 
@@ -129,7 +129,8 @@ those listed.
 
 A watch's touch screen can be turned off in its settings, or by a hot key (LIGHT and BACK together on
 many watches). The game never turns it back on. Both modes that use the screen stay in *Control
-mode*, and are named for what is left of them:
+mode*'s list, marked *Touch disabled*, and can be chosen; once chosen, Premium's row names them for
+what is left of them:
 
 * **Tilt and press**, tilt and tap with touch off: tilt steers as before, and the fire button fires;
   a tap does nothing.

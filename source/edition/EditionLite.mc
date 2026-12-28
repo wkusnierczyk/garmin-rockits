@@ -21,9 +21,10 @@ module Edition {
         return true;
     }
 
-    // Whether the Touch control mode is offered. Lite only shows it.
+    // Whether the Touch control mode is offered. Lite only shows it, in Control mode's picker, and
+    // only on a watch with a touch screen, as Premium (#150).
     function hasTouchScreen() as Boolean {
-        return true;
+        return Layouts.touchScreen();
     }
 
     function config() as Config {
