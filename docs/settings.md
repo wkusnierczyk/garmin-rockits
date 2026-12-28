@@ -47,6 +47,13 @@ layout* and *Customise layout A* (named for the current layout), with a row for 
   mode. *Control mode* offers tilt and tap only on a watch with an accelerometer, and Touch only on
   one with a touch screen, and is not shown on a watch with neither. *Shake restarts wave* is not
   shown on a watch without an accelerometer.
+* **With the watch's touch turned off** (in its settings, or by its hot key, LIGHT and BACK on many
+  watches), *Control mode* still offers both modes that use the screen, under names that say so:
+  *Tilt and press* for tilt and tap, which then fires by its fire button alone, and *Touch
+  (disabled)* for Touch, which then plays by the buttons. The phone's list keeps the names *Tilt and
+  tap* and *Touch*, and plays them the same way. The game reads whether touch is on as the app
+  starts, so a change made while it runs shows at its next start.
+  [Controls](controls.md#with-touch-turned-off).
 * **On a watch with two buttons**, START and BACK (the Venu 3 and 4, the vívoactive 5 and 6, the
   Approach S72; [Controls](controls.md#watches-with-two-buttons)): *Control mode* offers *Touch*, the
   default there, and *Tilt and tap*, not *Buttons*; the phone's list offers the same two there. Touch

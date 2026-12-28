@@ -3,8 +3,8 @@
 
     python3 tools/device-table.py            (make check-device-table: exits 1 if the table is not current,
                                               or the manifest is not the products the rule selects)
-    python3 tools/device-table.py --write    (make device-table: rewrite it, and monkey.jungle's
-                                              two-button mapping)
+    python3 tools/device-table.py --write    (make device-table: rewrite it, and the jungles' two-button
+                                              and no-touch mappings)
     python3 tools/device-table.py --list     (the products the rule selects, for the three manifests)
 
 One row per product in manifest.xml, from its device definition: the watch's name, the screen, the
@@ -34,6 +34,13 @@ definition sends no menu at all, the game timing BACK's hold; resources-two-menu
 held BACK is the firmware's onMenu. And the same products' settings overlay in premium.jungle and
 dev.jungle, premium/resources-two/, whose phone settings and defaults replace Premium's there: no
 Buttons mode, the level and fire buttons START and BACK alone (make check-settings checks it).
+
+And monkey.jungle's no-touch mapping (#148): resources-notouch/ for each listed product whose definition
+has no touch screen (simulator.json's display.isTouch), which tells the game so at build time
+(source/Layouts.mc, touchScreen): there Premium offers no Touch control mode, and the game reads no
+touch to be turned off. Not System.DeviceSettings.isTouchScreen, which is false on a watch that has a
+touch screen whose player turned it off (Garmin's DeviceSettings page), and true on some with touch off
+(Garmin's bug CIQQA-3248).
 
 Needs nothing but Python 3 and the device definitions the SDK manager downloads (tools/ci-devices.py
 finds them: macOS's, then Linux's, or CIQ_DEVICES).
@@ -70,6 +77,8 @@ OVERLAYS = [REPO / 'premium.jungle', REPO / 'dev.jungle']
 OVERLAY = 'premium/resources-two'
 JUNGLE_BEGIN = '# BEGIN generated two-button mapping -- tools/device-table.py'
 JUNGLE_END = '# END generated two-button mapping'
+NOTOUCH_BEGIN = '# BEGIN generated no-touch mapping -- tools/device-table.py'
+NOTOUCH_END = '# END generated no-touch mapping'
 
 BEGIN = '<!-- BEGIN generated device table -- tools/device-table.py; regenerate with: make device-table -->'
 END = '<!-- END generated device table -->'
@@ -91,9 +100,14 @@ def buttons(s):
     pressed = {k['id'] for k in keys if not k.get('isHold')}
     if FIVE <= ids:
         return 'five'
-    if s.get('display', {}).get('isTouch') and pressed == TWO:
+    if touch(s) and pressed == TWO:
         return 'two'
     return None
+
+
+def touch(s):
+    """Whether a simulator.json's screen is a touch screen."""
+    return bool(s.get('display', {}).get('isTouch'))
 
 
 def menu_held(s):
@@ -127,13 +141,28 @@ def overlay_block(root, ids):
     return lines + [JUNGLE_END]
 
 
+def notouch_block(root, ids):
+    """monkey.jungle's no-touch mapping, markers included, as lines."""
+    lines = [NOTOUCH_BEGIN,
+             '# The products whose screen is no touch screen (design/DESIGN.md, 3.1): resources-notouch, so that',
+             '# the game knows it at build time, not from isTouchScreen, which is false with touch turned off.',
+             '# Regenerate with: make device-table']
+    for p in sorted(ids):
+        s = simulator(root, p)
+        if s is not None and not touch(s):
+            lines.append(f'{p}.resourcePath = $({p}.resourcePath);resources-notouch')
+    return lines + [NOTOUCH_END]
+
+
 def jungle_replaced(text, lines):
-    """monkey.jungle with its two-button mapping replaced by lines, or appended if it has none."""
+    """A jungle with the generated mapping lines' markers name replaced by lines, or appended if it has
+    none."""
+    begin, end = lines[0], lines[-1]
     old = text.splitlines()
-    if JUNGLE_BEGIN not in old:
+    if begin not in old:
         return '\n'.join(old + [''] + lines) + '\n'
-    b = old.index(JUNGLE_BEGIN)
-    e = old.index(JUNGLE_END, b)
+    b = old.index(begin)
+    e = old.index(end, b)
     return '\n'.join(old[:b] + lines + old[e + 1:]) + '\n'
 
 
@@ -216,10 +245,14 @@ def main(argv):
     ids = ci.products(REPO / 'manifest.xml')
     text = DOC.read_text(encoding='utf-8')
     want = replaced(text, table(root, ids))
-    jungles = {JUNGLE: jungle_block(root, ids)}
-    jungles.update({j: overlay_block(root, ids) for j in OVERLAYS})
-    jungles = {j: (j.read_text(encoding='utf-8'), lines) for j, lines in jungles.items()}
-    jungles = {j: (old, jungle_replaced(old, lines)) for j, (old, lines) in jungles.items()}
+    blocks = {JUNGLE: [jungle_block(root, ids), notouch_block(root, ids)]}
+    blocks.update({j: [overlay_block(root, ids)] for j in OVERLAYS})
+    jungles = {}
+    for j, each in blocks.items():
+        old = want_j = j.read_text(encoding='utf-8')
+        for lines in each:
+            want_j = jungle_replaced(want_j, lines)
+        jungles[j] = (old, want_j)
     unlisted = [p for p in selected(root) if p not in ids]
     if unlisted:
         print('the rule selects products the manifest does not list (design/DESIGN.md, 3.3); add them to the\n'
@@ -229,7 +262,7 @@ def main(argv):
         DOC.write_text(want, encoding='utf-8')
         for j, (_, want_j) in jungles.items():
             j.write_text(want_j, encoding='utf-8')
-        print('docs/devices.md: the device table written; the jungles: the two-button mappings written.')
+        print('docs/devices.md: the device table written; the jungles: the two-button and no-touch mappings written.')
         return 0
     status = 0
     if want == text:
@@ -239,9 +272,9 @@ def main(argv):
         status = 1
     for j, (old, want_j) in jungles.items():
         if want_j == old:
-            print(f'{j.name}: the two-button mapping is current.')
+            print(f'{j.name}: the generated mappings are current.')
         else:
-            print(f'{j.name}: the two-button mapping is not current. Regenerate it with: make device-table', file=sys.stderr)
+            print(f'{j.name}: the generated mappings are not current. Regenerate them with: make device-table', file=sys.stderr)
             status = 1
     return status
 

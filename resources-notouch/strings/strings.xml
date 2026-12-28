@@ -1,0 +1,6 @@
+<!-- The watch has no touch screen, for the game at build time (design/DESIGN.md, 3.1, #148): no Touch
+     control mode, and no touch to be turned off. On the products monkey.jungle's no-touch mapping
+     names (make device-table). -->
+<resources>
+    <string id="WatchTouch">none</string>
+</resources>

@@ -355,10 +355,13 @@ class Probe extends NoProbe {
                     + (System.getTimer() - _since) / 60000 + " min"] as Array<String>;
         } else if (_page == 3) {
             // The buttons as the watch reports them, its touch screen, and the game's build-time
-            // answer, for the owner to read on any watch (6.7, #44), then the events.
+            // answer, for the owner to read on any watch (6.7, #44); then the game's touch screen,
+            // the build-time fact, and whether it reads touch as turned off (#148); then the events.
             var settings = System.getDeviceSettings();
             lines = ["keys " + settings.inputButtons + (settings.isTouchScreen ? " touch" : " no touch")
-                + (Layouts.twoButtons() ? " two" : " five")] as Array<String>;
+                + (Layouts.twoButtons() ? " two" : " five"),
+                !Layouts.touchScreen() ? "screen none" : Touch.disabled() ? "screen touch, off" : "screen touch, on"]
+                as Array<String>;
             lines.addAll(_events);
         } else if (_page == TOUCH_PAGE) {
             lines = touchPage();

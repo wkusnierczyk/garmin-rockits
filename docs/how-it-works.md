@@ -920,6 +920,16 @@ It switches only while the game has the screen: called from the view's `onHide`,
 screen is how the ship turns, so touch stays on in play in both of its modes; a player who turned it
 off is told so on the title and game-over screens, and the ship then only fires and kicks.
 
+Whether the watch *has* a touch screen and whether its player turned touch *off* are two questions
+(#148). The first is the watch's, fixed at build time as its buttons are: `make device-table` gives the
+six listed products without one a string of their own (`resources-notouch`), which
+`Layouts.touchScreen` reads, and Premium offers Touch wherever it says yes. The second is the player's,
+read once by `Touch.read` before the game switches anything: off if the watch's touch events are off
+(`getTouchEventsConfiguration`) or the watch says no touch screen is in use (`isTouchScreen`, which
+Garmin documents as false with touch turned off in the watch's settings). `Touch.disabled` is that,
+on a watch that has one; then *Control mode* names the two modes that use the screen *Tilt and press*
+and *Touch (disabled)*, and `Touch.note` picks what the screens between games say is lost.
+
 ### Touch mode
 
 Premium's Touch mode turns the ship by a drag, as a dial turns, rather than by a swipe: the watch

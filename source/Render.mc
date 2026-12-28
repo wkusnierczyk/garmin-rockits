@@ -42,9 +42,11 @@ class Render {
     private var _wave as String;
     private var _best as String;
     private var _hint as String;
-    // A two-button watch's notice, under the title and the final score, while touch is off (#44).
-    private var _note as String;
-    private var _noteFont as Graphics.FontType = Graphics.FONT_SMALL;
+    // The notices under the title and the final score while touch is off (#44, #148), by Touch.note's
+    // codes less one, and their fonts.
+    private var _notes as Array<String>;
+    private var _noteFonts as Array<Graphics.FontType> =
+        [Graphics.FONT_SMALL, Graphics.FONT_SMALL, Graphics.FONT_SMALL] as Array<Graphics.FontType>;
     // The score and the wave as texts, made again only when they change.
     private var _scoreOf as Number = 0;
     private var _scoreText as String = "0";
@@ -64,7 +66,8 @@ class Render {
         _best = string(Rez.Strings.BestScore);
         // A two-button watch's menu is a held BACK (6.1, #44).
         _hint = string(Layouts.twoButtons() ? Rez.Strings.TitleHintBack : Rez.Strings.TitleHint);
-        _note = string(Rez.Strings.TouchOffNote);
+        _notes = [string(Rez.Strings.TouchOffNote), string(Rez.Strings.TouchOffButtonsNote),
+            string(Rez.Strings.TouchOffTiltNote)] as Array<String>;
     }
 
     private function string(id as ResourceId) as String {
@@ -85,7 +88,9 @@ class Render {
         _labelFont = fontFor(dc, 0.04, null);
         _promptFont = fontFor(dc, 0.06, null);
         _hintFont = fontFor(dc, 0.045, _hint);
-        _noteFont = fontFor(dc, 0.045, _note);
+        for (var i = 0; i < _notes.size(); i++) {
+            _noteFonts[i] = fontFor(dc, 0.045, _notes[i]);
+        }
     }
 
     private function atLeastOne(width as Float) as Number {
@@ -368,11 +373,12 @@ class Render {
         drawNote(dc, g);
     }
 
-    // On a two-button watch in Touch mode whose player turned touch off, the screens between games say
-    // that the ship cannot turn: the game never turns touch on against the player (6.6, #44).
+    // In Touch or tilt and tap mode on a watch whose player turned touch off, the screens between games
+    // say what that takes away: the game never turns touch on against the player (6.6, 6.7, #44, #148).
     private function drawNote(dc as Graphics.Dc, g as Game) as Void {
-        if (g.cfg.touch && Touch.start == false && Layouts.twoButtons()) {
-            write(dc, _c, _c + _w * 0.24, _noteFont, _palette.accent, _note);
+        var note = Touch.note(g.cfg);
+        if (note != Touch.NO_NOTE) {
+            write(dc, _c, _c + _w * 0.24, _noteFonts[note - 1], _palette.accent, _notes[note - 1]);
         }
     }
 

@@ -120,6 +120,32 @@ class PremiumConfigTest {
         return true;
     }
 
+    // A watch whose touch is turned off plays Touch still, its buttons keeping the layout, and tilt
+    // and tap as tilt and tap (#148); a product without a touch screen plays Touch as buttons, and
+    // tilt and tap as before.
+    (:test)
+    static function touchTurnedOffStillPlaysTheMode(logger as Test.Logger) as Boolean {
+        Check.five();
+        try {
+            Check.touch(true, true);
+            var buttons = with("steer", 0);
+            var touch = with("steer", 2);
+            Test.assert(touch.touch && !touch.tilt);
+            Test.assertEqual(touch.buttons.toString(), buttons.buttons.toString());
+            var tilt = with("steer", 1);
+            Test.assert(tilt.tilt == Edition.hasAccelerometer() && !tilt.touch);
+            Check.touch(false, true);
+            touch = with("steer", 2);
+            Test.assert(!touch.touch && !touch.tilt);
+            Test.assertEqual(touch.buttons.toString(), buttons.buttons.toString());
+            tilt = with("steer", 1);
+            Test.assert(tilt.tilt == Edition.hasAccelerometer() && !tilt.touch);
+        } finally {
+            Check.touchOn();
+        }
+        return true;
+    }
+
     // On a round touch watch with two buttons (#44) there is no buttons mode: it plays Touch, START
     // firing and BACK kicking whatever the layout; tilt and tap's buttons are fixed, START firing and
     // BACK levelling, whatever is stored (owner, 2026-12-14).

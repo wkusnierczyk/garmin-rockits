@@ -41,6 +41,8 @@ module Layouts {
     // BACK; a test sets them, null reads them again.
     var two as Boolean? = null;
     var heldMenu as Boolean? = null;
+    // Whether the watch has a touch screen; a test sets it, null reads it again.
+    var touch as Boolean? = null;
 
     // The watch's buttons, a build-time fact: five, or on the products monkey.jungle's two-button
     // mapping names, two (#44). From the device definitions (make device-table), never from what a
@@ -58,6 +60,17 @@ module Layouts {
             read();
         }
         return two as Boolean;
+    }
+
+    // Whether the watch has a touch screen, whether its player turned touch off or not: a build-time
+    // fact, from the device definitions as the buttons are (3.1, #148). Six listed products have none,
+    // on which monkey.jungle's no-touch mapping (make device-table) gives WatchTouch its none. Never
+    // isTouchScreen, which is false on a touch screen turned off (Touch.disabled).
+    function touchScreen() as Boolean {
+        if (touch == null) {
+            touch = !(Application.loadResource(Rez.Strings.WatchTouch) as String).equals("none");
+        }
+        return touch as Boolean;
     }
 
     // Whether a two-button watch sends onMenu for a held BACK: `venu3`, `venu3s` and `vivoactive5`,

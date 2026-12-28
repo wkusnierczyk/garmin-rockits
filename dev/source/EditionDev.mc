@@ -1,7 +1,6 @@
 import Toybox.Application.Properties;
 import Toybox.Lang;
 import Toybox.Sensor;
-import Toybox.System;
 
 
 // The development build's answers: either edition's, by the switch in its pause menu, which is a
@@ -27,8 +26,11 @@ module Edition {
         return Sensor has :registerSensorDataListener;
     }
 
+    // Whether the watch has a touch screen, for the Touch control mode (6.6): six of the products
+    // listed have none. The build-time fact, so that a player who turned touch off keeps the mode
+    // (#148); not isTouchScreen, which is false then.
     function hasTouchScreen() as Boolean {
-        return System.getDeviceSettings().isTouchScreen;
+        return Layouts.touchScreen();
     }
 
     function config() as Config {
