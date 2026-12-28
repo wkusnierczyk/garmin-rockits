@@ -926,6 +926,57 @@ class MenuTest {
         return true;
     }
 
+    // The watch's touch turned on or off while the app runs (#152): Control mode's step goes by it as
+    // it is at the step, and the names follow, a Touch taken once touch is on and only shown while it
+    // is off; the menu opened again reads it too. In Lite, whose names never say disabled, nothing
+    // changes.
+    (:test)
+    static function controlModeFollowsTheWatchsTouchWhileTheAppRuns(logger as Test.Logger) as Boolean {
+        Check.five();
+        if (!Edition.isPremium() || !Edition.hasAccelerometer()) {
+            return true;
+        }
+        var steer = PropertyUtils.getChoice("steer", SettingRows.defaultOf("steer"), 3);
+        var view = new SettingsMenuView("Settings", null);
+        try {
+            Properties.setValue("steer", 1);
+            Check.touch(true, true);
+            SettingsMenu.open = view;
+            view.refresh();
+            Test.assertEqual(modeRow(view), "Tilt and press");
+            // Turned on by the hot key: the step takes Touch.
+            Touch.screenReading = true;
+            selectMode(view);
+            Check.equal(SettingsMenu.valueOfKey("steer", true), 2, "Touch taken once touch is on");
+            Test.assertEqual(modeRow(view), "Touch");
+            // Off again: the step goes on to Buttons, then Tilt and press, and Touch only shows.
+            Touch.screenReading = false;
+            selectMode(view);
+            Check.equal(SettingsMenu.valueOfKey("steer", true), 0, "Buttons");
+            selectMode(view);
+            Test.assertEqual(modeRow(view), "Tilt and press");
+            Test.assertEqual(text(itemOf(view, view.findItemById(SettingsMenu.MODE_ID)).getLabel()),
+                "Tilt and press");
+            selectMode(view);
+            Test.assertEqual(modeRow(view), "Touch (disabled)");
+            Check.equal(SettingsMenu.valueOfKey("steer", true), 1, "Touch not stored while off");
+            SettingsMenu.stopShowing();
+            // On again, and the menu opened again: named for it.
+            Touch.screenReading = true;
+            var again = SettingsMenu.build();
+            Test.assertEqual(modeRow(again), "Tilt and tap");
+            Test.assertEqual(text(itemOf(again, again.findItemById(SettingsMenu.MODE_ID)).getLabel()),
+                "Tilt and tap");
+        } finally {
+            SettingsMenu.stopShowing();
+            SettingsMenu.open = null;
+            Check.touchOn();
+            Properties.setValue("steer", steer);
+            (Application.getApp() as App).onSettingsChanged();
+        }
+        return true;
+    }
+
     // The last calls the timer stand-in recorded, as text.
     private static function lastCalls(n as Number) as String {
         var calls = ModeShowTimer.calls as Array<String>;

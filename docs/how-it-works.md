@@ -104,6 +104,13 @@ function onTick() as Void {
     var on = game.playing();
     game.motion.run(on, game.cfg);
     Touch.set(!on || game.cfg.tilt || game.cfg.touch || _app.probe.touch());
+    // Between games, touch as the player left it once set has run: about once a second, the watch's
+    // touch read again, so that a player who turns it on or off sees the notes follow (#152). Never
+    // in play, where the reading allocates and would be the game's own.
+    if (!on && now - _touchReadAt >= TOUCH_READ) {
+        _touchReadAt = now;
+        Touch.refresh();
+    }
     if (on && _mayLight && now - _litAt >= LIGHT) {
         _litAt = now;
         _mayLight = Feedback.light();
@@ -924,9 +931,19 @@ Whether the watch *has* a touch screen and whether its player turned touch *off*
 (#148). The first is the watch's, fixed at build time as its buttons are: `make device-table` gives the
 six listed products without one a string of their own (`resources-notouch`), which
 `Layouts.touchScreen` reads, and Premium offers Touch wherever it says yes. The second is the player's,
-read once by `Touch.read` before the game switches anything: off if the watch's touch events are off
+read first by `Touch.read` before the game switches anything: off if the watch's touch events are off
 (`getTouchEventsConfiguration`) or the watch says no touch screen is in use (`isTouchScreen`, which
-Garmin documents as false with touch turned off in the watch's settings). `Touch.disabled` is that,
+Garmin documents as false with touch turned off in the watch's settings). The player can change it
+while the app runs, and on the owner's epix Pro `isTouchScreen` follows the hot key at once, but it
+follows the game's own `configureTouchEvents` too *(proved, #152)*: in a Buttons game, where the
+game turned touch off, it reads false. So `Touch.refresh` reads again only while the game has touch
+as the player left it, `Touch.on == Touch.start`, and never in play, where `getDeviceSettings` would
+allocate at every frame: as the settings menu shows (`SettingsMenu.build`, `SettingsMenuView.onShow`),
+at each step of *Control mode* (`SettingsMenu.stepMode`), as the game's view shows, and about once a
+second on the title and game-over screens (`GameView.onTick`, after that frame's `Touch.set`). A
+reading taken sets both `start` and `on`, and asks the watch for nothing: one that turned on finds
+the watch's touch on already, and one that turned off is the player's, which `Touch.set` never
+undoes, its `want && start` asking for touch on no more. `Touch.disabled` is that,
 on a watch that has one; then Premium's *Control mode* names the two modes that use the screen *Tilt
 and press* and *Touch (disabled)*, and `Touch.note` picks what the screens between games say is lost.
 

@@ -28,7 +28,9 @@ import Toybox.WatchUi;
 // buttons fixed too, START firing and BACK levelling (owner, 2026-12-14).
 //
 // With the watch's touch turned off, both modes stay offered wherever the watch has a touch screen,
-// and read Tilt and press and Touch (disabled) in Premium (owner, 2026-12-28, #148).
+// and read Tilt and press and Touch (disabled) in Premium (owner, 2026-12-28, #148). The watch's touch
+// is read again as the menu shows and at each step of Control mode, so that a player who turns it on
+// or off while the app runs sees the names follow (#152).
 //
 // Control mode steps through every mode the watch can play, the ones the edition or the watch's
 // touch keeps it from playing marked: in Lite every mode but its own, Tilt and tap · Premium and
@@ -73,8 +75,10 @@ module SettingsMenu {
     // The one timer that puts the row back, stopped and started again, stopped as the menu goes.
     var showTimer as ModeShowTimer? = null;
 
-    // The main list, which follows the settings: its rows come and go as they change.
+    // The main list, which follows the settings: its rows come and go as they change. The watch's
+    // touch read again first, so that its rows are named for it as it is now (#152).
     function build() as SettingsMenuView {
+        Touch.refresh();
         return new SettingsMenuView(Rez.Strings.MenuSettings, null);
     }
 
@@ -520,12 +524,15 @@ module SettingsMenu {
     // Select on Control mode (owner, 2026-12-28, #150): the next mode the watch can play, from the one
     // shown. One the edition plays is taken, stored if it is not the mode the row has; one it cannot is
     // shown for SHOW_MS and stored never, a select meanwhile stepping on from it. Lite, whose one
-    // mode it plays is its own, never writes. Whether the row changed.
+    // mode it plays is its own, never writes. Whether the row changed. The watch's touch is read again
+    // first (#152), so that the step goes by it as it is now, turned on or off since the menu opened;
+    // every way out refreshes the open menu, so that its names follow it too.
     function stepMode(premium as Boolean) as Boolean {
         var row = SettingRows.indexOf("steer");
         if (row < 0 || !offered("steer")) {
             return false;
         }
+        Touch.refresh();
         var now = valueOf(row, premium);
         var shown = showing;
         var next = nextAfter(row, shown != null ? shown : now, premium);
@@ -714,9 +721,12 @@ class SettingsMenuView extends WatchUi.Menu2 {
         }
     }
 
+    // Shown, opened or back from a submenu, a picker or another app: named for the watch's touch as it
+    // is now (#152).
     function onShow() as Void {
         Menu2.onShow();
         SettingsMenu.open = self;
+        Touch.refresh();
         refresh();
     }
 
