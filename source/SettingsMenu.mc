@@ -71,7 +71,7 @@ module SettingsMenu {
     // The mode the row shows instead of its own, stepped onto and not taken, or null.
     var showing as Number? = null;
     // The one timer that puts the row back, stopped and started again, stopped as the menu goes.
-    var showTimer as Timer.Timer? = null;
+    var showTimer as ModeShowTimer? = null;
 
     // The main list, which follows the settings: its rows come and go as they change.
     function build() as SettingsMenuView {
@@ -555,7 +555,7 @@ module SettingsMenu {
     function restartShowing() as Void {
         var timer = showTimer;
         if (timer == null) {
-            timer = new Timer.Timer();
+            timer = new ModeShowTimer();
             showTimer = timer;
         }
         timer.stop();
@@ -719,6 +719,49 @@ class SettingsMenuView extends WatchUi.Menu2 {
 }
 
 
+// Control mode's one timer (#150): the watch's Timer.Timer, made at the first start. A test sets
+// calls, and each start and stop is recorded there instead, the callback kept for the test to call,
+// the watch's timer left alone; null, as in every build that is not a test's, it is the watch's.
+class ModeShowTimer {
+
+    static var calls as Array<String>? = null;
+    static var callback as (Method() as Void)? = null;
+
+    private var _timer as Timer.Timer? = null;
+
+    function initialize() {
+    }
+
+    function start(done as Method() as Void, ms as Number, repeat as Boolean) as Void {
+        var record = calls;
+        if (record != null) {
+            record.add("start " + ms + (repeat ? " repeat" : " once"));
+            callback = done;
+            return;
+        }
+        var timer = _timer;
+        if (timer == null) {
+            timer = new Timer.Timer();
+            _timer = timer;
+        }
+        timer.start(done, ms, repeat);
+    }
+
+    function stop() as Void {
+        var record = calls;
+        if (record != null) {
+            record.add("stop");
+            return;
+        }
+        var timer = _timer;
+        if (timer != null) {
+            timer.stop();
+        }
+    }
+
+}
+
+
 // The timer's callback that ends Control mode's showing (#150): a Method needs an object, and a
 // module's function has none.
 class ModeShowEnd {
@@ -757,6 +800,12 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId() as String;
         var premium = Edition.isPremium();
+        if (!id.equals("steer")) {
+            // Control mode's row back at once, before anything covers the list or another row
+            // changes (#150); the list's onHide does it too, as the menu goes.
+            SettingsMenu.stopShowing();
+            SettingsMenu.refresh();
+        }
         if (id.equals(SettingsMenu.MODE_ID)) {
             push(item, SettingsMenu.modeItems(premium));
         } else if (id.equals(SettingsMenu.CUSTOMISE_ID)) {
@@ -767,7 +816,7 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
         } else if (SettingsMenu.picks(id, premium)) {
             // Over this submenu, which hides: the choice reaches it as the picker's parent.
             var picker = new ChoicePickerView(id, _view);
-            WatchUi.pushView(picker, new ChoicePickerDelegate(picker), WatchUi.SLIDE_IMMEDIATE);
+            over(picker, new ChoicePickerDelegate(picker));
         } else {
             SettingsMenu.step(id);
         }
@@ -775,7 +824,12 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     private function push(item as WatchUi.MenuItem, items as Array<Number>) as Void {
         var view = new SettingsMenuView(item.getLabel(), items);
-        WatchUi.pushView(view, new SettingsMenuDelegate(view), WatchUi.SLIDE_IMMEDIATE);
+        over(view, new SettingsMenuDelegate(view));
+    }
+
+    // A submenu or a picker over this menu. A test stands in for it, having no view stack to push onto.
+    function over(view as WatchUi.Menu2, delegate as WatchUi.Menu2InputDelegate) as Void {
+        WatchUi.pushView(view, delegate, WatchUi.SLIDE_IMMEDIATE);
     }
 
 }

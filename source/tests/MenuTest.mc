@@ -926,6 +926,100 @@ class MenuTest {
         return true;
     }
 
+    // The last calls the timer stand-in recorded, as text.
+    private static function lastCalls(n as Number) as String {
+        var calls = ModeShowTimer.calls as Array<String>;
+        return calls.slice(calls.size() - n, null).toString();
+    }
+
+    // Control mode's one timer (#150), its watch's calls recorded: a shown step starts it once for
+    // 3000 ms, stopping it first; a later shown step stops and starts the same one again; its
+    // callback, through ModeShowEnd.fire, puts the row back; it stops as the list hides and as a
+    // submenu covers it; and a callback after the menu went touches nothing.
+    (:test)
+    static function controlModesTimerIsOneAndStopsAsTheMenuGoes(logger as Test.Logger) as Boolean {
+        Check.five();
+        var premium = Edition.isPremium();
+        if (premium && !Edition.hasAccelerometer()) {
+            return true;
+        }
+        var steer = premium ? PropertyUtils.getChoice("steer", SettingRows.defaultOf("steer"), 3) : 0;
+        var view = new SettingsMenuView("Settings", null);
+        try {
+            Check.touch(true, true);
+            if (premium) {
+                // Tilt and press stored, so that the next step shows Touch (disabled).
+                Properties.setValue("steer", 1);
+            }
+            var own = premium ? "Tilt and press" : "Buttons";
+            ModeShowTimer.calls = [] as Array<String>;
+            ModeShowTimer.callback = null;
+            SettingsMenu.showTimer = null;
+            SettingsMenu.open = view;
+            view.refresh();
+            Test.assertEqual(modeRow(view), own);
+            selectMode(view);
+            Test.assert(SettingsMenu.showing != null);
+            Test.assertEqual((ModeShowTimer.calls as Array<String>).toString(), ["stop", "start 3000 once"].toString());
+            var timer = SettingsMenu.showTimer;
+            Test.assert(timer != null);
+            // On to the next shown step: the same timer, stopped and started again.
+            selectMode(view);
+            for (var i = 0; i < 3 && SettingsMenu.showing == null; i++) {
+                selectMode(view);
+            }
+            Test.assert(SettingsMenu.showing != null);
+            Test.assert(SettingsMenu.showTimer == timer);
+            Test.assertEqual(lastCalls(2), ["stop", "start 3000 once"].toString());
+            // The time up: the callback the timer was given puts the row back.
+            (ModeShowTimer.callback as Method() as Void).invoke();
+            Test.assert(SettingsMenu.showing == null);
+            Test.assertEqual(modeRow(view), SettingsMenu.subLabel(SettingRows.indexOf("steer"),
+                SettingsMenu.valueOf(SettingRows.indexOf("steer"), premium), premium));
+            Test.assertEqual(lastCalls(1), ["stop"].toString());
+            // The list hidden while a mode shows: the timer stops.
+            while (SettingsMenu.showing == null) {
+                selectMode(view);
+            }
+            var calls = (ModeShowTimer.calls as Array<String>).size();
+            view.onHide();
+            Test.assert(SettingsMenu.showing == null);
+            Check.equal((ModeShowTimer.calls as Array<String>).size(), calls + 1, "one call on hiding");
+            Test.assertEqual(lastCalls(1), ["stop"].toString());
+            // A submenu over the list while a mode shows: the timer stops before it is pushed.
+            SettingsMenu.open = view;
+            view.refresh();
+            while (SettingsMenu.showing == null) {
+                selectMode(view);
+            }
+            var delegate = new MenuDelegateStub(view);
+            delegate.onSelect(view.getItem(view.findItemById(SettingsMenu.MODE_ID)) as WatchUi.MenuItem);
+            Check.equal(delegate.covered, 1, "the submenu pushed");
+            Test.assert(SettingsMenu.showing == null);
+            Test.assertEqual(lastCalls(1), ["stop"].toString());
+            // The menu gone: a late callback touches nothing.
+            view.onHide();
+            var stored = SettingsMenu.valueOf(SettingRows.indexOf("steer"), premium);
+            SettingsMenu.tried = null;
+            (ModeShowTimer.callback as Method() as Void).invoke();
+            Test.assert(SettingsMenu.showing == null && SettingsMenu.open == null);
+            Check.equal(SettingsMenu.valueOf(SettingRows.indexOf("steer"), premium), stored, "nothing stored");
+            Test.assert(SettingsMenu.tried == null);
+        } finally {
+            SettingsMenu.stopShowing();
+            ModeShowTimer.calls = null;
+            ModeShowTimer.callback = null;
+            SettingsMenu.showTimer = null;
+            SettingsMenu.open = null;
+            Check.touchOn();
+            if (premium) {
+                Properties.setValue("steer", steer);
+                (Application.getApp() as App).onSettingsChanged();
+            }
+        }
+        return true;
+    }
+
     // On a round touch watch with two buttons (#44): Lite shows Control mode at Touch, locked, with no
     // submenu; Premium offers Touch and Tilt and tap, no Buttons, Touch with no submenu and tilt and
     // tap's with Nose up alone, its level and fire buttons fixed (owner, 2026-12-14).
@@ -1328,6 +1422,24 @@ class PickerDelegateStub extends ChoicePickerDelegate {
 
     function leave() as Void {
         left++;
+    }
+
+}
+
+
+// The settings menu's delegate with a view pushed over it counted rather than pushed: a test has
+// no view stack (#150).
+(:test)
+class MenuDelegateStub extends SettingsMenuDelegate {
+
+    var covered as Number = 0;
+
+    function initialize(view as SettingsMenuView) {
+        SettingsMenuDelegate.initialize(view);
+    }
+
+    function over(view as WatchUi.Menu2, delegate as WatchUi.Menu2InputDelegate) as Void {
+        covered++;
     }
 
 }

@@ -327,14 +327,19 @@ function steerAvailable(v) { return tier === 'lite' ? v === liteSteer() : !(v ==
 // Control mode's radios step as the watch's row does (#150): a mode the edition or the watch's touch keeps
 // from playing shows checked for 3 s, then the radios read the mode in use again; it is never stored, and
 // Lite stores nothing.
+// The mode shown is kept apart from the stored one, as the watch's row keeps it, so that a refresh in the
+// three seconds (another setting changed) shows it still; it goes when the time is up or a mode is taken.
 const SHOW_MS = 3000;
-let showTimer = null;
+let showTimer = null, shownSteer = null;
+function stopShowing() { clearTimeout(showTimer); showTimer = null; shownSteer = null; }
 function chooseSetting(key, val) {
   if (key !== 'steer') { setSetting(key, val); return; }
-  clearTimeout(showTimer); showTimer = null;
+  stopShowing();
   if (!steerAvailable(val)) {
+    shownSteer = val;
     log('settings', '', steerLabel(val) + ' shown for 3 s, not taken');
-    showTimer = setTimeout(() => { showTimer = null; refreshSettingsUI(); }, SHOW_MS);
+    showTimer = setTimeout(() => { stopShowing(); refreshSettingsUI(); }, SHOW_MS);
+    refreshSettingsUI();
     return;
   }
   if (tier === 'lite') { refreshSettingsUI(); return; }
@@ -679,6 +684,7 @@ function touchMode() { return S.steer === 'touch' || (two() && S.steer !== 'tilt
 
 function applyTier(next) {
   if (next === tier) return;
+  stopShowing(); // what Lite or Premium cannot take is the edition's: a switch ends the showing
   if (next === 'lite') {
     P = Object.assign({}, S);
     tier = 'lite';
@@ -720,7 +726,8 @@ function refreshSettingsUI() {
     // On two buttons Buttons is not offered, and the level and fire buttons are fixed, hidden (#44).
     const absent = v => two() && f.key === 'steer' && v === 'buttons';
     if (two() && (f.key === 'tiltLevel' || f.key === 'tiltFire')) fieldEls[f.key].hidden = true;
-    fieldEls[f.key].querySelectorAll('input').forEach(i => { i.disabled = off || absent(i.value); i.checked = played(f.key) === i.value; });
+    const value = f.key === 'steer' && shownSteer ? shownSteer : played(f.key);
+    fieldEls[f.key].querySelectorAll('input').forEach(i => { i.disabled = off || absent(i.value); i.checked = value === i.value; });
     fieldEls[f.key].querySelectorAll('button').forEach(b => { b.disabled = off; });
   }
   // The modes named and marked as the watch's Control mode names them: in Premium with its touch off,
@@ -783,6 +790,7 @@ function setSetting(key, val) {
   const peer = key === 'tiltLevel' ? 'tiltFire' : key === 'tiltFire' ? 'tiltLevel' : null;
   if (peer && old !== val && S[peer] === val) S[peer] = old;
   if (key === 'watch') releaseAllPhysical();
+  if (key === 'watch' || key === 'touchScreen') stopShowing(); // the modes on offer change
   clearHeld();
   saveSettings();
   refreshSettingsUI();
