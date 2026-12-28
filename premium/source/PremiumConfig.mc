@@ -131,8 +131,10 @@ class PremiumConfig extends Config {
     function initialize() {
         Config.initialize();
         // Never without the accelerometer: tilt mode has no button that turns (11.2). Touch never
-        // without a touch screen; either falls back to buttons. A two-button watch has no buttons
-        // mode: it plays Touch for it, and for tilt and tap without the accelerometer (#44).
+        // without a touch screen; either falls back to buttons. A touch screen turned off is still
+        // one: Touch plays, turning nothing, its buttons keeping the layout (#148). A two-button
+        // watch has no buttons mode: it plays Touch for it, and for tilt and tap without the
+        // accelerometer (#44).
         var steer = read("steer", 3);
         var two = Layouts.twoButtons();
         tilt = Edition.hasAccelerometer() && steer == 1;

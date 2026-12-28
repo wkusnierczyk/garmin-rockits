@@ -25,6 +25,9 @@ import Toybox.WatchUi;
 // Buttons; Touch has no submenu, its two buttons being fixed, and tilt and tap's has Nose up alone, its
 // buttons fixed too, START firing and BACK levelling (owner, 2026-12-14).
 //
+// With the watch's touch turned off, both modes stay offered wherever the watch has a touch screen,
+// and read Tilt and press and Touch (disabled) (owner, 2026-12-28, #148).
+//
 // A row that cannot act is hidden, and comes back in its place when it can (#56): the four assists,
 // Auto-shield among them (#70), with Auto mode off, Shield recharge and Shield bounce with no shield,
 // Shield recharge with a permanent one too, Thrust and Kick fires in tilt and tap mode. Each follows the row that governs it, so nothing above
@@ -90,8 +93,9 @@ module SettingsMenu {
     }
 
     // The control mode the game plays for a stored one: tilt and tap needs the accelerometer and
-    // Touch a touch screen; without, the game plays buttons, 0 (3.1, 6.6). A two-button watch has no
-    // buttons mode: it plays Touch, 2, instead (#44).
+    // Touch a touch screen, the watch's, whether its touch is turned off or not (#148); without, the
+    // game plays buttons, 0 (3.1, 6.6). A two-button watch has no buttons mode: it plays Touch, 2,
+    // instead (#44).
     function playedMode(value as Number, accelerometer as Boolean, touchScreen as Boolean, two as Boolean) as Number {
         var played = (value == 1 && !accelerometer) || (value == 2 && !touchScreen) ? 0 : value;
         return two && played == 0 && touchScreen ? 2 : played;
@@ -123,10 +127,19 @@ module SettingsMenu {
 
     // The text under a row's name, for a value of the setting.
     function subLabel(row as Number, value as Number, premium as Boolean) as String {
-        var text = Application.loadResource(SettingRows.valuesOf(row)[value]) as String;
+        var text = Application.loadResource(valueName(row, value)) as String;
         return premium
             ? text
             : Lang.format(Application.loadResource(Rez.Strings.LockedValue) as String, [text]);
+    }
+
+    // A value's name on the watch: the phone's, but the two control modes that use the screen while
+    // the watch's touch is turned off, Tilt and press and Touch (disabled) (owner, 2026-12-28, #148).
+    function valueName(row as Number, value as Number) as ResourceId {
+        if (SettingRows.KEYS[row].equals("steer") && (value == 1 || value == 2) && Touch.disabled()) {
+            return value == 1 ? Rez.Strings.SteerTiltAndPress : Rez.Strings.SteerTouchDisabled;
+        }
+        return SettingRows.valuesOf(row)[value];
     }
 
     // A row's name on the watch: in a submenu, short, since the submenu says whose it is; elsewhere
@@ -156,7 +169,7 @@ module SettingsMenu {
     // The name of an item that is no setting.
     function labelOf(item as Number, premium as Boolean) as String or ResourceId {
         if (item == MODE) {
-            return tiltMode(premium) ? Rez.Strings.SteerTiltAndTap : Rez.Strings.SteerButtons;
+            return tiltMode(premium) ? valueName(SettingRows.indexOf("steer"), 1) : Rez.Strings.SteerButtons;
         }
         if (item == CUSTOMISE) {
             return Lang.format(Application.loadResource(Rez.Strings.MenuCustomise) as String,
@@ -272,7 +285,7 @@ module SettingsMenu {
     }
 
     // Whether the watch has what a setting needs: the control mode a second mode, by the
-    // accelerometer or the touch screen, and the shake the accelerometer.
+    // accelerometer or the touch screen, turned off or not (#148), and the shake the accelerometer.
     function offered(key as String) as Boolean {
         if (key.equals("steer")) {
             return Edition.hasAccelerometer() || Edition.hasTouchScreen();
@@ -306,9 +319,9 @@ module SettingsMenu {
     }
 
     // The values select steps through, or a picker lists: all of a setting's, but the control modes
-    // the watch cannot play, tilt and tap without the accelerometer, Touch without a touch screen and
-    // Buttons on a two-button watch. The level and fire buttons offer every button too, and a choice
-    // the other has swaps the two (#69).
+    // the watch cannot play, tilt and tap without the accelerometer, Touch without a touch screen (one
+    // whose touch is turned off has one, #148) and Buttons on a two-button watch. The level and fire
+    // buttons offer every button too, and a choice the other has swaps the two (#69).
     function choicesOf(row as Number, premium as Boolean) as Array<Number> {
         var steer = SettingRows.KEYS[row].equals("steer");
         var two = Layouts.twoButtons();
@@ -655,10 +668,10 @@ class ChoicePickerView extends WatchUi.Menu2 {
         _key = key;
         _parent = parent;
         var choices = SettingsMenu.choicesOf(row, premium);
-        var names = SettingRows.valuesOf(row);
         for (var i = 0; i < choices.size(); i++) {
             var choice = choices[i];
-            addItem(new WatchUi.MenuItem(names[choice], SettingsMenu.whereIs(key, choice, premium), choice, null));
+            addItem(new WatchUi.MenuItem(SettingsMenu.valueName(row, choice), SettingsMenu.whereIs(key, choice, premium),
+                choice, null));
         }
         var at = choices.indexOf(now);
         setFocus(at < 0 ? 0 : at);

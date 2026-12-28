@@ -337,11 +337,11 @@ check-mip:
 
 # The table of supported watches in docs/devices.md, one row per product in the manifest, from the
 # device definitions.
-## Rewrite the table of supported watches in docs/devices.md and monkey.jungle's two-button mapping
+## Rewrite the table of supported watches in docs/devices.md and the jungles' two-button and no-touch mappings
 device-table:
 	@python3 tools/device-table.py --write
 
-## Check the supported watches' table, the manifest against the rule, the two-button mapping (needs the definitions)
+## Check the supported watches' table, the manifest against the rule, the two-button and no-touch mappings (needs the definitions)
 check-device-table:
 	@python3 tools/device-table.py
 

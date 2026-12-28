@@ -11,9 +11,16 @@
          with touch off the ship cannot turn there. -->
     <string id="TitleHintBack">Hold BACK for menu</string>
     <string id="TouchOffNote">Touch is off: no turning</string>
+    <!-- The same notes on a five-button watch, whose buttons keep the layout in Touch mode, and in
+         tilt and tap mode, which fires by its button alone with touch off (6.6, #148). -->
+    <string id="TouchOffButtonsNote">Touch is off: buttons only</string>
+    <string id="TouchOffTiltNote">Touch is off: no tap</string>
     <!-- The watch's buttons, at build time: five here; two on the products monkey.jungle's two-button
          mapping gives resources-two or resources-two-menu (6.7). Not shown. -->
     <string id="WatchButtons">five</string>
+    <!-- Whether the watch has a touch screen, at build time: touch here; none on the products
+         monkey.jungle's no-touch mapping gives resources-notouch (3.1, #148). Not shown. -->
+    <string id="WatchTouch">touch</string>
     <string id="WaveMessage">WAVE $1$</string>
     <string id="GameOver">GAME OVER</string>
     <string id="BestScore">Best $1$</string>
@@ -46,6 +53,11 @@
     <string id="SteerButtons">Buttons</string>
     <string id="SteerTiltAndTap">Tilt and tap</string>
     <string id="SteerTouch">Touch</string>
+    <!-- The watch's names of the two modes that use the screen, while its touch is turned off (6.6,
+         #148): tilt and tap fires by its button alone, and Touch turns nothing. The phone's list keeps
+         the names above. -->
+    <string id="SteerTiltAndPress">Tilt and press</string>
+    <string id="SteerTouchDisabled">Touch (disabled)</string>
     <string id="SettingLayout">Button layout</string>
     <string id="LayoutA">A</string>
     <string id="LayoutB">B</string>

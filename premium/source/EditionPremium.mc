@@ -1,6 +1,5 @@
 import Toybox.Lang;
 import Toybox.Sensor;
-import Toybox.System;
 
 
 // Premium's answers to what differs between the builds; Lite's are in source/edition. The
@@ -21,9 +20,10 @@ module Edition {
     }
 
     // Whether the watch has a touch screen, for the Touch control mode (6.6): six of the products
-    // listed have none.
+    // listed have none. The build-time fact, so that a player who turned touch off keeps the mode
+    // (#148); not isTouchScreen, which is false then.
     function hasTouchScreen() as Boolean {
-        return System.getDeviceSettings().isTouchScreen;
+        return Layouts.touchScreen();
     }
 
     function config() as Config {
