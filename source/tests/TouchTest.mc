@@ -31,13 +31,19 @@ class TouchTest {
         Touch.eventsReading = events;
         Touch.screenReading = screen;
         Touch.asked = [] as Array<Boolean>;
+        Touch.switchedAt = null;
+        Touch.settle = 0;
     }
 
+    // The watch's own touch again, its own readings: a later read reaches the watch's calls.
     private static function own() as Void {
+        Touch.asked = null;
+        Touch.works = true;
+        Touch.switchedAt = null;
+        Touch.settle = 1000;
+        Check.touchOn();
         Touch.eventsReading = null;
         Touch.screenReading = null;
-        Touch.asked = null;
-        Check.touchOn();
     }
 
     // Either reading off makes touch disabled, both on not.
@@ -89,7 +95,8 @@ class TouchTest {
                 Touch.set(true);
                 Check.equal((Touch.asked as Array<Boolean>).size(), 0, "switches asked for");
                 Test.assert(!Touch.on);
-                // Turned on later by the player, it is still read as off until the next start.
+                // Turned on later by the player, it is read as off until the game reads again: set
+                // reads nothing (#152).
                 Touch.eventsReading = true;
                 Touch.screenReading = true;
                 Touch.set(true);
@@ -97,6 +104,170 @@ class TouchTest {
                 Test.assert(Touch.disabled());
             }
         } finally {
+            own();
+        }
+        return true;
+    }
+
+    // The watch's touch read again while the game has it as the player left it (#152): turned on and
+    // off again, each change is taken, and the game asks for no switch of its own to take it.
+    (:test)
+    static function aChangeIsTakenWhileTheGameHasTouchAsThePlayerLeftIt(logger as Test.Logger) as Boolean {
+        try {
+            fresh(true, true);
+            Test.assert(!Touch.disabled());
+            // Off by the hot key, which isTouchScreen follows.
+            Touch.screenReading = false;
+            Touch.refresh();
+            Test.assert(Touch.disabled());
+            Test.assert(!Touch.on);
+            // On again.
+            Touch.screenReading = true;
+            Touch.refresh();
+            Test.assert(!Touch.disabled());
+            Test.assert(Touch.on);
+            // Off by the touch events' reading too.
+            Touch.eventsReading = false;
+            Touch.refresh();
+            Test.assert(Touch.disabled());
+            Touch.eventsReading = true;
+            Touch.refresh();
+            Test.assert(!Touch.disabled());
+            Check.equal((Touch.asked as Array<Boolean>).size(), 0, "switches asked for");
+            // Off from the first reading, then on: taken too.
+            fresh(true, false);
+            Test.assert(Touch.disabled());
+            Touch.screenReading = true;
+            Touch.refresh();
+            Test.assert(!Touch.disabled());
+            Check.equal((Touch.asked as Array<Boolean>).size(), 0, "switches asked for from off");
+        } finally {
+            own();
+        }
+        return true;
+    }
+
+    // While the game has switched touch off, in play, the readings are its own (isTouchScreen follows
+    // configureTouchEvents, #152, proved): a refresh takes nothing. Once the game has turned touch back
+    // on, it takes the player's again.
+    (:test)
+    static function aChangeWaitsWhileTheGameHasTouchOff(logger as Test.Logger) as Boolean {
+        try {
+            fresh(true, true);
+            Touch.set(false);
+            // The watch reports what the game did.
+            Touch.screenReading = false;
+            Touch.refresh();
+            Test.assert(!Touch.disabled());
+            Test.assert(Touch.start == true);
+            // The game turns it back on, and the watch reads the player's off: taken now.
+            Touch.set(true);
+            Test.assertEqual((Touch.asked as Array<Boolean>).toString(), [false, true].toString());
+            Touch.refresh();
+            Test.assert(Touch.disabled());
+            // A switch the watch would not take leaves the game's off: nothing read either.
+            fresh(true, true);
+            Touch.set(false);
+            Touch.works = false;
+            Touch.set(true);
+            Test.assert(!Touch.on);
+            Touch.screenReading = false;
+            Touch.refresh();
+            Test.assert(!Touch.disabled());
+        } finally {
+            own();
+        }
+        return true;
+    }
+
+    // A player who turns touch off while the app runs is never overridden (#152): once taken, the game
+    // asks for no switch, on or off, whatever it wants; turned on again, the game switches as before.
+    (:test)
+    static function theGameNeverAsksForTouchOnAfterThePlayerTurnsItOff(logger as Test.Logger) as Boolean {
+        try {
+            fresh(true, true);
+            Touch.set(false);
+            Touch.set(true);
+            Touch.screenReading = false;
+            Touch.refresh();
+            var asked = Touch.asked as Array<Boolean>;
+            Check.equal(asked.size(), 2, "switches before");
+            Touch.set(true);
+            Touch.set(false);
+            Touch.set(true);
+            Check.equal(asked.size(), 2, "switches after it went off");
+            Test.assert(!Touch.on);
+            Touch.screenReading = true;
+            Touch.refresh();
+            Touch.set(false);
+            Touch.set(true);
+            Test.assertEqual(asked.toString(), [false, true, false, true].toString());
+        } finally {
+            own();
+        }
+        return true;
+    }
+
+    // For the settle after the game's own switch the readings may still be the switch's: nothing is
+    // read then, so that a game over's switch back on is never taken as the player's off; after it,
+    // they are read again. Nor after the watch threw, its touch then unknown (#153's review).
+    (:test)
+    static function nothingIsReadJustAfterTheGamesSwitchOrAThrow(logger as Test.Logger) as Boolean {
+        try {
+            fresh(true, true);
+            Touch.settle = 1000;
+            Touch.set(false);
+            Touch.set(true);
+            // The watch not caught up yet: declined, and said so, so the view asks again.
+            Touch.screenReading = false;
+            Test.assert(!Touch.refresh());
+            Test.assert(!Touch.disabled());
+            Touch.switchedAt = System.getTimer() - 1000;
+            Test.assert(Touch.refresh());
+            Test.assert(Touch.disabled());
+            fresh(true, true);
+            Touch.read();
+            Touch.works = false;
+            Touch.screenReading = false;
+            Test.assert(!Touch.refresh());
+            Test.assert(!Touch.disabled());
+        } finally {
+            own();
+        }
+        return true;
+    }
+
+    // The watch's own readings, no stand-in: read without throwing on whatever product the tests run
+    // on, and kept.
+    (:test)
+    static function theWatchsOwnReadingsAreRead(logger as Test.Logger) as Boolean {
+        try {
+            fresh(true, true);
+            Touch.eventsReading = null;
+            Touch.screenReading = null;
+            Touch.read();
+            Test.assert(Touch.start != null);
+            Test.assert(Touch.on == Touch.start);
+            Touch.refresh();
+            Test.assert(Touch.start != null);
+        } finally {
+            own();
+        }
+        return true;
+    }
+
+    // Never read on a product without a touch screen, which marks nothing: the first reading stands.
+    (:test)
+    static function nothingIsReadAgainWithoutATouchScreen(logger as Test.Logger) as Boolean {
+        try {
+            fresh(true, true);
+            Touch.read();
+            Layouts.touch = false;
+            Touch.screenReading = false;
+            Touch.refresh();
+            Test.assert(Touch.start == true);
+        } finally {
+            Layouts.touch = null;
             own();
         }
         return true;

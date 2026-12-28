@@ -27,19 +27,25 @@ module Check {
 
     // The watch's touch screen from here on, whatever the watch the tests run on and whatever its
     // player had (#148): screen, whether it has one, the build-time fact (Layouts.touch), and off,
-    // whether its touch was turned off when the game first read it (Touch.start). A test of a watch
-    // whose touch is off sets it, and touchOn() after.
+    // whether its player has its touch turned off (Touch.start, and the readings Touch.refresh takes
+    // again, #152, so that the menu's reading keeps it). A test of a watch whose touch is off sets it,
+    // and touchOn() after.
     function touch(screen as Boolean, off as Boolean) as Void {
         Layouts.touch = screen;
         Touch.start = !off;
         Touch.on = !off;
+        Touch.eventsReading = true;
+        Touch.screenReading = !off;
     }
 
-    // The watch's own touch screen, its touch on: what the tests of the menu's names expect.
+    // The watch's own touch screen, its touch on: what the tests of the menu's names expect. The
+    // readings stand in for the watch's too, so that a test reads touch on whatever the simulator has.
     function touchOn() as Void {
         Layouts.touch = null;
         Touch.start = true;
         Touch.on = true;
+        Touch.eventsReading = true;
+        Touch.screenReading = true;
     }
 
     function equal(got as Number, want as Number, what as String) as Void {

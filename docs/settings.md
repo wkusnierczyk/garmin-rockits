@@ -59,8 +59,8 @@ layout* and *Customise layout A* (named for the current layout), with a row for 
   that say so: *Tilt and press* for tilt and tap, which then fires by its fire button alone and can
   be chosen, and *Touch (disabled)* for Touch, which shows for three seconds and is not kept. A Touch
   chosen before, or on the phone, stays and plays by the buttons. The phone's list keeps the names *Tilt and
-  tap* and *Touch*, and plays them the same way. The game reads whether touch is on as the app
-  starts, so a change made while it runs shows at its next start.
+  tap* and *Touch*, and plays them the same way. Touch turned off or on while the app runs shows
+  when the menu opens and at each step of *Control mode*, no restart needed.
   [Controls](controls.md#with-touch-turned-off).
 * **On a watch with two buttons**, START and BACK (the Venu 3 and 4, the vívoactive 5 and 6, the
   Approach S72; [Controls](controls.md#watches-with-two-buttons)): *Control mode* offers *Touch*, the

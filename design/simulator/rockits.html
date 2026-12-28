@@ -312,6 +312,9 @@ function two() { return S.watch === 'two'; }
 // The watch's touch screen turned off, in its settings or by the LIGHT + BACK hot key (6.6, #148): the
 // screen sends nothing, Control mode keeps Tilt and tap and Touch as Tilt and press and Touch (disabled),
 // Touch plays turning nothing, its buttons by the layout, and the screens between games say what is lost.
+// The knob takes effect at once, as the watch's switch does while the app runs (#152): the game reads it
+// again in the settings menu, at each step of Control mode and about once a second between games, and in
+// play nothing it draws or plays by depends on its reading, only on the screen that sends nothing.
 function touchOff() { return S.touchScreen === 'off'; }
 const STEER_OFF = { tilt: 'Tilt and press', touch: 'Touch (disabled)' };
 // The mode's name as the watch shows it now, and what the sections of the two modes say with touch off.
