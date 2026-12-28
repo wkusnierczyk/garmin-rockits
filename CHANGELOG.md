@@ -5,13 +5,17 @@ every release carries both editions' bundles, so an edition that did not change 
 version reaches its players when its bundle is uploaded to the Connect IQ store. Release headings
 read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
-## 0.3.1 -- 2026-12-15
+## 0.3.1 -- 2026-12-28
 
-A release of the repository: the product site's simulator page gets a link preview. Neither edition
-gets a new version: nothing changes on the watch, and both stay at 0.3.0.
+Premium at 0.3.1: Touch and Tilt and tap stay in the settings when the watch's touch screen is
+turned off. Lite stays at 0.3.0.
 
-- Shared in a chat or a post, the simulator page (`simulator.html` on the product site) shows the
-  site's picture of three watches, a title and a description, as the product page does.
+- With the watch's touch turned off, in its settings or with LIGHT + BACK, Premium's *Control mode*
+  no longer hides Touch. It offers both modes, named *Tilt and press* and *Touch (disabled)* while
+  touch is off. Touch then plays with the buttons of its layout, and the title and game-over screens
+  say what touch being off takes away. Turned on again, touch is back at the next start of the game.
+- The product site's simulator page shows a picture, a title and a description when shared, and its
+  simulator can turn the watch's touch screen off.
 
 ## 0.3.0 -- 2026-12-14
 
