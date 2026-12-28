@@ -29,8 +29,8 @@ import Toybox.WatchUi;
 //
 // With the watch's touch turned off, both modes stay offered wherever the watch has a touch screen,
 // and read Tilt and press and Touch (disabled) in Premium (owner, 2026-12-28, #148). The watch's touch
-// is read again as the menu shows and at each step of Control mode, so that a player who turns it on
-// or off while the app runs sees the names follow (#152).
+// is read again as the menu shows, at each step of Control mode and about once a second while it shows,
+// so that a player who turns it on or off while the app runs sees the names follow (#152, #154).
 //
 // Control mode steps through every mode the watch can play, the ones the edition or the watch's
 // touch keeps it from playing marked: in Lite every mode but its own, Tilt and tap · Premium and
@@ -74,6 +74,16 @@ module SettingsMenu {
     var showing as Number? = null;
     // The one timer that puts the row back, stopped and started again, stopped as the menu goes.
     var showTimer as ModeShowTimer? = null;
+
+    // How often the shown menu reads the watch's touch, in milliseconds (#154).
+    const POLL_MS = 1000;
+    // The one timer that reads it while a menu shows, started as one shows and stopped as it hides.
+    // With the game's frame timer stopped while any menu covers it, the app holds at most two
+    // started, this and showTimer, within the watch's default of three (Toybox.Timer).
+    var pollTimer as MenuPollTimer? = null;
+    // The menu that started it, which alone stops it: a submenu shown before its parent hides, or
+    // the other way round, leaves it running for the one that shows.
+    var pollFor as SettingsMenuView? = null;
 
     // The main list, which follows the settings: its rows come and go as they change. The watch's
     // touch read again first, so that its rows are named for it as it is now (#152).
@@ -592,6 +602,50 @@ module SettingsMenu {
     // How many times the menu asked to be drawn again after the time was up; a test reads it.
     var redraws as Number = 0;
 
+    // The watch's touch read about once a second while a menu shows (#154): a product without a touch
+    // screen has nothing to read, and Lite's names never depend on touch (#150), so no timer there.
+    // The one timer there is, started again.
+    function startPolling(menu as SettingsMenuView) as Void {
+        if (!Layouts.touchScreen() || !Edition.isPremium()) {
+            return;
+        }
+        pollFor = menu;
+        var timer = pollTimer;
+        if (timer == null) {
+            timer = new MenuPollTimer();
+            pollTimer = timer;
+        }
+        timer.stop();
+        timer.start(MenuPollTick.callback(), POLL_MS, true);
+    }
+
+    function stopPolling(menu as SettingsMenuView) as Void {
+        var timer = pollTimer;
+        if (timer != null && pollFor == menu) {
+            pollFor = null;
+            timer.stop();
+        }
+    }
+
+    // A poll (#154): the watch's touch read again (Touch.refresh, which declines while the game has
+    // touch otherwise than the player left it, for the settle after its own switch, and after a
+    // throw), and if touch turned on or off, the open menu's names and the tilt and tap submenu's
+    // title follow and the menu is drawn again, a timer's callback being no input. A mode shown for
+    // SHOW_MS is left alone: its own revert refreshes the row, by the new reading. Only the open menu
+    // is touched, so a callback after the menu went touches nothing. Whether the menu changed.
+    function poll() as Boolean {
+        if (open == null) {
+            return false;
+        }
+        var was = Touch.disabled();
+        if (!Touch.refresh() || Touch.disabled() == was || showing != null) {
+            return false;
+        }
+        refresh();
+        redraw();
+        return true;
+    }
+
     // The open menu drawn again: a timer's callback is no input, after which the watch would draw it
     // by itself, so the row would keep the shown mode until the next press.
     function redraw() as Void {
@@ -744,19 +798,25 @@ class SettingsMenuView extends WatchUi.Menu2 {
     }
 
     // Shown, opened or back from a submenu, a picker or another app: named for the watch's touch as it
-    // is now (#152).
+    // is now (#152), and read again about once a second while it shows (#154).
     function onShow() as Void {
         Menu2.onShow();
         SettingsMenu.open = self;
         Touch.refresh();
         refresh();
+        SettingsMenu.startPolling(self);
     }
 
-    // Leaving the menu, or covering it with a submenu, puts Control mode's row back at once (#150).
+    // Leaving the menu, or covering it with a submenu, puts Control mode's row back at once (#150),
+    // and stops reading the watch's touch (#154). The open menu is forgotten only if it is this one:
+    // a submenu shown before its parent hides stays the open one (#155's review).
     function onHide() as Void {
         Menu2.onHide();
-        SettingsMenu.open = null;
+        if (SettingsMenu.open == self) {
+            SettingsMenu.open = null;
+        }
         SettingsMenu.stopShowing();
+        SettingsMenu.stopPolling(self);
     }
 
 }
@@ -800,6 +860,73 @@ class ModeShowTimer {
         if (timer != null) {
             timer.stop();
         }
+    }
+
+}
+
+
+// The menu's reading of the watch's touch, its one repeating timer (#154): the watch's Timer.Timer,
+// made at the first start; a test sets calls, as ModeShowTimer's, its own so that the two are told
+// apart.
+class MenuPollTimer {
+
+    static var calls as Array<String>? = null;
+    static var callback as (Method() as Void)? = null;
+
+    private var _timer as Timer.Timer? = null;
+
+    function initialize() {
+    }
+
+    function start(done as Method() as Void, ms as Number, repeat as Boolean) as Void {
+        var record = calls;
+        if (record != null) {
+            record.add("start " + ms + (repeat ? " repeat" : " once"));
+            callback = done;
+            return;
+        }
+        var timer = _timer;
+        if (timer == null) {
+            timer = new Timer.Timer();
+            _timer = timer;
+        }
+        timer.start(done, ms, repeat);
+    }
+
+    function stop() as Void {
+        var record = calls;
+        if (record != null) {
+            record.add("stop");
+            return;
+        }
+        var timer = _timer;
+        if (timer != null) {
+            timer.stop();
+        }
+    }
+
+}
+
+
+// The menu's poll as a callback (#154).
+class MenuPollTick {
+
+    private static var _one as MenuPollTick? = null;
+
+    function initialize() {
+    }
+
+    static function callback() as Method() as Void {
+        var one = _one;
+        if (one == null) {
+            one = new MenuPollTick();
+            _one = one;
+        }
+        return one.method(:fire);
+    }
+
+    function fire() as Void {
+        SettingsMenu.poll();
     }
 
 }

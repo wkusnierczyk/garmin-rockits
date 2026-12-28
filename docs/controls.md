@@ -141,8 +141,8 @@ many watches). The game never turns it back on. In Premium both modes that use t
 The title and game-over screens say what touch being off takes away: *Touch is off: no tap* in tilt
 and tap, *Touch is off: buttons only* in Touch, and *Touch is off: no turning* in Touch on a watch
 with two buttons. A mode chosen on the phone plays the same way. Turned off or on while the app
-runs, the names follow when the settings menu opens and at each step of *Control mode*, and the
-notes within about a second; a change made during a game shows once it is over, or in the menu.
+runs, the names in the settings menu and the notes follow within about a second, the menu open or
+not; a change made during a game shows once it is over, or in the menu.
 
 ## Watches with two buttons
 

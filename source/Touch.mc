@@ -60,8 +60,9 @@ module Touch {
     // watch threw, its touch then unknown. Never at a frame in play, where getDeviceSettings would
     // allocate (4.1): the settings menu, Control mode's step, a game's start, the game's view as it
     // shows and the screens between games call it. A change the player makes within the settle of
-    // the game's own switch (game over, the long UP) is taken at the first read after it, not at a
-    // START or a menu step inside it. Nothing to read on a product without a touch screen, which
+    // the game's own switch (game over, the long UP) is taken at the first read after it, the next
+    // frame's between games or the open menu's next poll (#154), not at a START or a menu step inside
+    // it. Nothing to read on a product without a touch screen, which
     // marks nothing. The game asks for no switch here: a reading that turned on finds the watch's
     // touch on already, and one that turned off is the player's, which set never undoes. Whether it
     // read; declining allocates nothing, so a caller may ask again at once.
