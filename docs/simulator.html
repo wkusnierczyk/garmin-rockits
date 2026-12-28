@@ -338,7 +338,25 @@ function steerName(v) { return premiumOff() && STEER_OFF[v] ? STEER_OFF[v] : DES
 function liteSteer() { return two() ? 'touch' : 'buttons'; }
 // Buttons on two buttons is no mode at all there, not one only Premium plays.
 function steerLabel(v) { return tier === 'lite' && v !== liteSteer() && !(two() && v === 'buttons') ? steerName(v) + ' · Premium' : steerName(v); }
-function touchOffName() { return tier === 'lite' ? 'Touch with touch off' : STEER_OFF.touch; }
+function touchOffName() { return tier === 'lite' ? 'touch off' : STEER_OFF.touch; }
+// Whether the edition plays a mode as it is (#150): Lite only its own; Premium all but Touch with touch off.
+function steerAvailable(v) { return tier === 'lite' ? v === liteSteer() : !(v === 'touch' && touchOff()); }
+// Control mode's radios step as the watch's row does (#150): a mode the edition or the watch's touch keeps
+// from playing shows checked for 3 s, then the radios read the mode in use again; it is never stored, and
+// Lite stores nothing.
+const SHOW_MS = 3000;
+let showTimer = null;
+function chooseSetting(key, val) {
+  if (key !== 'steer') { setSetting(key, val); return; }
+  clearTimeout(showTimer); showTimer = null;
+  if (!steerAvailable(val)) {
+    log('settings', '', steerLabel(val) + ' shown for 3 s, not taken');
+    showTimer = setTimeout(() => { showTimer = null; refreshSettingsUI(); }, SHOW_MS);
+    return;
+  }
+  if (tier === 'lite') { refreshSettingsUI(); return; }
+  setSetting(key, val);
+}
 const GROUP_OFF = {
   'Tilt and tap': ['Tilt and press', ' With the watch\'s touch off this mode is Tilt and press: a tap does nothing, and the fire button fires.'],
   'Touch': ['Touch (disabled)', ' With the watch\'s touch off this mode is Touch (disabled): the screen does nothing, and the buttons play.'],
@@ -658,7 +676,7 @@ for (const f of FIELDS) {
     inp.type = 'radio'; inp.name = f.key; inp.id = id; inp.value = val;
     inp.checked = S[f.key] === val;
     inp.addEventListener('change', () => {
-      if (inp.checked) setSetting(f.key, val);
+      if (inp.checked) chooseSetting(f.key, val);
       if (lastPointer) inp.blur(); // after a click, hand the arrow keys back to the game
     });
     const l = document.createElement('label');
@@ -712,7 +730,7 @@ function refreshSettingsUI() {
   if (PREVIEW) for (const [id, t] of [['tilt-down', 'tip forward · thrust'], ['tilt-left', 'tilt left'], ['tilt-right', 'tilt right']]) document.getElementById(id).textContent = t;
   for (const f of FIELDS) {
     if (!f.key) continue;
-    const off = (tier === 'lite' && !f.sim) || (f.needs === 'buttons' && (S.steer === 'tilt' || two())) || (f.needs === 'tilt' && S.steer !== 'tilt') || (f.needs === 'kick' && S.thrust !== 'kick') || (f.needs === 'move' && !moving()) || (f.needs === 'timed' && !timedShield()) || (f.needs === 'shield' && shieldOf() === 'off') || (f.needs === 'rocks' && S.rocks === 'off');
+    const off = (tier === 'lite' && !f.sim && f.key !== 'steer') || (f.needs === 'buttons' && (S.steer === 'tilt' || two())) || (f.needs === 'tilt' && S.steer !== 'tilt') || (f.needs === 'kick' && S.thrust !== 'kick') || (f.needs === 'move' && !moving()) || (f.needs === 'timed' && !timedShield()) || (f.needs === 'shield' && shieldOf() === 'off') || (f.needs === 'rocks' && S.rocks === 'off');
     fieldEls[f.key].classList.toggle('off', off);
     // A row that cannot act is hidden, as on the watch, and comes back in its place (#56).
     fieldEls[f.key].hidden = (f.hide === 'auto' && S.autoMode !== 'on') || (f.hide === 'shield' && shieldOf() === 'off') || (f.hide === 'timed' && !timedShield()) || (f.hide === 'tilt' && S.steer === 'tilt');

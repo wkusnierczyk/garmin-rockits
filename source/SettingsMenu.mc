@@ -1,18 +1,18 @@
 import Toybox.Application;
 import Toybox.Application.Properties;
 import Toybox.Lang;
+import Toybox.Timer;
 import Toybox.WatchUi;
 
 
 // The settings on the watch (design/DESIGN.md, 16.3): one row per setting with its value under
 // its name, the controls in submenus, then Reset best score. Select steps a live row to its
 // next value, except a row whose choice takes from a sibling, a layout's button or the level or fire
-// button: select opens its picker, which lists every choice and where each is now (#76); and Control
-// mode, whose picker lists the modes the watch can play, marked where the edition or the watch's
-// touch keeps one from playing as it is (#150). In Lite every setting's row is locked: it shows
-// Premium's default, marked, and select does nothing, but on Control mode, whose picker shows the
-// modes and takes none; Reset best score is live in every edition. Every row is a plain MenuItem, the one kind the watches draw
-// as it should be (the playbook's settings reference).
+// button: select opens its picker, which lists every choice and where each is now (#76). In Lite
+// every setting's row is locked: it shows Premium's default, marked, and select does nothing, but
+// Control mode, which steps in every edition; Reset best score is live in every edition. Every row
+// is a plain MenuItem, the one kind the watches draw as it should be (the playbook's settings
+// reference).
 //
 //   Control mode: Buttons, Tilt and tap or Touch
 //   Buttons ▸ (in buttons and Touch mode, whose buttons keep their layout) or Tilt and tap ▸ (in tilt
@@ -28,8 +28,13 @@ import Toybox.WatchUi;
 // buttons fixed too, START firing and BACK levelling (owner, 2026-12-14).
 //
 // With the watch's touch turned off, both modes stay offered wherever the watch has a touch screen,
-// and read Tilt and press and Touch (disabled) in Premium (owner, 2026-12-28, #148); in Control
-// mode's picker they are marked Touch disabled (#150).
+// and read Tilt and press and Touch (disabled) in Premium (owner, 2026-12-28, #148).
+//
+// Control mode steps through every mode the watch can play, the ones the edition or the watch's
+// touch keeps it from playing marked: in Lite every mode but its own, Tilt and tap · Premium; in
+// Premium with touch off, Touch (disabled). A step onto one shows it for SHOW_MS, then the row reads
+// the mode it has again; it is never stored, and leaving the menu reverts at once (owner,
+// 2026-12-28, #150).
 //
 // A row that cannot act is hidden, and comes back in its place when it can (#56): the four assists,
 // Auto-shield among them (#70), with Auto mode off, Shield recharge and Shield bounce with no shield,
@@ -60,6 +65,13 @@ module SettingsMenu {
     // The setting step() last set out to write. A test reads it: in Lite the properties are not
     // declared, so a write of one would fail by itself and hide a broken lock.
     var tried as String? = null;
+
+    // How long Control mode's row shows a mode it cannot take, in milliseconds (#150).
+    const SHOW_MS = 3000;
+    // The mode the row shows instead of its own, stepped onto and not taken, or null.
+    var showing as Number? = null;
+    // The one timer that puts the row back, stopped and started again, stopped as the menu goes.
+    var showTimer as Timer.Timer? = null;
 
     // The main list, which follows the settings: its rows come and go as they change.
     function build() as SettingsMenuView {
@@ -128,17 +140,19 @@ module SettingsMenu {
         return Edition.hasAccelerometer() && valueOfKey("steer", premium) == 1;
     }
 
-    // The text under a row's name, for a value of the setting.
+    // The text under a row's name, for a value of the setting. Control mode's is marked only on a mode
+    // the edition cannot play, in Lite's locked words (#150).
     function subLabel(row as Number, value as Number, premium as Boolean) as String {
         var text = Application.loadResource(valueName(row, value, premium)) as String;
-        return premium
+        var plain = premium || (SettingRows.KEYS[row].equals("steer") && available(value, false));
+        return plain
             ? text
             : Lang.format(Application.loadResource(Rez.Strings.LockedValue) as String, [text]);
     }
 
     // A value's name on the watch: the phone's, but in Premium the two control modes that use the
     // screen while the watch's touch is turned off, Tilt and press and Touch (disabled) (owner,
-    // 2026-12-28, #148). Lite never says disabled: its row reads Touch · Premium (#150).
+    // 2026-12-28, #148). Lite never says disabled (#150).
     function valueName(row as Number, value as Number, premium as Boolean) as ResourceId {
         if (premium && SettingRows.KEYS[row].equals("steer") && (value == 1 || value == 2) && Touch.disabled()) {
             return value == 1 ? Rez.Strings.SteerTiltAndPress : Rez.Strings.SteerTouchDisabled;
@@ -188,7 +202,7 @@ module SettingsMenu {
     // The item of a setting's row or of one that is no setting.
     function itemFor(item as Number, premium as Boolean) as WatchUi.MenuItem {
         if (item >= 0) {
-            return rowFor(item, valueOf(item, premium), premium);
+            return rowFor(item, shownValueOf(item, premium), premium);
         }
         if (item == MODE) {
             return new WatchUi.MenuItem(labelOf(item, premium), null, MODE_ID, null);
@@ -340,8 +354,12 @@ module SettingsMenu {
 
     // The value after a setting's current one, among its choices.
     function nextOf(row as Number, premium as Boolean) as Number {
+        return nextAfter(row, valueOf(row, premium), premium);
+    }
+
+    // The value after one given, among a setting's choices.
+    function nextAfter(row as Number, now as Number, premium as Boolean) as Number {
         var choices = choicesOf(row, premium);
-        var now = valueOf(row, premium);
         for (var i = 0; i < choices.size(); i++) {
             if (choices[i] > now) {
                 return choices[i];
@@ -399,42 +417,9 @@ module SettingsMenu {
 
     // Whether select on a setting's row opens its picker rather than stepping it (16.3, #76): a
     // layout's button or the level or fire button, whose choice takes from a sibling, so that a step
-    // through the choices would swap at each one passed, never in Lite, whose rows are locked; and
-    // Control mode, in every edition, so that a player sees the modes and their marks before taking
-    // one (#150).
+    // through the choices would swap at each one passed. Never in Lite, whose rows are locked.
     function picks(key as String, premium as Boolean) as Boolean {
-        return key.equals("steer") || (premium && peersOf(key).size() > 0 && !fixedOnTwo(key));
-    }
-
-    // A control mode's mark in Control mode's picker (owner, 2026-12-28, #150): in Lite, Premium on a
-    // mode only Premium plays, every mode but the one Lite plays there; in Premium, Touch disabled on
-    // the two that use the screen while the watch's touch is turned off. Null for none.
-    function markOf(value as Number, premium as Boolean) as ResourceId? {
-        if (!premium) {
-            return value == liteValueOf(SettingRows.indexOf("steer")) ? null : Rez.Strings.PickerPremium;
-        }
-        return (value == 1 || value == 2) && Touch.disabled() ? Rez.Strings.PickerTouchDisabled : null;
-    }
-
-    // What a picker shows under a choice: for Control mode, This one on the mode it has, and the
-    // mode's mark, both on the one it has if it is marked; for the others, where the choice is now.
-    function pickedLabel(key as String, value as Number, premium as Boolean) as String or ResourceId or Null {
-        if (!key.equals("steer")) {
-            return whereIs(key, value, premium);
-        }
-        var mark = markOf(value, premium);
-        if (value != valueOfKey(key, premium)) {
-            return mark;
-        }
-        return mark == null
-            ? Rez.Strings.PickerThisOne
-            : Lang.format(Application.loadResource(Rez.Strings.PickerThisOneMarked) as String, [textOf(mark as ResourceId)]);
-    }
-
-    // Whether a picked choice is ignored, the picker staying open: in Lite, a mode only Premium
-    // plays (#150).
-    function ignores(key as String, value as Number, premium as Boolean) as Boolean {
-        return !premium && key.equals("steer") && markOf(value, premium) != null;
+        return premium && peersOf(key).size() > 0 && !fixedOnTwo(key);
     }
 
     // Whether a setting is fixed on a two-button watch: the level and fire buttons, START firing and
@@ -470,14 +455,12 @@ module SettingsMenu {
     }
 
     // A choice picked for a row that picks (#76): stored and applied, the peer that had it taking the
-    // row's old one, a single swap however far apart the two are. The row's own choice, a locked row,
-    // Lite's Control mode and a choice the row does not offer write nothing. In Premium a mode marked
-    // Touch disabled is taken, and plays as §6.6 says (#150).
+    // row's old one, a single swap however far apart the two are. The row's own choice, or a locked
+    // row, writes nothing.
     function choose(key as String, value as Number) as Boolean {
         var premium = Edition.isPremium();
         var row = SettingRows.indexOf(key);
-        if (!premium || row < 0 || !picks(key, premium) || value == valueOf(row, premium)
-                || choicesOf(row, premium).indexOf(value) < 0) {
+        if (row < 0 || !picks(key, premium) || value == valueOf(row, premium)) {
             return false;
         }
         tried = key;
@@ -497,6 +480,9 @@ module SettingsMenu {
     function step(key as String) as Boolean {
         var premium = Edition.isPremium();
         var row = SettingRows.indexOf(key);
+        if (key.equals("steer")) {
+            return stepMode(premium);
+        }
         if (!premium || row < 0 || fixedOnTwo(key)) {
             return false;
         }
@@ -513,6 +499,86 @@ module SettingsMenu {
         }
         changed(key);
         return true;
+    }
+
+    // Whether the edition plays a control mode as it is (#150): Lite only its own, Buttons, or Touch on
+    // a two-button watch; Premium every mode but Touch while the watch's touch is turned off. Tilt and
+    // press, tilt and tap with touch off, is Premium's to take.
+    function available(value as Number, premium as Boolean) as Boolean {
+        if (!premium) {
+            return value == liteValueOf(SettingRows.indexOf("steer"));
+        }
+        return value != 2 || !Touch.disabled();
+    }
+
+    // The value a row shows: its own, but Control mode's while it shows a mode it cannot take.
+    function shownValueOf(row as Number, premium as Boolean) as Number {
+        var shown = showing;
+        return shown != null && SettingRows.KEYS[row].equals("steer") ? shown : valueOf(row, premium);
+    }
+
+    // Select on Control mode (owner, 2026-12-28, #150): the next mode the watch can play, from the one
+    // shown. One the edition plays is taken, stored if it is not the mode the row has; one it cannot is
+    // shown for SHOW_MS and stored never, a select meanwhile stepping on from it. Lite, whose one
+    // mode it plays is its own, never writes. Whether the row changed.
+    function stepMode(premium as Boolean) as Boolean {
+        var row = SettingRows.indexOf("steer");
+        if (row < 0 || !offered("steer")) {
+            return false;
+        }
+        var now = valueOf(row, premium);
+        var shown = showing;
+        var next = nextAfter(row, shown != null ? shown : now, premium);
+        if (!available(next, premium)) {
+            showing = next;
+            restartShowing();
+            refresh();
+            return true;
+        }
+        stopShowing();
+        if (next == now || !premium) {
+            refresh();
+            return shown != null;
+        }
+        tried = "steer";
+        try {
+            Properties.setValue("steer", next);
+        } catch (e) {
+            refresh();
+            return false;
+        }
+        changed("steer");
+        return true;
+    }
+
+    // The timer for SHOW_MS from now, the one there is, started again.
+    function restartShowing() as Void {
+        var timer = showTimer;
+        if (timer == null) {
+            timer = new Timer.Timer();
+            showTimer = timer;
+        }
+        timer.stop();
+        timer.start(ModeShowEnd.callback(), SHOW_MS, false);
+    }
+
+    // The row shows its own mode from here on, and the timer stops.
+    function stopShowing() as Void {
+        showing = null;
+        var timer = showTimer;
+        if (timer != null) {
+            timer.stop();
+        }
+    }
+
+    // The time is up: the row reads its own mode again. Only the open menu is touched, so a callback
+    // after the menu went touches nothing.
+    function revert() as Void {
+        var shown = showing;
+        stopShowing();
+        if (shown != null) {
+            refresh();
+        }
     }
 
     // A setting changed here: the game plays by it, and the open menu shows it.
@@ -628,7 +694,7 @@ class SettingsMenuView extends WatchUi.Menu2 {
             var item = getItem(i);
             var code = _items[i];
             if (item != null && code >= 0) {
-                item.setSubLabel(SettingsMenu.subLabel(code, SettingsMenu.valueOf(code, premium), premium));
+                item.setSubLabel(SettingsMenu.subLabel(code, SettingsMenu.shownValueOf(code, premium), premium));
             } else if (item != null && (code == SettingsMenu.MODE || code == SettingsMenu.CUSTOMISE)) {
                 item.setLabel(SettingsMenu.labelOf(code, premium));
             } else if (item != null && code == SettingsMenu.RESET_BEST) {
@@ -643,9 +709,36 @@ class SettingsMenuView extends WatchUi.Menu2 {
         refresh();
     }
 
+    // Leaving the menu, or covering it with a submenu, puts Control mode's row back at once (#150).
     function onHide() as Void {
         Menu2.onHide();
         SettingsMenu.open = null;
+        SettingsMenu.stopShowing();
+    }
+
+}
+
+
+// The timer's callback that ends Control mode's showing (#150): a Method needs an object, and a
+// module's function has none.
+class ModeShowEnd {
+
+    private static var _one as ModeShowEnd? = null;
+
+    function initialize() {
+    }
+
+    static function callback() as Method() as Void {
+        var one = _one;
+        if (one == null) {
+            one = new ModeShowEnd();
+            _one = one;
+        }
+        return one.method(:fire);
+    }
+
+    function fire() as Void {
+        SettingsMenu.revert();
     }
 
 }
@@ -691,8 +784,7 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
 // A row's picker (16.3, #76): a Menu2 over the submenu, titled with the row's name, an item for each
 // choice, each with where that choice is now under it, the focus on the row's own. Scrolling changes
 // nothing; START on a choice applies it, a single swap, and goes back to the submenu with the focus on
-// the row; BACK goes back with nothing changed. Control mode's lists the modes the watch can play,
-// each with its mark, if any, under it (#150); in Lite, START on a marked one does nothing.
+// the row; BACK goes back with nothing changed.
 class ChoicePickerView extends WatchUi.Menu2 {
 
     // The row's setting.
@@ -711,7 +803,7 @@ class ChoicePickerView extends WatchUi.Menu2 {
         for (var i = 0; i < choices.size(); i++) {
             var choice = choices[i];
             addItem(new WatchUi.MenuItem(SettingRows.valuesOf(row)[choice],
-                SettingsMenu.pickedLabel(key, choice, premium), choice, null));
+                SettingsMenu.whereIs(key, choice, premium), choice, null));
         }
         var at = choices.indexOf(now);
         setFocus(at < 0 ? 0 : at);
@@ -722,7 +814,7 @@ class ChoicePickerView extends WatchUi.Menu2 {
         var premium = Edition.isPremium();
         for (var i = 0; getItem(i) != null; i++) {
             var item = getItem(i) as WatchUi.MenuItem;
-            item.setSubLabel(SettingsMenu.pickedLabel(_key, item.getId() as Number, premium));
+            item.setSubLabel(SettingsMenu.whereIs(_key, item.getId() as Number, premium));
         }
     }
 
@@ -735,11 +827,6 @@ class ChoicePickerView extends WatchUi.Menu2 {
     function onHide() as Void {
         Menu2.onHide();
         SettingsMenu.picker = null;
-    }
-
-    // Whether START on a choice is ignored, the picker staying open (#150).
-    function ignores(value as Number) as Boolean {
-        return SettingsMenu.ignores(_key, value, Edition.isPremium());
     }
 
     // The choice applied, as START on it does before the picker goes: the submenu's rows show it, both
@@ -760,8 +847,7 @@ class ChoicePickerView extends WatchUi.Menu2 {
 }
 
 
-// START on a choice applies it and goes back, but on one the picker ignores (#150); BACK goes back and
-// changes nothing.
+// START on a choice applies it and goes back; BACK goes back and changes nothing.
 class ChoicePickerDelegate extends WatchUi.Menu2InputDelegate {
 
     private var _picker as ChoicePickerView;
@@ -772,11 +858,7 @@ class ChoicePickerDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item as WatchUi.MenuItem) as Void {
-        var value = item.getId() as Number;
-        if (_picker.ignores(value)) {
-            return;
-        }
-        _picker.choose(value);
+        _picker.choose(item.getId() as Number);
         leave();
     }
 

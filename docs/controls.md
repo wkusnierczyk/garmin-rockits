@@ -104,9 +104,9 @@ held fire button does, with no brake. The layout is not used then.
   game next reads the settings.
 * The other two buttons do nothing, though a long UP still opens the menu.
 
-On the watch, *Settings*, *Control mode* lists the modes to choose from, and the submenu under it
-(*Buttons* or *Tilt and tap*) has that mode's settings: for tilt and tap, *Nose up*, *Level button*
-and *Fire button*. On a watch without an accelerometer the mode is not offered.
+On the watch, *Settings*, *Control mode* picks the mode, and the submenu under it (*Buttons* or
+*Tilt and tap*) has that mode's settings: for tilt and tap, *Nose up*, *Level button* and *Fire
+button*. On a watch without an accelerometer the mode is not offered.
 
 ## Touch
 
@@ -128,15 +128,15 @@ those listed.
 ## With touch turned off
 
 A watch's touch screen can be turned off in its settings, or by a hot key (LIGHT and BACK together on
-many watches). The game never turns it back on. Both modes that use the screen stay in *Control
-mode*'s list, marked *Touch disabled*, and can be chosen; once chosen, Premium's row names them for
-what is left of them:
+many watches). The game never turns it back on. In Premium both modes that use the screen stay in
+*Control mode*, named for what is left of them (Lite's *Control mode* marks only *Premium*):
 
 * **Tilt and press**, tilt and tap with touch off: tilt steers as before, and the fire button fires;
-  a tap does nothing.
-* **Touch (disabled)**, Touch with touch off: the ship plays by the buttons of the layout, and the
-  screen does nothing. On a watch with two buttons, nothing turns the ship then: START still fires
-  and BACK still thrusts.
+  a tap does nothing. It can be chosen as any mode.
+* **Touch (disabled)**, Touch with touch off: stepping onto it shows it for three seconds, and it is
+  not kept. A Touch chosen before touch went off, or on the phone, stays: the ship plays by the
+  buttons of the layout, and the screen does nothing. On a watch with two buttons, nothing turns the
+  ship then: START still fires and BACK still thrusts.
 
 The title and game-over screens say what touch being off takes away: *Touch is off: no tap* in tilt
 and tap, *Touch is off: buttons only* in Touch, and *Touch is off: no turning* in Touch on a watch

@@ -928,9 +928,16 @@ read once by `Touch.read` before the game switches anything: off if the watch's 
 (`getTouchEventsConfiguration`) or the watch says no touch screen is in use (`isTouchScreen`, which
 Garmin documents as false with touch turned off in the watch's settings). `Touch.disabled` is that,
 on a watch that has one; then Premium's *Control mode* names the two modes that use the screen *Tilt
-and press* and *Touch (disabled)*, its picker marks them *Touch disabled* (`SettingsMenu.markOf`, #150;
-in Lite it marks *Premium* the modes only Premium plays, and takes none), and `Touch.note` picks what
-the screens between games say is lost.
+and press* and *Touch (disabled)*, and `Touch.note` picks what the screens between games say is lost.
+
+*Control mode* steps in every edition (#150), through every mode the watch's hardware can play, and
+`SettingsMenu.available` says which the edition plays as it is: in Lite its own alone, in Premium all
+but Touch with touch off. A step onto one it does not play is no write: `SettingsMenu.showing` holds
+it, the row shows it marked (*Tilt and tap · Premium*, *Touch (disabled)*), and one `Timer.Timer`,
+stopped and started again at each such step, calls `SettingsMenu.revert` after 3 s, which refreshes
+only the open menu. The menu's `onHide` stops the timer and clears the mode shown, so leaving
+reverts at once and a late callback finds no menu to touch. Lite, and the development build switched
+to it, never store: the one mode Lite plays is the one it has.
 
 ### Touch mode
 
