@@ -218,18 +218,18 @@ class TouchTest {
             Touch.settle = 1000;
             Touch.set(false);
             Touch.set(true);
-            // The watch not caught up yet.
+            // The watch not caught up yet: declined, and said so, so the view asks again.
             Touch.screenReading = false;
-            Touch.refresh();
+            Test.assert(!Touch.refresh());
             Test.assert(!Touch.disabled());
             Touch.switchedAt = System.getTimer() - 1000;
-            Touch.refresh();
+            Test.assert(Touch.refresh());
             Test.assert(Touch.disabled());
             fresh(true, true);
             Touch.read();
             Touch.works = false;
             Touch.screenReading = false;
-            Touch.refresh();
+            Test.assert(!Touch.refresh());
             Test.assert(!Touch.disabled());
         } finally {
             own();

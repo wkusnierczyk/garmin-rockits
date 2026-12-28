@@ -44,8 +44,9 @@ class GameView extends WatchUi.View {
         Touch.retry();
         // Back from the menu or another app: the watch's touch as the player has it now, where the
         // game has it as the player left it (Touch.refresh, #152).
-        Touch.refresh();
-        _touchReadAt = _last;
+        if (Touch.refresh()) {
+            _touchReadAt = _last;
+        }
         _timer.start(method(:onTick), INTERVAL, true);
     }
 
@@ -69,11 +70,11 @@ class GameView extends WatchUi.View {
         game.motion.run(on, game.cfg);
         Touch.set(!on || game.cfg.tilt || game.cfg.touch || _app.probe.touch());
         // Between games, touch as the player left it once set has run: about once a second, the watch's
-        // touch read again, so that a player who turns it on or off sees the notes follow (#152). Never
-        // in play, where the reading allocates and would be the game's own.
-        if (!on && now - _touchReadAt >= TOUCH_READ) {
+        // touch read again, so that a player who turns it on or off sees the notes follow (#152). The
+        // second counts from the last read, so a read declined at game over is asked again next frame,
+        // which costs nothing. Never in play, where the reading allocates and would be the game's own.
+        if (!on && now - _touchReadAt >= TOUCH_READ && Touch.refresh()) {
             _touchReadAt = now;
-            Touch.refresh();
         }
         if (on && _mayLight && now - _litAt >= LIGHT) {
             _litAt = now;

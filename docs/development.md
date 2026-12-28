@@ -323,7 +323,12 @@ buttons and Lite's locked rows, 9's single behaviours, and every step on a secon
       follow within a second, now that the game has switched touch itself? Last, in a *Buttons*
       game, turn touch off with LIGHT + BACK and play to game over: is touch off on the game-over
       screen (a tap starts no game, the second line reads `screen touch, off`), or did the game's
-      switch back on undo it?
+      switch back on undo it? Then a quick START: in *Touch*, touch on, play to game over, press
+      LIGHT + BACK and START within a second: the game plays by the reading from before (the read is
+      held for a second after the game's own switch), and its game-over screen should say *Touch is
+      off: buttons only* within about a second; the same with *Settings* opened within a second of
+      the long UP in a *Buttons* game, which names the modes for touch as it was until the next step
+      or the next time it shows.
 10. *A watch with two buttons*, START and BACK (`design/DESIGN.md`, 6.7, #44), once one is at hand:
     the eight listed (`venu3`, `venu3s`, `vivoactive5` send a menu for a held BACK by their
     definitions; `approachs7243mm`, `approachs7247mm`, `venu441mm`, `venu445mm`, `vivoactive6` send

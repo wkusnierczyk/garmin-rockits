@@ -735,8 +735,9 @@ class SettingsMenuView extends WatchUi.Menu2 {
                 item.setSubLabel(SettingsMenu.bestLabel());
             }
         }
-        if (_tilt) {
-            // The same submenu, its rows tilt and tap's, under the name the mode reads now.
+        if (_tilt && SettingsMenu.tiltMode(premium)) {
+            // The same submenu, its rows tilt and tap's, under the name the mode reads now; a mode
+            // changed on the phone while it is open leaves its title, as its rows, as they were.
             _title = SettingsMenu.valueName(SettingRows.indexOf("steer"), 1, premium);
             setTitle(_title);
         }

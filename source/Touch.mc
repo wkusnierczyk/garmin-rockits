@@ -59,22 +59,26 @@ module Touch {
     // the settle after the game's own switch, when the watch may not have caught up, nor after the
     // watch threw, its touch then unknown. Never at a frame in play, where getDeviceSettings would
     // allocate (4.1): the settings menu, Control mode's step, a game's start, the game's view as it
-    // shows and the screens between games call it. Nothing to read on a product without a touch
-    // screen, which marks nothing. The game asks for no switch here: a reading that turned on finds
-    // the watch's touch on already, and one that turned off is the player's, which set never undoes.
-    function refresh() as Void {
+    // shows and the screens between games call it. A change the player makes within the settle of
+    // the game's own switch (game over, the long UP) is taken at the first read after it, not at a
+    // START or a menu step inside it. Nothing to read on a product without a touch screen, which
+    // marks nothing. The game asks for no switch here: a reading that turned on finds the watch's
+    // touch on already, and one that turned off is the player's, which set never undoes. Whether it
+    // read; declining allocates nothing, so a caller may ask again at once.
+    function refresh() as Boolean {
         if (start == null) {
             read();
-            return;
+            return true;
         }
         if (!works || on != start || !Layouts.touchScreen()) {
-            return;
+            return false;
         }
         var at = switchedAt;
         if (at != null && System.getTimer() - at < settle) {
-            return;
+            return false;
         }
         take();
+        return true;
     }
 
     // The two readings taken: start, and on with it, the watch's touch being as the player has it.

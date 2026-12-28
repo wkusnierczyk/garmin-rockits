@@ -979,7 +979,8 @@ class MenuTest {
 
     // Tilt and tap's submenu, open over the list, is titled with the mode's name as the watch's touch
     // reads when it shows again (Codex on #153): Tilt and press with touch off, Tilt and tap with it
-    // on, the same submenu either way. The buttons' submenu keeps its title.
+    // on, the same submenu either way, and only while the mode is tilt and tap (#153's review). The
+    // buttons' submenu keeps its title.
     (:test)
     static function theTiltSubmenusTitleFollowsTheWatchsTouch(logger as Test.Logger) as Boolean {
         Check.five();
@@ -1008,6 +1009,11 @@ class MenuTest {
             tilt.onShow();
             Test.assertEqual(text(tilt.title()), "Tilt and press");
             Test.assertEqual(idsOf(tilt), rows);
+            // Buttons set on the phone while it is open: its title, as its rows, stays tilt's.
+            Properties.setValue("steer", 0);
+            Touch.screenReading = true;
+            tilt.onShow();
+            Test.assertEqual(text(tilt.title()), "Tilt and press");
             // The buttons' submenu is no mode's name.
             Properties.setValue("steer", 0);
             SettingsMenu.open = view;
