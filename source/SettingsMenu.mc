@@ -31,8 +31,8 @@ import Toybox.WatchUi;
 // and read Tilt and press and Touch (disabled) in Premium (owner, 2026-12-28, #148).
 //
 // Control mode steps through every mode the watch can play, the ones the edition or the watch's
-// touch keeps it from playing marked: in Lite every mode but its own, Tilt and tap · Premium; in
-// Premium with touch off, Touch (disabled). A step onto one shows it for SHOW_MS, then the row reads
+// touch keeps it from playing marked: in Lite every mode but its own, Tilt and tap · Premium and
+// Touch · Premium; in Premium with touch off, Touch (disabled). A step onto one shows it for SHOW_MS, then the row reads
 // the mode it has again; it is never stored, and leaving the menu reverts at once (owner,
 // 2026-12-28, #150).
 //
@@ -578,7 +578,18 @@ module SettingsMenu {
         stopShowing();
         if (shown != null) {
             refresh();
+            redraw();
         }
+    }
+
+    // How many times the menu asked to be drawn again after the time was up; a test reads it.
+    var redraws as Number = 0;
+
+    // The open menu drawn again: a timer's callback is no input, after which the watch would draw it
+    // by itself, so the row would keep the shown mode until the next press.
+    function redraw() as Void {
+        redraws++;
+        WatchUi.requestUpdate();
     }
 
     // A setting changed here: the game plays by it, and the open menu shows it.
@@ -800,7 +811,7 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId() as String;
         var premium = Edition.isPremium();
-        if (!id.equals("steer")) {
+        if (!id.equals("steer") && SettingsMenu.showing != null) {
             // Control mode's row back at once, before anything covers the list or another row
             // changes (#150); the list's onHide does it too, as the menu goes.
             SettingsMenu.stopShowing();

@@ -328,12 +328,13 @@ function steerAvailable(v) { return tier === 'lite' ? v === liteSteer() : !(v ==
 // from playing shows checked for 3 s, then the radios read the mode in use again; it is never stored, and
 // Lite stores nothing.
 // The mode shown is kept apart from the stored one, as the watch's row keeps it, so that a refresh in the
-// three seconds (another setting changed) shows it still; it goes when the time is up or a mode is taken.
+// three seconds shows it still; it goes when the time is up, a mode is taken, or another setting changes,
+// as select on another row stops it on the watch (16.3).
 const SHOW_MS = 3000;
 let showTimer = null, shownSteer = null;
 function stopShowing() { clearTimeout(showTimer); showTimer = null; shownSteer = null; }
 function chooseSetting(key, val) {
-  if (key !== 'steer') { setSetting(key, val); return; }
+  if (key !== 'steer') { if (shownSteer) stopShowing(); setSetting(key, val); return; }
   stopShowing();
   if (!steerAvailable(val)) {
     shownSteer = val;
@@ -648,7 +649,7 @@ for (const f of FIELDS) {
     const btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'tool'; btn.textContent = f.button;
     btn.setAttribute('aria-describedby', lab.id);
-    btn.addEventListener('click', () => { setSetting(f.key, f.action); if (lastPointer) btn.blur(); });
+    btn.addEventListener('click', () => { chooseSetting(f.key, f.action); if (lastPointer) btn.blur(); });
     wrap.append(lab, btn);
     groupBody.append(wrap);
     fieldEls[f.key] = wrap;

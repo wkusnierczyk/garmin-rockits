@@ -972,8 +972,10 @@ class MenuTest {
             Test.assert(SettingsMenu.showTimer == timer);
             Test.assertEqual(lastCalls(2), ["stop", "start 3000 once"].toString());
             // The time up: the callback the timer was given puts the row back.
+            var redraws = SettingsMenu.redraws;
             (ModeShowTimer.callback as Method() as Void).invoke();
             Test.assert(SettingsMenu.showing == null);
+            Check.equal(SettingsMenu.redraws, redraws + 1, "the menu drawn again");
             Test.assertEqual(modeRow(view), SettingsMenu.subLabel(SettingRows.indexOf("steer"),
                 SettingsMenu.valueOf(SettingRows.indexOf("steer"), premium), premium));
             Test.assertEqual(lastCalls(1), ["stop"].toString());
@@ -1001,8 +1003,10 @@ class MenuTest {
             view.onHide();
             var stored = SettingsMenu.valueOf(SettingRows.indexOf("steer"), premium);
             SettingsMenu.tried = null;
+            redraws = SettingsMenu.redraws;
             (ModeShowTimer.callback as Method() as Void).invoke();
             Test.assert(SettingsMenu.showing == null && SettingsMenu.open == null);
+            Check.equal(SettingsMenu.redraws, redraws, "nothing drawn");
             Check.equal(SettingsMenu.valueOf(SettingRows.indexOf("steer"), premium), stored, "nothing stored");
             Test.assert(SettingsMenu.tried == null);
         } finally {
