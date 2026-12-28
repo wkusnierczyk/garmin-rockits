@@ -623,14 +623,30 @@ class SettingsMenuView extends WatchUi.Menu2 {
     private var _moved as Boolean = false;
     // The row this view last put the focus on, or -1. Menu2 has no getFocus: a test reads this.
     private var _focus as Number = -1;
+    // Tilt and tap's submenu, whose title is the mode's name, which follows the watch's touch: Tilt and
+    // tap, or Tilt and press with touch off (#152). Every other title stays as it was given.
+    private var _tilt as Boolean = false;
+    // The title as last given, which a test reads: Menu2 has no getTitle.
+    private var _title as String or ResourceId;
 
     // A submenu with the items given, or with none given the main list.
     function initialize(title as String or ResourceId, items as Array<Number>?) {
         Menu2.initialize({ :title => title });
+        _title = title;
         var premium = Edition.isPremium();
         _main = items == null;
         show(items == null ? SettingsMenu.mainItems(premium) : items as Array<Number>, premium);
         _moved = false;
+    }
+
+    // This submenu is tilt and tap's, titled with the mode's name as it reads now (#152).
+    function tiltTitled() as Void {
+        _tilt = true;
+    }
+
+    // The title as last given.
+    function title() as String or ResourceId {
+        return _title;
     }
 
     // The row this view last put the focus on, or -1 if none.
@@ -718,6 +734,11 @@ class SettingsMenuView extends WatchUi.Menu2 {
             } else if (item != null && code == SettingsMenu.RESET_BEST) {
                 item.setSubLabel(SettingsMenu.bestLabel());
             }
+        }
+        if (_tilt) {
+            // The same submenu, its rows tilt and tap's, under the name the mode reads now.
+            _title = SettingsMenu.valueName(SettingRows.indexOf("steer"), 1, premium);
+            setTitle(_title);
         }
     }
 
@@ -828,9 +849,9 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
             SettingsMenu.refresh();
         }
         if (id.equals(SettingsMenu.MODE_ID)) {
-            push(item, SettingsMenu.modeItems(premium));
+            push(item, SettingsMenu.modeItems(premium), SettingsMenu.tiltMode(premium));
         } else if (id.equals(SettingsMenu.CUSTOMISE_ID)) {
-            push(item, SettingsMenu.layoutItems(SettingsMenu.valueOfKey("layout", premium)));
+            push(item, SettingsMenu.layoutItems(SettingsMenu.valueOfKey("layout", premium)), false);
         } else if (id.equals(SettingsMenu.RESET_BEST_ID)) {
             WatchUi.pushView(new WatchUi.Confirmation(Application.loadResource(Rez.Strings.ResetBestConfirm) as String),
                 new ResetBestDelegate(), WatchUi.SLIDE_IMMEDIATE);
@@ -843,8 +864,12 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
         }
     }
 
-    private function push(item as WatchUi.MenuItem, items as Array<Number>) as Void {
+    // A submenu titled as its row; tilt and tap's title follows the watch's touch (#152).
+    private function push(item as WatchUi.MenuItem, items as Array<Number>, tilt as Boolean) as Void {
         var view = new SettingsMenuView(item.getLabel(), items);
+        if (tilt) {
+            view.tiltTitled();
+        }
         over(view, new SettingsMenuDelegate(view));
     }
 

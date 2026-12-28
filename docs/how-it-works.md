@@ -937,12 +937,16 @@ Garmin documents as false with touch turned off in the watch's settings). The pl
 while the app runs, and on the owner's epix Pro `isTouchScreen` follows the hot key at once, but it
 follows the game's own `configureTouchEvents` too *(proved, #152)*: in a Buttons game, where the
 game turned touch off, it reads false. So `Touch.refresh` reads again only while the game has touch
-as the player left it, `Touch.on == Touch.start`, and never in play, where `getDeviceSettings` would
-allocate at every frame: as the settings menu shows (`SettingsMenu.build`, `SettingsMenuView.onShow`),
-at each step of *Control mode* (`SettingsMenu.stepMode`), as the game's view shows, and about once a
-second on the title and game-over screens (`GameView.onTick`, after that frame's `Touch.set`). A
-reading taken sets both `start` and `on`, and asks the watch for nothing: one that turned on finds
-the watch's touch on already, and one that turned off is the player's, which `Touch.set` never
+as the player left it, `Touch.on == Touch.start`, not for `Touch.settle` = 1 s after the game's own
+switch (`Touch.switchedAt`), when the watch may not have caught up (a game over turns touch back on),
+and not after the watch threw; and never at a frame in play, where `getDeviceSettings` would
+allocate: as the settings menu shows (`SettingsMenu.build`, `SettingsMenuView.onShow`, whose tilt
+and tap submenu takes the mode's name again as its title), at each step of *Control mode*
+(`SettingsMenu.stepMode`), as a game starts from the title or game-over screen (`Input.start`), as
+the game's view shows, after a menu too, and about once a second on the title and game-over screens
+(`GameView.onTick`, after that frame's `Touch.set`). A reading taken sets both `start` and `on`, and
+asks the watch for nothing: one that turned on finds the watch's touch on already, and one that
+turned off is the player's, which `Touch.set` never
 undoes, its `want && start` asking for touch on no more. `Touch.disabled` is that,
 on a watch that has one; then Premium's *Control mode* names the two modes that use the screen *Tilt
 and press* and *Touch (disabled)*, and `Touch.note` picks what the screens between games say is lost.

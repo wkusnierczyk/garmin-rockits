@@ -18,6 +18,11 @@ module Touch {
     var on as Boolean = true;
     // False after the watch threw, until the game's view shows again and retry() is called.
     var works as Boolean = true;
+    // When the game's own switch was last taken (System.getTimer), or null: for settle ms after it a
+    // reading may still be the switch's, not the player's, so refresh reads nothing (#152).
+    var switchedAt as Number? = null;
+    // How long after the game's own switch refresh waits, in milliseconds; a test sets it.
+    var settle as Number = 1000;
 
     // A test's stand-ins for the watch (#148): the two readings read() takes, null reading the
     // watch's; and, not null, the switches set() asks for, each taken as the watch would, the watch
@@ -50,17 +55,23 @@ module Touch {
     // player left it, on == start. Then they are the player's: with start false the game never
     // switched touch, and with it true the game last asked for it on. While the game has switched it
     // off, in play, they are its own: isTouchScreen follows the game's configureTouchEvents there
-    // (owner's epix2pro47mm, SDK 9.3.1, af71db5, 2026-12-28, proved), so nothing is read. Never in
-    // play, where getDeviceSettings would allocate at every call (4.1): the settings menu, Control
-    // mode's step, the game's view as it shows and the screens between games call it. Nothing to read on a product without a touch
-    // screen, which marks nothing. The game asks for no switch here: a reading that turned on finds the
-    // watch's touch on already, and one that turned off is the player's, which set never undoes.
+    // (owner's epix2pro47mm, SDK 9.3.1, af71db5, 2026-12-28, proved), so nothing is read; nor for
+    // the settle after the game's own switch, when the watch may not have caught up, nor after the
+    // watch threw, its touch then unknown. Never at a frame in play, where getDeviceSettings would
+    // allocate (4.1): the settings menu, Control mode's step, a game's start, the game's view as it
+    // shows and the screens between games call it. Nothing to read on a product without a touch
+    // screen, which marks nothing. The game asks for no switch here: a reading that turned on finds
+    // the watch's touch on already, and one that turned off is the player's, which set never undoes.
     function refresh() as Void {
         if (start == null) {
             read();
             return;
         }
-        if (on != start || !Layouts.touchScreen()) {
+        if (!works || on != start || !Layouts.touchScreen()) {
+            return;
+        }
+        var at = switchedAt;
+        if (at != null && System.getTimer() - at < settle) {
             return;
         }
         take();
@@ -126,12 +137,14 @@ module Touch {
         if (spy != null) {
             spy.add(next);
             on = next;
+            switchedAt = System.getTimer();
             return;
         }
         try {
             // A false leaves it as it was, to be asked again on the next frame.
             if (WatchUi.configureTouchEvents({:enabled => next} as WatchUi.TouchEventSettings)) {
                 on = next;
+                switchedAt = System.getTimer();
             }
         } catch (e) {
             works = false;

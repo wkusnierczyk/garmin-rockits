@@ -31,13 +31,19 @@ class TouchTest {
         Touch.eventsReading = events;
         Touch.screenReading = screen;
         Touch.asked = [] as Array<Boolean>;
+        Touch.switchedAt = null;
+        Touch.settle = 0;
     }
 
+    // The watch's own touch again, its own readings: a later read reaches the watch's calls.
     private static function own() as Void {
+        Touch.asked = null;
+        Touch.works = true;
+        Touch.switchedAt = null;
+        Touch.settle = 1000;
+        Check.touchOn();
         Touch.eventsReading = null;
         Touch.screenReading = null;
-        Touch.asked = null;
-        Check.touchOn();
     }
 
     // Either reading off makes touch disabled, both on not.
@@ -196,6 +202,54 @@ class TouchTest {
             Touch.set(false);
             Touch.set(true);
             Test.assertEqual(asked.toString(), [false, true, false, true].toString());
+        } finally {
+            own();
+        }
+        return true;
+    }
+
+    // For the settle after the game's own switch the readings may still be the switch's: nothing is
+    // read then, so that a game over's switch back on is never taken as the player's off; after it,
+    // they are read again. Nor after the watch threw, its touch then unknown (#153's review).
+    (:test)
+    static function nothingIsReadJustAfterTheGamesSwitchOrAThrow(logger as Test.Logger) as Boolean {
+        try {
+            fresh(true, true);
+            Touch.settle = 1000;
+            Touch.set(false);
+            Touch.set(true);
+            // The watch not caught up yet.
+            Touch.screenReading = false;
+            Touch.refresh();
+            Test.assert(!Touch.disabled());
+            Touch.switchedAt = System.getTimer() - 1000;
+            Touch.refresh();
+            Test.assert(Touch.disabled());
+            fresh(true, true);
+            Touch.read();
+            Touch.works = false;
+            Touch.screenReading = false;
+            Touch.refresh();
+            Test.assert(!Touch.disabled());
+        } finally {
+            own();
+        }
+        return true;
+    }
+
+    // The watch's own readings, no stand-in: read without throwing on whatever product the tests run
+    // on, and kept.
+    (:test)
+    static function theWatchsOwnReadingsAreRead(logger as Test.Logger) as Boolean {
+        try {
+            fresh(true, true);
+            Touch.eventsReading = null;
+            Touch.screenReading = null;
+            Touch.read();
+            Test.assert(Touch.start != null);
+            Test.assert(Touch.on == Touch.start);
+            Touch.refresh();
+            Test.assert(Touch.start != null);
         } finally {
             own();
         }

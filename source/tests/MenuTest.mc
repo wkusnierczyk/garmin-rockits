@@ -977,6 +977,56 @@ class MenuTest {
         return true;
     }
 
+    // Tilt and tap's submenu, open over the list, is titled with the mode's name as the watch's touch
+    // reads when it shows again (Codex on #153): Tilt and press with touch off, Tilt and tap with it
+    // on, the same submenu either way. The buttons' submenu keeps its title.
+    (:test)
+    static function theTiltSubmenusTitleFollowsTheWatchsTouch(logger as Test.Logger) as Boolean {
+        Check.five();
+        if (!Edition.isPremium() || !Edition.hasAccelerometer()) {
+            return true;
+        }
+        var steer = PropertyUtils.getChoice("steer", SettingRows.defaultOf("steer"), 3);
+        var view = new SettingsMenuView("Settings", null);
+        try {
+            Properties.setValue("steer", 1);
+            Check.touch(true, true);
+            SettingsMenu.open = view;
+            view.refresh();
+            var delegate = new MenuDelegateStub(view);
+            delegate.onSelect(itemOf(view, view.findItemById(SettingsMenu.MODE_ID)));
+            var tilt = delegate.pushed as SettingsMenuView;
+            Test.assertEqual(text(tilt.title()), "Tilt and press");
+            var rows = idsOf(tilt);
+            // Turned on with the submenu open: named for it as it shows again.
+            Touch.screenReading = true;
+            tilt.onShow();
+            Test.assertEqual(text(tilt.title()), "Tilt and tap");
+            Test.assertEqual(idsOf(tilt), rows);
+            // And off again.
+            Touch.screenReading = false;
+            tilt.onShow();
+            Test.assertEqual(text(tilt.title()), "Tilt and press");
+            Test.assertEqual(idsOf(tilt), rows);
+            // The buttons' submenu is no mode's name.
+            Properties.setValue("steer", 0);
+            SettingsMenu.open = view;
+            view.refresh();
+            delegate.onSelect(itemOf(view, view.findItemById(SettingsMenu.MODE_ID)));
+            var buttons = delegate.pushed as SettingsMenuView;
+            Touch.screenReading = true;
+            buttons.onShow();
+            Test.assertEqual(text(buttons.title()), "Buttons");
+        } finally {
+            SettingsMenu.stopShowing();
+            SettingsMenu.open = null;
+            Check.touchOn();
+            Properties.setValue("steer", steer);
+            (Application.getApp() as App).onSettingsChanged();
+        }
+        return true;
+    }
+
     // The last calls the timer stand-in recorded, as text.
     private static function lastCalls(n as Number) as String {
         var calls = ModeShowTimer.calls as Array<String>;
@@ -1488,6 +1538,8 @@ class PickerDelegateStub extends ChoicePickerDelegate {
 class MenuDelegateStub extends SettingsMenuDelegate {
 
     var covered as Number = 0;
+    // The last view pushed over it.
+    var pushed as WatchUi.Menu2? = null;
 
     function initialize(view as SettingsMenuView) {
         SettingsMenuDelegate.initialize(view);
@@ -1495,6 +1547,7 @@ class MenuDelegateStub extends SettingsMenuDelegate {
 
     function over(view as WatchUi.Menu2, delegate as WatchUi.Menu2InputDelegate) as Void {
         covered++;
+        pushed = view;
     }
 
 }
