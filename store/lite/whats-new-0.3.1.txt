@@ -1,0 +1,1 @@
+Control mode: step through every mode to see what Premium adds. The Premium ones show for three seconds.

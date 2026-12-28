@@ -1,1 +1,1 @@
-With the watch's touch screen turned off, Touch and Tilt and tap stay in the settings, as Touch (disabled) and Tilt and press, and play with the buttons.
+Touch screen off: Touch stays in Control mode as Touch (disabled), and a Touch already chosen plays with the buttons. Tilt and tap becomes Tilt and press, firing with a button. Turning touch off or on shows at once, no restart needed.

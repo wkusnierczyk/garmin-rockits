@@ -7,15 +7,27 @@ read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
 ## 0.3.1 -- 2026-12-28
 
-Premium at 0.3.1: Touch and Tilt and tap stay in the settings when the watch's touch screen is
-turned off. Lite stays at 0.3.0.
+Both editions at 0.3.1: *Control mode* steps through every mode, and in Premium a watch with its
+touch screen turned off keeps Touch.
 
-- With the watch's touch turned off, in its settings or with LIGHT + BACK, Premium's *Control mode*
-  no longer hides Touch. It offers both modes, named *Tilt and press* and *Touch (disabled)* while
-  touch is off. Touch then plays with the buttons of its layout, and the title and game-over screens
-  say what touch being off takes away. Turned on again, touch is back at the next start of the game.
+- *Control mode* on the watch steps through every control mode the watch can play. A mode this
+  edition cannot play shows for three seconds and goes back to the mode in use; it is never chosen.
+  In Lite these are *Tilt and tap · Premium* and *Touch · Premium*.
+- With the watch's touch turned off, in its settings or with a hot key (LIGHT and BACK together on
+  many watches), Premium no longer hides Touch.
+  - On the watch, Tilt and tap reads *Tilt and press*: tilt steers and a button fires.
+  - Touch reads *Touch (disabled)* and shows for three seconds. A Touch chosen before, or in the
+    phone's settings, plays with the buttons alone. On a two-button watch that means START fires
+    and BACK kicks, with nothing to turn the ship; Buttons is no longer offered there.
+  - The title and game-over screens say what touch being off takes away.
+  - Switching touch off or on while Rockits is open shows within about a second, between games and
+    in the settings. A switch made during a game shows once that game ends.
+- On the six watches without a touch screen (the Forerunner 255 family and the Instinct 3 AMOLED),
+  *Control mode* no longer lists Touch, in Lite either.
 - The product site's simulator page shows a picture, a title and a description when shared, and its
   simulator can turn the watch's touch screen off.
+- The design, the docs and the development build follow: the touch reading on its *Input* page, and
+  watch checks for the new menu and for touch switched while the app runs.
 
 ## 0.3.0 -- 2026-12-14
 
