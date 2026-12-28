@@ -331,6 +331,12 @@ function two() { return S.watch === 'two'; }
 // Touch plays turning nothing, its buttons by the layout, and the screens between games say what is lost.
 function touchOff() { return S.touchScreen === 'off'; }
 const STEER_OFF = { tilt: 'Tilt and press', touch: 'Touch (disabled)' };
+// The mode's name as the watch shows it now, and what the sections of the two modes say with touch off.
+function steerName(v) { return touchOff() && STEER_OFF[v] ? STEER_OFF[v] : DESIGN_ROW.steer.opts.find(o => o[0] === v)[1]; }
+const GROUP_OFF = {
+  'Tilt and tap': ['Tilt and press', ' With the watch\'s touch off this mode is Tilt and press: a tap does nothing, and the fire button fires.'],
+  'Touch': ['Touch (disabled)', ' With the watch\'s touch off this mode is Touch (disabled): the screen does nothing, and the buttons play.'],
+};
 function touchNote() {
   if (!touchOff()) return null;
   if (S.steer === 'tilt') return 'Touch is off: no tap';
@@ -605,7 +611,7 @@ const logEl = document.getElementById('log');
 
 // settings UI
 const settingsEl = document.getElementById('settings');
-const fieldEls = {}, groupBodies = {};
+const fieldEls = {}, groupBodies = {}, groupHeads = {}, groupHints = {};
 let groupBody = settingsEl;
 for (const f of FIELDS) {
   if (f.group) {
@@ -614,7 +620,8 @@ for (const f of FIELDS) {
     if (f.featured) d.classList.add('featured');
     const sm = document.createElement('summary'); sm.textContent = f.group;
     const body = document.createElement('div'); body.className = 'group-body';
-    if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; body.append(p); }
+    if (f.hint) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = f.hint; body.append(p); groupHints[f.group] = p; }
+    groupHeads[f.group] = sm;
     d.append(sm, body); settingsEl.append(d);
     groupBody = groupBodies[f.group] = body;
     continue;
@@ -709,15 +716,22 @@ function refreshSettingsUI() {
     fieldEls[f.key].querySelectorAll('input').forEach(i => { i.disabled = off || absent(i.value); i.checked = played(f.key) === i.value; });
     fieldEls[f.key].querySelectorAll('button').forEach(b => { b.disabled = off; });
   }
-  // The modes that use the screen, named as the watch names them with its touch off (#148).
-  for (const [v, name] of DESIGN_ROW.steer.opts) {
+  // The modes that use the screen, named as the watch names them with its touch off, and their sections (#148).
+  for (const [v] of DESIGN_ROW.steer.opts) {
     const l = fieldEls.steer && fieldEls.steer.querySelector('label[for="set-steer-' + v + '"]');
-    if (l) l.textContent = touchOff() && STEER_OFF[v] ? STEER_OFF[v] : name;
+    if (l) l.textContent = steerName(v);
+  }
+  for (const [g, [name, more]] of Object.entries(GROUP_OFF)) {
+    if (groupHeads[g]) groupHeads[g].textContent = touchOff() ? name : g;
+    const hint = FIELDS.find(f => f.group === g);
+    if (groupHints[g] && hint) groupHints[g].textContent = hint.hint + (touchOff() ? more : '');
   }
   layoutHint.textContent = S.steer === 'tilt'
-    ? 'Tilt and tap: ' + tiltButtons().level + ' levels, ' + tiltButtons().fire + ' fires' + (two() ? '' : ', the other two do nothing') + '. Change them under Tilt and tap.'
-    : two() ? (PREVIEW ? 'Two buttons: drag to turn, START fires, BACK thrusts, hold BACK for the menu.' : 'Two buttons, Touch: a drag turns, START fires, BACK kicks on a short press, a held BACK opens the menu.')
-    : (PREVIEW ? (touchMode() ? 'Touch, and the buttons: ' : '') : (touchMode() ? 'Touch, and the buttons by layout ' : 'Layout ') + S.layout + ': ') + Object.keys(PRESET_BUTTONS)
+    ? steerName('tilt') + ': ' + tiltButtons().level + ' levels, ' + tiltButtons().fire + ' fires' + (two() ? '' : ', the other two do nothing') + (touchOff() ? ', a tap nothing' : '') + '. Change them under ' + steerName('tilt') + '.'
+    : two() ? (touchOff()
+      ? (PREVIEW ? 'Two buttons, touch off: nothing turns the ship; START fires, BACK thrusts, hold BACK for the menu.' : 'Two buttons, Touch (disabled): nothing turns, START fires, BACK kicks on a short press, a held BACK opens the menu.')
+      : (PREVIEW ? 'Two buttons: drag to turn, START fires, BACK thrusts, hold BACK for the menu.' : 'Two buttons, Touch: a drag turns, START fires, BACK kicks on a short press, a held BACK opens the menu.'))
+    : (PREVIEW ? (touchMode() ? (touchOff() ? 'Touch (disabled), the buttons alone: ' : 'Touch, and the buttons: ') : '') : (touchMode() ? (touchOff() ? 'Touch (disabled), the buttons alone by layout ' : 'Touch, and the buttons by layout ') : 'Layout ') + S.layout + ': ') + Object.keys(PRESET_BUTTONS)
       .map(b => b + ' ' + (PREVIEW ? { ROT_L: 'turns left', ROT_R: 'turns right', FIRE: 'fires', KICK: 'thrusts' } : { ROT_L: 'turns ↺', ROT_R: 'turns ↻', FIRE: 'fires', KICK: 'thrusts' })[S[presetKey(S.layout, b)]])
       .join(', ') + '. Change them under ' + (PREVIEW ? 'Buttons.' : 'Layout buttons.');
   screenEl.classList.toggle('mip', S.display === 'mip');
@@ -847,8 +861,12 @@ function renderBindings() {
     l.lastChild.textContent = act;
   }
   document.getElementById('keyhint').textContent = PREVIEW ? playerKeyHint() : S.steer === 'tilt'
-    ? 'Tilt and tap mode, while playing: ← → roll the wrist, ↑ pitches down for thrust, ↓ pitches up to ' + (S.noseUp === 'fire' ? 'fire' : 'brake') + ', Space or a click on the screen is a tap that fires. ' + tiltButtons().level + ' levels and ' + tiltButtons().fire + ' fires' + (two() ? '' : '; the other two buttons do nothing') + '. In menus and on the title screen the arrows press buttons again.'
-    : two()
+    ? steerName('tilt') + ' mode, while playing: ← → roll the wrist, ↑ pitches down for thrust, ↓ pitches up to ' + (S.noseUp === 'fire' ? 'fire' : 'brake') + (touchOff() ? '; the touch is off, so Space and a click on the screen do nothing. ' : ', Space or a click on the screen is a tap that fires. ') + tiltButtons().level + ' levels and ' + tiltButtons().fire + ' fires' + (two() ? '' : '; the other two buttons do nothing') + '. In menus and on the title screen the arrows press buttons again.'
+    : two() && touchOff()
+      ? 'Two buttons, Touch (disabled), while playing: the screen does nothing, so nothing turns the ship. Space presses START, which fires, ↑ BACK, which kicks on a short press; hold BACK (or L) for the menu, which answers no drag or click then.'
+      : touchMode() && touchOff()
+      ? 'Touch (disabled), while playing: the screen does nothing; the arrow keys and Space press the layout\'s buttons.'
+      : two()
       ? 'Two buttons, Touch, while playing: drag on the screen sideways to turn; drag up or down and let go to kick or brake; click to fire. Space presses START, which fires, ↑ BACK, which kicks on a short press; hold BACK (or L) for the menu, where a drag up or down moves, a click or START picks and BACK goes back.'
       : touchMode()
       ? 'Touch mode, while playing: drag on the screen sideways to turn, a screen\'s width half a turn; drag up or down and let go to kick or brake; click to fire. The arrow keys and Space still press the layout\'s buttons.'
@@ -856,7 +874,9 @@ function renderBindings() {
   placeLabels();
 }
 function playerKeyHint() {
-  if (S.steer === 'tilt') return 'Tilt and tap, while playing: ← → tilt the watch to turn, ↑ tips it forward to thrust, ↓ tips it back to ' + (S.noseUp === 'fire' ? 'fire' : 'brake') + ', and Space or a click on the screen is a tap that fires. ' + tiltButtons().level + ' levels and ' + tiltButtons().fire + ' fires. In the menus the arrows press buttons.';
+  if (S.steer === 'tilt') return steerName('tilt') + ', while playing: ← → tilt the watch to turn, ↑ tips it forward to thrust, ↓ tips it back to ' + (S.noseUp === 'fire' ? 'fire' : 'brake') + (touchOff() ? '; with touch off, Space and a click on the screen do nothing. ' : ', and Space or a click on the screen is a tap that fires. ') + tiltButtons().level + ' levels and ' + tiltButtons().fire + ' fires. In the menus the arrows press buttons.';
+  if (two() && touchOff()) return 'Two buttons, touch off, while playing: nothing turns the ship. Space presses START, which fires, ↑ BACK, which thrusts; hold BACK (or L) for the menu.';
+  if (touchMode() && touchOff()) return 'Touch (disabled), while playing: the screen does nothing; the arrow keys and Space press the buttons.';
   if (two()) return 'Two buttons, while playing: drag on the screen sideways to turn, drag up or down and let go to thrust or brake, click to fire. Space presses START, ↑ BACK; hold BACK (or L) for the menu, where a drag moves and a click picks.';
   if (touchMode()) return 'Touch, while playing: drag on the screen sideways to turn, drag up or down and let go to thrust or brake, click to fire. The arrow keys and Space still press the buttons.';
   return 'The arrow keys and Space follow the actions: give a button another action and its key moves with it, as the key column shows.';

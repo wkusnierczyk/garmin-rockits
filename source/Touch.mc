@@ -18,6 +18,13 @@ module Touch {
     // False after the watch threw, until the game's view shows again and retry() is called.
     var works as Boolean = true;
 
+    // A test's stand-ins for the watch (#148): the two readings read() takes, null reading the
+    // watch's; and, not null, the switches set() asks for, each taken as the watch would, the watch
+    // left alone.
+    var eventsReading as Boolean? = null;
+    var screenReading as Boolean? = null;
+    var asked as Array<Boolean>? = null;
+
     // The notes the screens between games show while touch is disabled (6.6, 6.7, #148), by the mode
     // played: none; Touch on a two-button watch, whose ship cannot turn then; Touch on a five-button
     // one, whose buttons keep the layout; tilt and tap, which fires by its button alone.
@@ -36,14 +43,21 @@ module Touch {
         if (start != null) {
             return;
         }
-        var enabled = true;
-        if (WatchUi has :getTouchEventsConfiguration) {
-            try {
-                enabled = WatchUi.getTouchEventsConfiguration()[:enabled] != false;
-            } catch (e) {
+        var enabled = eventsReading;
+        if (enabled == null) {
+            enabled = true;
+            if (WatchUi has :getTouchEventsConfiguration) {
+                try {
+                    enabled = WatchUi.getTouchEventsConfiguration()[:enabled] != false;
+                } catch (e) {
+                }
             }
         }
-        start = enabled && System.getDeviceSettings().isTouchScreen;
+        var screen = screenReading;
+        if (screen == null) {
+            screen = System.getDeviceSettings().isTouchScreen;
+        }
+        start = (enabled as Boolean) && (screen as Boolean);
         on = start as Boolean;
     }
 
@@ -74,12 +88,19 @@ module Touch {
     }
 
     function set(want as Boolean) as Void {
-        if (!works || !(WatchUi has :configureTouchEvents)) {
+        // A test's stand-in switches on any product, one without the call too (fr255).
+        var spy = asked;
+        if (!works || (spy == null && !(WatchUi has :configureTouchEvents))) {
             return;
         }
         read();
         var next = want && (start as Boolean);
         if (next == on) {
+            return;
+        }
+        if (spy != null) {
+            spy.add(next);
+            on = next;
             return;
         }
         try {

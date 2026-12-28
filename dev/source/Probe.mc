@@ -360,9 +360,11 @@ class Probe extends NoProbe {
             var settings = System.getDeviceSettings();
             lines = ["keys " + settings.inputButtons + (settings.isTouchScreen ? " touch" : " no touch")
                 + (Layouts.twoButtons() ? " two" : " five"),
-                !Layouts.touchScreen() ? "screen none" : Touch.disabled() ? "screen touch, off" : "screen touch, on"]
-                as Array<String>;
-            lines.addAll(_events);
+                !Layouts.touchScreen() ? "screen none" : Touch.disabled() ? "screen touch, off"
+                    : "screen touch, on"] as Array<String>;
+            // Room for the two lines above: the last EVENTS - 1 events, so the page keeps its height.
+            var from = _events.size() - (EVENTS - 1);
+            lines.addAll(from > 0 ? _events.slice(from, null) as Array<String> : _events);
         } else if (_page == TOUCH_PAGE) {
             lines = touchPage();
         } else {
@@ -428,9 +430,10 @@ class Probe extends NoProbe {
     }
 
     // Touch stays on only where the player had it on: a player who turned it off with the watch's
-    // hot key keeps it off (design/DESIGN.md, 6.6).
+    // hot key keeps it off (design/DESIGN.md, 6.6); a watch without a touch screen has none (#148).
     private function touchLabel() as String {
-        return !_touch ? "Off" : Touch.start == false ? "On, but touch is off" : "On: touch in play";
+        return !_touch ? "Off" : !Layouts.touchScreen() ? "On, no touch screen"
+            : Touch.disabled() ? "On, but touch is off" : "On: touch in play";
     }
 
     // As many rocks as there can be, spread over the screen, all four shots in flight, and the ship

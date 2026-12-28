@@ -320,8 +320,8 @@ module SettingsMenu {
 
     // The values select steps through, or a picker lists: all of a setting's, but the control modes
     // the watch cannot play, tilt and tap without the accelerometer, Touch without a touch screen (one
-    // whose touch is turned off has one, #148) and Buttons on a two-button watch. The level and fire buttons offer every button too, and a choice
-    // the other has swaps the two (#69).
+    // whose touch is turned off has one, #148) and Buttons on a two-button watch. The level and fire
+    // buttons offer every button too, and a choice the other has swaps the two (#69).
     function choicesOf(row as Number, premium as Boolean) as Array<Number> {
         var steer = SettingRows.KEYS[row].equals("steer");
         var two = Layouts.twoButtons();
