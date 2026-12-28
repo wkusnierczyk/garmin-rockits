@@ -484,8 +484,14 @@ class Input {
         _g.clearHeld();
     }
 
+    // A game starts, from the title or game-over screen, outside any frame in play: the watch's touch
+    // read again first, so that a player who turned it on or off just before START or the tap plays
+    // by it (Touch.refresh, #152); but not within Touch.settle of the game's own switch at game over,
+    // a change made then being taken at the next read after it. The pause menu's Restart reads it as
+    // the game's view shows again.
     private function start() as Void {
         release();
+        Touch.refresh();
         _g.newGame();
     }
 

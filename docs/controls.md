@@ -128,20 +128,21 @@ those listed.
 ## With touch turned off
 
 A watch's touch screen can be turned off in its settings, or by a hot key (LIGHT and BACK together on
-many watches). The game never turns it back on. Both modes that use the screen stay in *Control
-mode*, and are named for what is left of them:
+many watches). The game never turns it back on. In Premium both modes that use the screen stay in
+*Control mode*, named for what is left of them (Lite's *Control mode* marks only *Premium*):
 
 * **Tilt and press**, tilt and tap with touch off: tilt steers as before, and the fire button fires;
-  a tap does nothing.
-* **Touch (disabled)**, Touch with touch off: the ship plays by the buttons of the layout, and the
-  screen does nothing. On a watch with two buttons, nothing turns the ship then: START still fires
-  and BACK still thrusts.
+  a tap does nothing. It can be chosen as any mode.
+* **Touch (disabled)**, Touch with touch off: stepping onto it shows it for three seconds, and it is
+  not kept. A Touch chosen before touch went off, or on the phone, stays: the ship plays by the
+  buttons of the layout, and the screen does nothing. On a watch with two buttons, nothing turns the
+  ship then: START still fires and BACK still thrusts.
 
 The title and game-over screens say what touch being off takes away: *Touch is off: no tap* in tilt
 and tap, *Touch is off: buttons only* in Touch, and *Touch is off: no turning* in Touch on a watch
-with two buttons. A mode chosen on the phone plays the same way. The game reads whether touch is on
-as the app starts: turned off or on while it runs, the names and the notes follow from its next
-start.
+with two buttons. A mode chosen on the phone plays the same way. Turned off or on while the app
+runs, the names follow when the settings menu opens and at each step of *Control mode*, and the
+notes within about a second; a change made during a game shows once it is over, or in the menu.
 
 ## Watches with two buttons
 
@@ -171,10 +172,10 @@ is no UP or DOWN, so no layout of the table above.
   leave by *Quit* in the menu.
 * **The touch screen stays on during a game**, since it is how the ship turns. If you have turned
   touch off on the watch, the game does not turn it back on, and START still fires and BACK still
-  thrusts. The game reads whether touch is on as the app starts: if it was off then, the title and
-  game-over screens say *Touch is off: no turning* (*Touch is off: no tap* in tilt and tap), and
-  Premium's *Control mode* reads *Touch (disabled)* and *Tilt and press*; turned off later, they say
-  so from the next start ([With touch turned off](#with-touch-turned-off)).
+  thrusts. With touch off, the title and game-over screens say *Touch is off: no turning* (*Touch is
+  off: no tap* in tilt and tap), and Premium's *Control mode* reads *Touch (disabled)* and *Tilt and
+  press*; turned off or on while the app runs, they follow without a restart ([With touch turned
+  off](#with-touch-turned-off)).
 * **A long START** may be your watch's own, a menu of controls as on many Garmin watches: then hold
   nothing, and press START for each shot, or set Premium's *Fire* to *Continuous*.
 * In Premium, *Control mode* offers *Touch* and *Tilt and tap*, not *Buttons*. In tilt and tap, START

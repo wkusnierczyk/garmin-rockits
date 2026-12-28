@@ -104,6 +104,13 @@ function onTick() as Void {
     var on = game.playing();
     game.motion.run(on, game.cfg);
     Touch.set(!on || game.cfg.tilt || game.cfg.touch || _app.probe.touch());
+    // Between games, touch as the player left it once set has run: about once a second, the watch's
+    // touch read again, so that a player who turns it on or off sees the notes follow (#152). The
+    // second counts from the last read, so a read declined at game over is asked again next frame,
+    // which costs nothing. Never in play, where the reading allocates and would be the game's own.
+    if (!on && now - _touchReadAt >= TOUCH_READ && Touch.refresh()) {
+        _touchReadAt = now;
+    }
     if (on && _mayLight && now - _litAt >= LIGHT) {
         _litAt = now;
         _mayLight = Feedback.light();
@@ -921,14 +928,46 @@ screen is how the ship turns, so touch stays on in play in both of its modes; a 
 off is told so on the title and game-over screens, and the ship then only fires and kicks.
 
 Whether the watch *has* a touch screen and whether its player turned touch *off* are two questions
-(#148). The first is the watch's, fixed at build time as its buttons are: `make device-table` gives the
-six listed products without one a string of their own (`resources-notouch`), which
-`Layouts.touchScreen` reads, and Premium offers Touch wherever it says yes. The second is the player's,
-read once by `Touch.read` before the game switches anything: off if the watch's touch events are off
-(`getTouchEventsConfiguration`) or the watch says no touch screen is in use (`isTouchScreen`, which
-Garmin documents as false with touch turned off in the watch's settings). `Touch.disabled` is that,
-on a watch that has one; then *Control mode* names the two modes that use the screen *Tilt and press*
-and *Touch (disabled)*, and `Touch.note` picks what the screens between games say is lost.
+(#148). The first is the watch's, fixed at build time as its buttons are: `make device-table` gives
+the six listed products without one a string of their own (`resources-notouch`), which
+`Layouts.touchScreen` reads, and Premium offers Touch wherever it says yes. The second is the
+player's, read first by `Touch.read` before the game switches anything: off if the watch's touch
+events are off (`getTouchEventsConfiguration`) or the watch says no touch screen is in use
+(`isTouchScreen`, which Garmin documents as false with touch turned off in the watch's settings).
+The player can change it while the app runs, and on the owner's epix Pro `isTouchScreen` follows the
+hot key at once, but it follows the game's own `configureTouchEvents` too *(proved, #152)*: in a
+Buttons game, where the game turned touch off, it reads false. So `Touch.refresh` reads again only
+while the game has touch as the player left it, `Touch.on == Touch.start`, not for `Touch.settle` =
+1 s after the game's own switch (`Touch.switchedAt`), when the watch may not have caught up (a game
+over turns touch back on, and so does the long UP in a Buttons game), a change made then being taken
+at the first read after it rather than at a START or a menu step inside the settle, and not after
+the watch threw; and never at a frame in play, where `getDeviceSettings` would allocate: as the
+settings menu shows (`SettingsMenu.build`, `SettingsMenuView.onShow`, whose tilt and tap submenu
+takes the mode's name again as its title while the mode is tilt and tap), at each step of *Control
+mode* (`SettingsMenu.stepMode`), as a game starts from the title or game-over screen
+(`Input.start`), as the game's view shows, after a menu too, and about once a second on the title
+and game-over screens (`GameView.onTick`, after that frame's `Touch.set`; `refresh` says whether it
+read, and the second counts from the last read, so the first comes about a second after game over).
+A reading taken sets both `start` and `on`, and asks the watch for nothing: one that turned on finds
+the watch's touch on already, and one that turned off is the player's, which `Touch.set` never
+undoes, its `want && start` asking for touch on no more. `Touch.disabled` is that, on a watch that
+has one; then Premium's *Control mode* names the two modes that use the screen *Tilt and press* and
+*Touch (disabled)*, and `Touch.note` picks what the screens between games say is lost.
+
+*Control mode* steps in every edition (#150), through every mode the watch's hardware can play
+(skipping tilt and tap without an accelerometer is Premium's: Lite's `hasAccelerometer` is `true`,
+every listed product having one), and `SettingsMenu.available` says which the edition plays as it
+is: in Lite its own alone, in Premium all but Touch with touch off. A step onto one it does not play
+is no write: `SettingsMenu.showing` holds it, the row shows it marked (*Tilt and tap · Premium*,
+*Touch (disabled)*), and one `Timer.Timer`, stopped and started again at each such step, calls
+`SettingsMenu.revert` after 3 s, which refreshes only the open menu and asks for it to be drawn
+again (`WatchUi.requestUpdate`): a timer's callback is no input, after which the watch would redraw
+by itself (unproved: the development notes' watch check 8). The menu's `onHide` stops the timer and clears the mode shown, and so does select on any
+other row while a mode shows, before it changes or covers the list, so leaving reverts at once and a
+late callback finds no menu to touch. `ModeShowTimer` wraps the timer: a test sets
+`ModeShowTimer.calls` and its starts and stops are recorded there, its callback kept to be called,
+the watch's timer left alone. Lite, and the development build switched to it, never store: the one
+mode Lite plays is the one it has.
 
 ### Touch mode
 

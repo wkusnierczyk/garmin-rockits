@@ -1,6 +1,7 @@
 import Toybox.Application;
 import Toybox.Application.Properties;
 import Toybox.Lang;
+import Toybox.Timer;
 import Toybox.WatchUi;
 
 
@@ -8,9 +9,10 @@ import Toybox.WatchUi;
 // its name, the controls in submenus, then Reset best score. Select steps a live row to its
 // next value, except a row whose choice takes from a sibling, a layout's button or the level or fire
 // button: select opens its picker, which lists every choice and where each is now (#76). In Lite
-// every setting's row is locked: it shows Premium's default, marked, and select does nothing; Reset
-// best score is live in every edition. Every row is a plain MenuItem, the one kind the watches draw
-// as it should be (the playbook's settings reference).
+// every setting's row is locked: it shows Premium's default, marked, and select does nothing, but
+// Control mode, which steps in every edition; Reset best score is live in every edition. Every row
+// is a plain MenuItem, the one kind the watches draw as it should be (the playbook's settings
+// reference).
 //
 //   Control mode: Buttons, Tilt and tap or Touch
 //   Buttons ▸ (in buttons and Touch mode, whose buttons keep their layout) or Tilt and tap ▸ (in tilt
@@ -26,12 +28,20 @@ import Toybox.WatchUi;
 // buttons fixed too, START firing and BACK levelling (owner, 2026-12-14).
 //
 // With the watch's touch turned off, both modes stay offered wherever the watch has a touch screen,
-// and read Tilt and press and Touch (disabled) (owner, 2026-12-28, #148).
+// and read Tilt and press and Touch (disabled) in Premium (owner, 2026-12-28, #148). The watch's touch
+// is read again as the menu shows and at each step of Control mode, so that a player who turns it on
+// or off while the app runs sees the names follow (#152).
+//
+// Control mode steps through every mode the watch can play, the ones the edition or the watch's
+// touch keeps it from playing marked: in Lite every mode but its own, Tilt and tap · Premium and
+// Touch · Premium; in Premium with touch off, Touch (disabled). A step onto one shows it for
+// SHOW_MS, then the row reads the mode it has again; it is never stored, and leaving the menu
+// reverts at once (owner, 2026-12-28, #150).
 //
 // A row that cannot act is hidden, and comes back in its place when it can (#56): the four assists,
 // Auto-shield among them (#70), with Auto mode off, Shield recharge and Shield bounce with no shield,
-// Shield recharge with a permanent one too, Thrust and Kick fires in tilt and tap mode. Each follows the row that governs it, so nothing above
-// that row moves.
+// Shield recharge with a permanent one too, Thrust and Kick fires in tilt and tap mode. Each follows
+// the row that governs it, so nothing above that row moves.
 module SettingsMenu {
 
     // A menu's items, each a setting's row or one of these, which are no setting.
@@ -58,8 +68,17 @@ module SettingsMenu {
     // declared, so a write of one would fail by itself and hide a broken lock.
     var tried as String? = null;
 
-    // The main list, which follows the settings: its rows come and go as they change.
+    // How long Control mode's row shows a mode it cannot take, in milliseconds (#150).
+    const SHOW_MS = 3000;
+    // The mode the row shows instead of its own, stepped onto and not taken, or null.
+    var showing as Number? = null;
+    // The one timer that puts the row back, stopped and started again, stopped as the menu goes.
+    var showTimer as ModeShowTimer? = null;
+
+    // The main list, which follows the settings: its rows come and go as they change. The watch's
+    // touch read again first, so that its rows are named for it as it is now (#152).
     function build() as SettingsMenuView {
+        Touch.refresh();
         return new SettingsMenuView(Rez.Strings.MenuSettings, null);
     }
 
@@ -125,18 +144,21 @@ module SettingsMenu {
         return Edition.hasAccelerometer() && valueOfKey("steer", premium) == 1;
     }
 
-    // The text under a row's name, for a value of the setting.
+    // The text under a row's name, for a value of the setting. Control mode's is marked only on a mode
+    // the edition cannot play, in Lite's locked words (#150).
     function subLabel(row as Number, value as Number, premium as Boolean) as String {
-        var text = Application.loadResource(valueName(row, value)) as String;
-        return premium
+        var text = Application.loadResource(valueName(row, value, premium)) as String;
+        var plain = premium || (SettingRows.KEYS[row].equals("steer") && available(value, false));
+        return plain
             ? text
             : Lang.format(Application.loadResource(Rez.Strings.LockedValue) as String, [text]);
     }
 
-    // A value's name on the watch: the phone's, but the two control modes that use the screen while
-    // the watch's touch is turned off, Tilt and press and Touch (disabled) (owner, 2026-12-28, #148).
-    function valueName(row as Number, value as Number) as ResourceId {
-        if (SettingRows.KEYS[row].equals("steer") && (value == 1 || value == 2) && Touch.disabled()) {
+    // A value's name on the watch: the phone's, but in Premium the two control modes that use the
+    // screen while the watch's touch is turned off, Tilt and press and Touch (disabled) (owner,
+    // 2026-12-28, #148). Lite never says disabled (#150).
+    function valueName(row as Number, value as Number, premium as Boolean) as ResourceId {
+        if (premium && SettingRows.KEYS[row].equals("steer") && (value == 1 || value == 2) && Touch.disabled()) {
             return value == 1 ? Rez.Strings.SteerTiltAndPress : Rez.Strings.SteerTouchDisabled;
         }
         return SettingRows.valuesOf(row)[value];
@@ -169,7 +191,7 @@ module SettingsMenu {
     // The name of an item that is no setting.
     function labelOf(item as Number, premium as Boolean) as String or ResourceId {
         if (item == MODE) {
-            return tiltMode(premium) ? valueName(SettingRows.indexOf("steer"), 1) : Rez.Strings.SteerButtons;
+            return tiltMode(premium) ? valueName(SettingRows.indexOf("steer"), 1, premium) : Rez.Strings.SteerButtons;
         }
         if (item == CUSTOMISE) {
             return Lang.format(Application.loadResource(Rez.Strings.MenuCustomise) as String,
@@ -184,7 +206,7 @@ module SettingsMenu {
     // The item of a setting's row or of one that is no setting.
     function itemFor(item as Number, premium as Boolean) as WatchUi.MenuItem {
         if (item >= 0) {
-            return rowFor(item, valueOf(item, premium), premium);
+            return rowFor(item, shownValueOf(item, premium), premium);
         }
         if (item == MODE) {
             return new WatchUi.MenuItem(labelOf(item, premium), null, MODE_ID, null);
@@ -336,8 +358,12 @@ module SettingsMenu {
 
     // The value after a setting's current one, among its choices.
     function nextOf(row as Number, premium as Boolean) as Number {
+        return nextAfter(row, valueOf(row, premium), premium);
+    }
+
+    // The value after one given, among a setting's choices.
+    function nextAfter(row as Number, now as Number, premium as Boolean) as Number {
         var choices = choicesOf(row, premium);
-        var now = valueOf(row, premium);
         for (var i = 0; i < choices.size(); i++) {
             if (choices[i] > now) {
                 return choices[i];
@@ -458,6 +484,9 @@ module SettingsMenu {
     function step(key as String) as Boolean {
         var premium = Edition.isPremium();
         var row = SettingRows.indexOf(key);
+        if (key.equals("steer")) {
+            return stepMode(premium);
+        }
         if (!premium || row < 0 || fixedOnTwo(key)) {
             return false;
         }
@@ -474,6 +503,100 @@ module SettingsMenu {
         }
         changed(key);
         return true;
+    }
+
+    // Whether the edition plays a control mode as it is (#150): Lite only its own, Buttons, or Touch on
+    // a two-button watch; Premium every mode but Touch while the watch's touch is turned off. Tilt and
+    // press, tilt and tap with touch off, is Premium's to take.
+    function available(value as Number, premium as Boolean) as Boolean {
+        if (!premium) {
+            return value == liteValueOf(SettingRows.indexOf("steer"));
+        }
+        return value != 2 || !Touch.disabled();
+    }
+
+    // The value a row shows: its own, but Control mode's while it shows a mode it cannot take.
+    function shownValueOf(row as Number, premium as Boolean) as Number {
+        var shown = showing;
+        return shown != null && SettingRows.KEYS[row].equals("steer") ? shown : valueOf(row, premium);
+    }
+
+    // Select on Control mode (owner, 2026-12-28, #150): the next mode the watch can play, from the one
+    // shown. One the edition plays is taken, stored if it is not the mode the row has; one it cannot is
+    // shown for SHOW_MS and stored never, a select meanwhile stepping on from it. Lite, whose one
+    // mode it plays is its own, never writes. Whether the row changed. The watch's touch is read again
+    // first (#152), so that the step goes by it as it is now, turned on or off since the menu opened;
+    // every way out refreshes the open menu, so that its names follow it too.
+    function stepMode(premium as Boolean) as Boolean {
+        var row = SettingRows.indexOf("steer");
+        if (row < 0 || !offered("steer")) {
+            return false;
+        }
+        Touch.refresh();
+        var now = valueOf(row, premium);
+        var shown = showing;
+        var next = nextAfter(row, shown != null ? shown : now, premium);
+        if (!available(next, premium)) {
+            showing = next;
+            restartShowing();
+            refresh();
+            return true;
+        }
+        stopShowing();
+        if (next == now || !premium) {
+            refresh();
+            return shown != null;
+        }
+        tried = "steer";
+        try {
+            Properties.setValue("steer", next);
+        } catch (e) {
+            refresh();
+            return false;
+        }
+        changed("steer");
+        return true;
+    }
+
+    // The timer for SHOW_MS from now, the one there is, started again.
+    function restartShowing() as Void {
+        var timer = showTimer;
+        if (timer == null) {
+            timer = new ModeShowTimer();
+            showTimer = timer;
+        }
+        timer.stop();
+        timer.start(ModeShowEnd.callback(), SHOW_MS, false);
+    }
+
+    // The row shows its own mode from here on, and the timer stops.
+    function stopShowing() as Void {
+        showing = null;
+        var timer = showTimer;
+        if (timer != null) {
+            timer.stop();
+        }
+    }
+
+    // The time is up: the row reads its own mode again. Only the open menu is touched, so a callback
+    // after the menu went touches nothing.
+    function revert() as Void {
+        var shown = showing;
+        stopShowing();
+        if (shown != null) {
+            refresh();
+            redraw();
+        }
+    }
+
+    // How many times the menu asked to be drawn again after the time was up; a test reads it.
+    var redraws as Number = 0;
+
+    // The open menu drawn again: a timer's callback is no input, after which the watch would draw it
+    // by itself, so the row would keep the shown mode until the next press.
+    function redraw() as Void {
+        redraws++;
+        WatchUi.requestUpdate();
     }
 
     // A setting changed here: the game plays by it, and the open menu shows it.
@@ -500,14 +623,30 @@ class SettingsMenuView extends WatchUi.Menu2 {
     private var _moved as Boolean = false;
     // The row this view last put the focus on, or -1. Menu2 has no getFocus: a test reads this.
     private var _focus as Number = -1;
+    // Tilt and tap's submenu, whose title is the mode's name, which follows the watch's touch: Tilt and
+    // tap, or Tilt and press with touch off (#152). Every other title stays as it was given.
+    private var _tilt as Boolean = false;
+    // The title as last given, which a test reads: Menu2 has no getTitle.
+    private var _title as String or ResourceId;
 
     // A submenu with the items given, or with none given the main list.
     function initialize(title as String or ResourceId, items as Array<Number>?) {
         Menu2.initialize({ :title => title });
+        _title = title;
         var premium = Edition.isPremium();
         _main = items == null;
         show(items == null ? SettingsMenu.mainItems(premium) : items as Array<Number>, premium);
         _moved = false;
+    }
+
+    // This submenu is tilt and tap's, titled with the mode's name as it reads now (#152).
+    function tiltTitled() as Void {
+        _tilt = true;
+    }
+
+    // The title as last given.
+    function title() as String or ResourceId {
+        return _title;
     }
 
     // The row this view last put the focus on, or -1 if none.
@@ -589,24 +728,103 @@ class SettingsMenuView extends WatchUi.Menu2 {
             var item = getItem(i);
             var code = _items[i];
             if (item != null && code >= 0) {
-                item.setSubLabel(SettingsMenu.subLabel(code, SettingsMenu.valueOf(code, premium), premium));
+                item.setSubLabel(SettingsMenu.subLabel(code, SettingsMenu.shownValueOf(code, premium), premium));
             } else if (item != null && (code == SettingsMenu.MODE || code == SettingsMenu.CUSTOMISE)) {
                 item.setLabel(SettingsMenu.labelOf(code, premium));
             } else if (item != null && code == SettingsMenu.RESET_BEST) {
                 item.setSubLabel(SettingsMenu.bestLabel());
             }
         }
+        if (_tilt && SettingsMenu.tiltMode(premium)) {
+            // The same submenu, its rows tilt and tap's, under the name the mode reads now; a mode
+            // changed on the phone while it is open leaves its title, as its rows, as they were.
+            _title = SettingsMenu.valueName(SettingRows.indexOf("steer"), 1, premium);
+            setTitle(_title);
+        }
     }
 
+    // Shown, opened or back from a submenu, a picker or another app: named for the watch's touch as it
+    // is now (#152).
     function onShow() as Void {
         Menu2.onShow();
         SettingsMenu.open = self;
+        Touch.refresh();
         refresh();
     }
 
+    // Leaving the menu, or covering it with a submenu, puts Control mode's row back at once (#150).
     function onHide() as Void {
         Menu2.onHide();
         SettingsMenu.open = null;
+        SettingsMenu.stopShowing();
+    }
+
+}
+
+
+// Control mode's one timer (#150): the watch's Timer.Timer, made at the first start. A test sets
+// calls, and each start and stop is recorded there instead, the callback kept for the test to call,
+// the watch's timer left alone; null, as in every build that is not a test's, it is the watch's.
+class ModeShowTimer {
+
+    static var calls as Array<String>? = null;
+    static var callback as (Method() as Void)? = null;
+
+    private var _timer as Timer.Timer? = null;
+
+    function initialize() {
+    }
+
+    function start(done as Method() as Void, ms as Number, repeat as Boolean) as Void {
+        var record = calls;
+        if (record != null) {
+            record.add("start " + ms + (repeat ? " repeat" : " once"));
+            callback = done;
+            return;
+        }
+        var timer = _timer;
+        if (timer == null) {
+            timer = new Timer.Timer();
+            _timer = timer;
+        }
+        timer.start(done, ms, repeat);
+    }
+
+    function stop() as Void {
+        var record = calls;
+        if (record != null) {
+            record.add("stop");
+            return;
+        }
+        var timer = _timer;
+        if (timer != null) {
+            timer.stop();
+        }
+    }
+
+}
+
+
+// The timer's callback that ends Control mode's showing (#150): a Method needs an object, and a
+// module's function has none.
+class ModeShowEnd {
+
+    private static var _one as ModeShowEnd? = null;
+
+    function initialize() {
+    }
+
+    static function callback() as Method() as Void {
+        var one = _one;
+        if (one == null) {
+            one = new ModeShowEnd();
+            _one = one;
+        }
+        return one.method(:fire);
+    }
+
+    function fire() as Void {
+        SettingsMenu.revert();
     }
 
 }
@@ -625,25 +843,40 @@ class SettingsMenuDelegate extends WatchUi.Menu2InputDelegate {
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId() as String;
         var premium = Edition.isPremium();
+        if (!id.equals("steer") && SettingsMenu.showing != null) {
+            // Control mode's row back at once, before anything covers the list or another row
+            // changes (#150); the list's onHide does it too, as the menu goes.
+            SettingsMenu.stopShowing();
+            SettingsMenu.refresh();
+        }
         if (id.equals(SettingsMenu.MODE_ID)) {
-            push(item, SettingsMenu.modeItems(premium));
+            push(item, SettingsMenu.modeItems(premium), SettingsMenu.tiltMode(premium));
         } else if (id.equals(SettingsMenu.CUSTOMISE_ID)) {
-            push(item, SettingsMenu.layoutItems(SettingsMenu.valueOfKey("layout", premium)));
+            push(item, SettingsMenu.layoutItems(SettingsMenu.valueOfKey("layout", premium)), false);
         } else if (id.equals(SettingsMenu.RESET_BEST_ID)) {
             WatchUi.pushView(new WatchUi.Confirmation(Application.loadResource(Rez.Strings.ResetBestConfirm) as String),
                 new ResetBestDelegate(), WatchUi.SLIDE_IMMEDIATE);
         } else if (SettingsMenu.picks(id, premium)) {
             // Over this submenu, which hides: the choice reaches it as the picker's parent.
             var picker = new ChoicePickerView(id, _view);
-            WatchUi.pushView(picker, new ChoicePickerDelegate(picker), WatchUi.SLIDE_IMMEDIATE);
+            over(picker, new ChoicePickerDelegate(picker));
         } else {
             SettingsMenu.step(id);
         }
     }
 
-    private function push(item as WatchUi.MenuItem, items as Array<Number>) as Void {
+    // A submenu titled as its row; tilt and tap's title follows the watch's touch (#152).
+    private function push(item as WatchUi.MenuItem, items as Array<Number>, tilt as Boolean) as Void {
         var view = new SettingsMenuView(item.getLabel(), items);
-        WatchUi.pushView(view, new SettingsMenuDelegate(view), WatchUi.SLIDE_IMMEDIATE);
+        if (tilt) {
+            view.tiltTitled();
+        }
+        over(view, new SettingsMenuDelegate(view));
+    }
+
+    // A submenu or a picker over this menu. A test stands in for it, having no view stack to push onto.
+    function over(view as WatchUi.Menu2, delegate as WatchUi.Menu2InputDelegate) as Void {
+        WatchUi.pushView(view, delegate, WatchUi.SLIDE_IMMEDIATE);
     }
 
 }
@@ -670,8 +903,8 @@ class ChoicePickerView extends WatchUi.Menu2 {
         var choices = SettingsMenu.choicesOf(row, premium);
         for (var i = 0; i < choices.size(); i++) {
             var choice = choices[i];
-            addItem(new WatchUi.MenuItem(SettingsMenu.valueName(row, choice), SettingsMenu.whereIs(key, choice, premium),
-                choice, null));
+            addItem(new WatchUi.MenuItem(SettingRows.valuesOf(row)[choice],
+                SettingsMenu.whereIs(key, choice, premium), choice, null));
         }
         var at = choices.indexOf(now);
         setFocus(at < 0 ? 0 : at);
