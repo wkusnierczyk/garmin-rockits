@@ -326,6 +326,17 @@ function presetKey(layout, btn) { return layout.toLowerCase() + PRESET_BUTTONS[b
 // buttons fixed, START firing and BACK levelling (owner, 2026-12-14).
 const TWO_BUTTONS = ['START', 'BACK'];
 function two() { return S.watch === 'two'; }
+// The watch's touch screen turned off, in its settings or by the LIGHT + BACK hot key (6.6, #148): the
+// screen sends nothing, Control mode keeps Tilt and tap and Touch as Tilt and press and Touch (disabled),
+// Touch plays turning nothing, its buttons by the layout, and the screens between games say what is lost.
+function touchOff() { return S.touchScreen === 'off'; }
+const STEER_OFF = { tilt: 'Tilt and press', touch: 'Touch (disabled)' };
+function touchNote() {
+  if (!touchOff()) return null;
+  if (S.steer === 'tilt') return 'Touch is off: no tap';
+  if (touchMode()) return two() ? 'Touch is off: no turning' : 'Touch is off: buttons only';
+  return null;
+}
 function menuBtn() { return two() ? 'BACK' : 'UP'; }
 function tiltButtons() {
   return two() ? { level: 'BACK', fire: 'START' } : { level: S.tiltLevel, fire: S.tiltFire };
@@ -337,7 +348,7 @@ function played(key) {
   if (two() && key === 'tiltFire') return tiltButtons().fire;
   return S[key];
 }
-const DEFAULTS = { watch: 'five', steer: 'buttons', layout: 'A', tiltLevel: 'START', tiltFire: 'DOWN', noseUp: 'brake', thrust: 'kick', kickTiming: 'release', fwUp: 'raw', drag: 'arcade', headings: '32', display: 'amoled', jitter: 'off', hitboxes: 'off', rocks: 'on', shield: '2', recharge: '4', bounce: 'mass',
+const DEFAULTS = { watch: 'five', touchScreen: 'on', steer: 'buttons', layout: 'A', tiltLevel: 'START', tiltFire: 'DOWN', noseUp: 'brake', thrust: 'kick', kickTiming: 'release', fwUp: 'raw', drag: 'arcade', headings: '32', display: 'amoled', jitter: 'off', hitboxes: 'off', rocks: 'on', shield: '2', recharge: '4', bounce: 'mass',
   fireMode: 'single', range: '1.5', selfShoot: 'off', autoMode: 'on', autoShoot: 'off', autoRotate: 'off', autoThrust: 'off', difficulty: 'speed', shake: 'on', rockHits: 'bounce' };
 for (const [L, p] of Object.entries(PRESETS)) {
   for (const b of Object.keys(p)) DEFAULTS[presetKey(L, b)] = p[b];
@@ -450,8 +461,9 @@ const SCHEMA = [
   { key: 'difficulty', label: 'Later waves', opts: [['count', 'More rocks'], ['speed', 'More and faster']] },
   { key: 'drag', label: 'Drag', opts: [['none', 'None'], ['light', 'Light, τ 4 s'], ['arcade', 'Arcade, τ 1.5 s']], needs: 'move' },
 
-  { group: 'Device', hint: 'Watch: five buttons, as the epix Pro, or a round touch watch with two, START and BACK, as the Venu 3 and the vívoactive 6 (#44). On two buttons there is no buttons mode: Touch plays instead, START fires and BACK kicks on a short press, and a held BACK opens the menu; in tilt and tap the two buttons are START and BACK. That watch is checked in this simulator only: its firmware\'s own events are unproved.' },
+  { group: 'Device', hint: 'Watch: five buttons, as the epix Pro, or a round touch watch with two, START and BACK, as the Venu 3 and the vívoactive 6 (#44). On two buttons there is no buttons mode: Touch plays instead, START fires and BACK kicks on a short press, and a held BACK opens the menu; in tilt and tap the two buttons are START and BACK. That watch is checked in this simulator only: its firmware\'s own events are unproved. Touch screen: turned off, as the watch\'s settings or its LIGHT + BACK hot key do (#148), the screen sends nothing; Control mode keeps Tilt and tap and Touch, as Tilt and press and Touch (disabled), Touch turns nothing and its buttons keep the layout, and the title and game-over screens say what is lost.' },
   { key: 'watch', label: 'Watch', opts: [['five', 'Five buttons'], ['two', 'START and BACK, touch']], sim: true },
+  { key: 'touchScreen', label: 'Touch screen', opts: [['on', 'On'], ['off', 'Turned off']], sim: true },
   { key: 'display', label: 'Display', opts: [['amoled', 'AMOLED 454 px'], ['mip', 'MIP 260 px']], sim: true },
   { key: 'jitter', label: 'Timer', opts: [['off', 'Steady 50 ms'], ['on', 'Jitter and long frames'], ['slow', 'Slow watch: and 2 ms a rock']], sim: true },
   { key: 'hitboxes', label: 'Hitboxes', opts: [['off', 'Hidden'], ['on', 'Shown']], sim: true },
@@ -467,8 +479,9 @@ const PLAYER_SCHEMA = [
   row('autoMode', { opts: OFF_ON }), row('autoShoot', { opts: OFF_ON }), row('autoRotate', { opts: OFF_ON }), row('autoThrust', { opts: OFF_ON }),
   row('shield'), row('recharge'), row('bounce'),
   { note: 'On the watch only Auto-shield starts on; here every assist does, so that the game plays itself. With Auto mode off there is no shield.' },
-  { group: 'Controls', hint: 'Play with the buttons, by tilting the watch, or by touching the screen. With Thrust off the ship stays put and only turns. Kick fires sets when thrust on UP kicks: at the release of a short press, or at once on the press. Heading steps is how many ways the ship can point. On a watch with two buttons, START and BACK, Touch plays instead of the buttons: START fires, BACK thrusts, and holding BACK opens the menu.' },
+  { group: 'Controls', hint: 'Play with the buttons, by tilting the watch, or by touching the screen. With Thrust off the ship stays put and only turns. Kick fires sets when thrust on UP kicks: at the release of a short press, or at once on the press. Heading steps is how many ways the ship can point. On a watch with two buttons, START and BACK, Touch plays instead of the buttons: START fires, BACK thrusts, and holding BACK opens the menu. With the watch\'s touch turned off, Tilt and tap reads Tilt and press and fires by its button, and Touch reads Touch (disabled) and plays by the buttons.' },
   row('watch', { label: 'Your watch', opts: [['five', 'Five buttons'], ['two', 'Two buttons, touch']] }),
+  row('touchScreen', { label: 'Touch', opts: [['on', 'On'], ['off', 'Off']] }),
   row('steer'), row('thrust'), row('kickTiming', { opts: [['release', 'On short release'], ['press', 'On press']] }), row('headings'),
   row('shake', { label: 'Shake restarts wave', opts: OFF_ON }),
   { group: 'Buttons', hint: 'Give each button one of four actions. Each action is on one button: picking one swaps it with the button that had it. Holding UP opens the menu; holding DOWN or BACK keeps turning or firing.' },
@@ -695,6 +708,11 @@ function refreshSettingsUI() {
     if (two() && (f.key === 'tiltLevel' || f.key === 'tiltFire')) fieldEls[f.key].hidden = true;
     fieldEls[f.key].querySelectorAll('input').forEach(i => { i.disabled = off || absent(i.value); i.checked = played(f.key) === i.value; });
     fieldEls[f.key].querySelectorAll('button').forEach(b => { b.disabled = off; });
+  }
+  // The modes that use the screen, named as the watch names them with its touch off (#148).
+  for (const [v, name] of DESIGN_ROW.steer.opts) {
+    const l = fieldEls.steer && fieldEls.steer.querySelector('label[for="set-steer-' + v + '"]');
+    if (l) l.textContent = touchOff() && STEER_OFF[v] ? STEER_OFF[v] : name;
   }
   layoutHint.textContent = S.steer === 'tilt'
     ? 'Tilt and tap: ' + tiltButtons().level + ' levels, ' + tiltButtons().fire + ' fires' + (two() ? '' : ', the other two do nothing') + '. Change them under Tilt and tap.'
@@ -1384,6 +1402,9 @@ function handleInput(type, key) {
   const btn = keyToBtn[key];
   const st = G.state;
 
+  // With the watch's touch off the screen sends nothing, on any screen (#148).
+  if (touchOff() && (type === 'onTap' || type === 'onSwipe' || type === 'onDrag')) return 'touch is off on the watch: nothing comes';
+
   if (st === 'closed') {
     if (type === 'onKeyPressed' && key === 'KEY_ENTER') { G.state = 'title'; titleDemo(); return 'app launched'; }
     return type === 'onKeyPressed' || type === 'onTap' ? 'app not running' : null;
@@ -1860,12 +1881,14 @@ function render() {
     text(tier === 'lite' ? 'LITE' : 'PREMIUM', c, c - W * 0.18, W * 0.04, P.dim, 600, W * 0.008);
     text('START to play', c, c + W * 0.05, W * 0.06, P.hud, 600);
     text(two() ? 'Hold BACK for menu' : PREVIEW ? 'Hold UP for menu' : 'Layout ' + S.layout + ' · hold UP for menu', c, c + W * 0.15, W * 0.045, P.dim, 500);
+    if (touchNote()) text(touchNote(), c, c + W * 0.24, W * 0.045, P.accent, 500);
   }
   if (G.state === 'over') {
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, W);
     text('GAME OVER', c, c - W * 0.05, W * 0.1, P.accent, 700, W * 0.008);
     text('START to play again', c, c + W * 0.07, W * 0.055, P.hud, 600);
     text('BACK to exit', c, c + W * 0.15, W * 0.045, P.dim, 500);
+    if (touchNote()) text(touchNote(), c, c + W * 0.24, W * 0.045, P.accent, 500);
   }
   if (G.state === 'menu' && G.about) { // the preview's About
     ctx.fillStyle = 'rgba(0,0,0,0.85)'; ctx.fillRect(0, 0, W, W);
@@ -2008,6 +2031,7 @@ function screenPoint(e) {
 function touchLog(type, key, note) { if (note !== null) log(type, key, note); }
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
+  if (touchOff()) { log('touch', '', 'touch is off on the watch: the screen sends nothing'); return; }
   // On two buttons the menu answers a drag and a tap in every mode, tilt and tap's too: it has no UP or
   // DOWN to move by.
   if (!touchMode() && !(two() && G.state === 'menu')) { deliver('onTap', ''); return; }
