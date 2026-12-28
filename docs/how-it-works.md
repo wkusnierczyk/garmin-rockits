@@ -938,7 +938,7 @@ is no write: `SettingsMenu.showing` holds it, the row shows it marked (*Tilt and
 *Touch (disabled)*), and one `Timer.Timer`, stopped and started again at each such step, calls
 `SettingsMenu.revert` after 3 s, which refreshes only the open menu and asks for it to be drawn
 again (`WatchUi.requestUpdate`): a timer's callback is no input, after which the watch would redraw
-by itself. The menu's `onHide` stops the timer and clears the mode shown, and so does select on any
+by itself (unproved: the development notes' watch check 8). The menu's `onHide` stops the timer and clears the mode shown, and so does select on any
 other row while a mode shows, before it changes or covers the list, so leaving reverts at once and a
 late callback finds no menu to touch. `ModeShowTimer` wraps the timer: a test sets
 `ModeShowTimer.calls` and its starts and stops are recorded there, its callback kept to be called,

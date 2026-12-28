@@ -32,9 +32,9 @@ import Toybox.WatchUi;
 //
 // Control mode steps through every mode the watch can play, the ones the edition or the watch's
 // touch keeps it from playing marked: in Lite every mode but its own, Tilt and tap · Premium and
-// Touch · Premium; in Premium with touch off, Touch (disabled). A step onto one shows it for SHOW_MS, then the row reads
-// the mode it has again; it is never stored, and leaving the menu reverts at once (owner,
-// 2026-12-28, #150).
+// Touch · Premium; in Premium with touch off, Touch (disabled). A step onto one shows it for
+// SHOW_MS, then the row reads the mode it has again; it is never stored, and leaving the menu
+// reverts at once (owner, 2026-12-28, #150).
 //
 // A row that cannot act is hidden, and comes back in its place when it can (#56): the four assists,
 // Auto-shield among them (#70), with Auto mode off, Shield recharge and Shield bounce with no shield,
