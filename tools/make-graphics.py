@@ -74,7 +74,7 @@ DEFAULT_DEVICE = "epix2pro47mm"
 # for amd64 only, so an arm64 machine runs it emulated (the Makefile's PLATFORM).
 DEFAULT_IMAGE = (
     "ghcr.io/wkusnierczyk/connectiq-tester@sha256:"
-    "43c0f915cf5dbb721c87dabf36bcb0109ce33d42414e05c9472b53bc0b14914e"
+    "e9f244bedec9b27c8048504e8ed8322b6e76bbbc9d2cf971b226d21657998816"  # 9.3.1-2026-12-16-4
 )
 
 JUNGLE = "monkey.jungle;{edition}.jungle"
