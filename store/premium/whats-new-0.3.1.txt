@@ -1,1 +1,1 @@
-Touch screen off: Touch stays in Control mode as Touch (disabled), and a Touch already chosen plays with the buttons. Tilt and tap becomes Tilt and press, firing with a button. Turning touch off or on shows at once, no restart needed.
+Touch screen off: Touch stays in Control mode as Touch (disabled), and a Touch already chosen plays with the buttons. Tilt and tap becomes Tilt and press, firing with a button. Turning touch off or on shows within a second, no restart needed.

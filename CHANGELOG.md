@@ -5,14 +5,16 @@ every release carries both editions' bundles, so an edition that did not change 
 version reaches its players when its bundle is uploaded to the Connect IQ store. Release headings
 read `## X.Y.Z -- YYYY-MM-DD`, which the release tooling parses.
 
-## 0.3.1 -- 2026-12-28
+## 0.3.1 -- 2026-12-29
 
 Both editions at 0.3.1: *Control mode* steps through every mode, and in Premium a watch with its
 touch screen turned off keeps Touch.
 
-- *Control mode* on the watch steps through every control mode the watch can play. A mode this
-  edition cannot play shows for three seconds and goes back to the mode in use; it is never chosen.
-  In Lite these are *Tilt and tap · Premium* and *Touch · Premium*.
+- *Control mode* on the watch steps through every control mode the watch can play, Touch left out
+  on the six watches without a touch screen (the Forerunner 255 family and the Instinct 3 AMOLED). A
+  mode this edition cannot play shows for three seconds and goes back to the mode in use; it is
+  never chosen. In Lite these are *Tilt and tap · Premium* and *Touch · Premium* (on a two-button
+  watch Touch is Lite's own).
 - With the watch's touch turned off, in its settings or with a hot key (LIGHT and BACK together on
   many watches), Premium no longer hides Touch.
   - On the watch, Tilt and tap reads *Tilt and press*: tilt steers and a button fires.
@@ -22,12 +24,11 @@ touch screen turned off keeps Touch.
   - The title and game-over screens say what touch being off takes away.
   - Switching touch off or on while Rockits is open shows within about a second, between games and
     in the settings. A switch made during a game shows once that game ends.
-- On the six watches without a touch screen (the Forerunner 255 family and the Instinct 3 AMOLED),
-  *Control mode* no longer lists Touch, in Lite either.
 - The product site's simulator page shows a picture, a title and a description when shared, and its
   simulator can turn the watch's touch screen off.
 - The design, the docs and the development build follow: the touch reading on its *Input* page, and
-  watch checks for the new menu and for touch switched while the app runs.
+  watch checks for the new menu and for touch switched while the app runs. The README opens with
+  the source, store and release badges.
 
 ## 0.3.0 -- 2026-12-14
 
