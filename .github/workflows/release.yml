@@ -125,10 +125,12 @@ jobs:
     env:
       HOME: /root
     steps:
-      # The image is ubuntu:noble plus the SDK: make, because the build is spelt in the Makefile;
-      # git and git-lfs, so that actions/checkout clones and its lfs: true does anything; python3
-      # and libarchive-tools (bsdtar: a bundle is a 7-zip archive, which GNU tar cannot read) for
-      # tools/check-store.py, which opens the bundle before it is attached.
+      # The image is ubuntu:noble plus the SDK, and from 9.3.0-2026-11-16-2 on it carries make, git,
+      # git-lfs and python3 itself; they are named anyway, so that the job says what it needs: make,
+      # because the build is spelt in the Makefile; git and git-lfs, so that actions/checkout clones
+      # and its lfs: true does anything; python3 and libarchive-tools (bsdtar: a bundle is a 7-zip
+      # archive, which GNU tar cannot read) for tools/check-store.py, which opens the bundle before
+      # it is attached. The image holds no apt lists, hence apt-get update.
       - name: Install make, git, git-lfs, python3 and bsdtar
         run: |
           apt-get update
