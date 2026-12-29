@@ -116,7 +116,7 @@ jobs:
       # and the package's grant to this repository). The same digest as build.yml's: bump them
       # together, since a release built in another image than the one CI proved the commit in is
       # not the thing that was proved.
-      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:43c0f915cf5dbb721c87dabf36bcb0109ce33d42414e05c9472b53bc0b14914e  # 9.3.0-2026-11-16
+      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:e9f244bedec9b27c8048504e8ed8322b6e76bbbc9d2cf971b226d21657998816  # 9.3.1-2026-12-16-4
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -125,7 +125,7 @@ jobs:
     env:
       HOME: /root
     steps:
-      # The image is ubuntu:jammy plus the SDK: make, because the build is spelt in the Makefile;
+      # The image is ubuntu:noble plus the SDK: make, because the build is spelt in the Makefile;
       # git and git-lfs, so that actions/checkout clones and its lfs: true does anything; python3
       # and libarchive-tools (bsdtar: a bundle is a 7-zip archive, which GNU tar cannot read) for
       # tools/check-store.py, which opens the bundle before it is attached.

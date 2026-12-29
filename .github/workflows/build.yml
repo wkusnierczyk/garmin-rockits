@@ -43,7 +43,7 @@ jobs:
       matrix:
         edition: [lite, premium, dev]
     container:
-      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:43c0f915cf5dbb721c87dabf36bcb0109ce33d42414e05c9472b53bc0b14914e  # 9.3.0-2026-11-16
+      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:e9f244bedec9b27c8048504e8ed8322b6e76bbbc9d2cf971b226d21657998816  # 9.3.1-2026-12-16-4
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -145,7 +145,7 @@ jobs:
           - { label: dev, edition: dev, device: epix2pro47mm }
           - { label: "dev, vivoactive6", edition: dev, device: vivoactive6 }
     container:
-      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:43c0f915cf5dbb721c87dabf36bcb0109ce33d42414e05c9472b53bc0b14914e  # 9.3.0-2026-11-16
+      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:e9f244bedec9b27c8048504e8ed8322b6e76bbbc9d2cf971b226d21657998816  # 9.3.1-2026-12-16-4
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -181,7 +181,7 @@ jobs:
       contents: read
       packages: read
     container:
-      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:43c0f915cf5dbb721c87dabf36bcb0109ce33d42414e05c9472b53bc0b14914e  # 9.3.0-2026-11-16
+      image: ghcr.io/wkusnierczyk/connectiq-tester@sha256:e9f244bedec9b27c8048504e8ed8322b6e76bbbc9d2cf971b226d21657998816  # 9.3.1-2026-12-16-4
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
